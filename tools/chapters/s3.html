@@ -174,6 +174,15 @@ flowchart LR
   <div class="opt lose"><p class="choice">A lifecycle rule that moves every object to S3 Glacier Flexible Retrieval after 30 days.</p><p class="why">Objects that are read daily would need a restore that takes minutes to hours, plus retrieval fees.</p></div>
 </div><!-- /quiz -->
 
+<div class="case quiz" id="q-s3-5" data-task="4.1">
+  <h3>Question 5 · read once a year, open instantly</h3>
+  <p class="stem">A law firm stores millions of scanned case files. Each file is opened about once a year, but when it’s needed it must open within milliseconds. Files are kept for 10 years and must survive the loss of an Availability Zone. Which S3 storage class is the MOST cost-effective?</p>
+  <div class="opt lose"><p class="choice">S3 Standard-IA.</p><p class="why">It gives millisecond access across AZs, but it costs more to store than Glacier Instant Retrieval, which is built for data read about once a quarter or less.</p></div>
+  <div class="opt lose"><p class="choice">S3 One Zone-IA.</p><p class="why">It keeps data in a single AZ, which fails the AZ requirement.</p></div>
+  <div class="opt win"><p class="choice">S3 Glacier Instant Retrieval.</p><p class="why">It has the lowest storage price of any class with millisecond access, keeps data in at least three AZs, and charges a per-GB fee only on the rare reads.</p></div>
+  <div class="opt lose"><p class="choice">S3 Glacier Deep Archive.</p><p class="why">It’s the cheapest storage, but a restore takes 12 hours or more.</p></div>
+</div><!-- /quiz -->
+
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Meet every constraint, then optimize cost.</strong> Millisecond reads kill Deep Archive. AZ-failure tolerance kills One Zone-IA for the only copy. Region failure needs CRR — Multi-AZ is not DR.</p>
 <p><strong>Intelligent-Tiering has no retrieval fee</strong> but charges monitoring for eligible objects. Under 128 KB stays in Frequent Access.</p>

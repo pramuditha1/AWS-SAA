@@ -32,7 +32,7 @@
 </div>
 
 <p><strong>Distribution</strong> — your CloudFront “site” configuration: origins, behaviors, certificates, and price class.</p>
-<p><strong>Origin</strong> — where CloudFront gets content on a miss: S3 (REST), ALB, EC2, API Gateway, MediaPackage, Lambda function URLs, or a custom HTTP server. A <strong>VPC origin</strong> lets CloudFront reach an ALB, NLB, or EC2 instance in a <em>private</em> subnet.</p>
+<p><strong>Origin</strong> — where CloudFront gets content on a miss: S3 (REST), ALB, EC2, API Gateway, MediaPackage, Lambda function URLs, or a custom HTTP server — including one in your own data center, which makes CloudFront the fastest fix when an on-premises site suddenly goes viral. A <strong>VPC origin</strong> lets CloudFront reach an ALB, NLB, or EC2 instance in a <em>private</em> subnet.</p>
 <p><strong>Cache behavior</strong> — path rules such as <code>/images/*</code> → S3 with a long TTL, <code>/api/*</code> → ALB with little or no cache.</p>
 <p><strong>TTL</strong> — how long an object may stay cached. Versioned filenames (<code>app.a1b2c3.js</code>) beat emergency invalidations for static assets.</p>
 
@@ -165,6 +165,24 @@ flowchart LR
   <div class="opt win"><p class="choice">Put an Amazon CloudFront distribution in front of the ALB and cache the downloads at edge locations.</p><p class="why">Cached files are served from edge locations near users, transfer from AWS origins to CloudFront is free, and CloudFront’s transfer-out rates are generally lower than serving directly from EC2.</p></div>
   <div class="opt lose"><p class="choice">Put AWS Global Accelerator in front of the ALB.</p><p class="why">It improves the network path but caches nothing, so every download still comes from the Region, and Global Accelerator adds its own charges.</p></div>
   <div class="opt lose"><p class="choice">Move the files to S3 and turn on S3 Transfer Acceleration.</p><p class="why">Transfer Acceleration speeds up long-distance transfers for an extra fee per GB. It doesn’t cache, so the bill goes up, not down.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-cloudfront-5" data-task="3.4">
+  <h3>Question 5 · UDP users on another continent</h3>
+  <p class="stem">A voice-chat service uses UDP and runs only in the ap-southeast-2 (Sydney) Region. Users in Europe report poor call quality caused by long, congested internet paths. The company wants the MOST cost-effective improvement without deploying to another Region. Which solution meets these requirements?</p>
+  <div class="opt win"><p class="choice">An AWS Global Accelerator standard accelerator with an endpoint group in ap-southeast-2.</p><p class="why">Users enter the AWS network at a nearby edge location and travel the AWS backbone to Sydney, which reduces jitter and loss for UDP without new application stacks.</p></div>
+  <div class="opt lose"><p class="choice">A CloudFront distribution with the voice servers as the origin.</p><p class="why">CloudFront serves HTTP and HTTPS content. It doesn’t carry UDP voice traffic.</p></div>
+  <div class="opt lose"><p class="choice">A copy of the stack in eu-west-1, with Route 53 latency-based routing.</p><p class="why">It would help, but running a second Region costs far more, and the stem rules it out.</p></div>
+  <div class="opt lose"><p class="choice">Route 53 latency-based routing to the existing Sydney endpoint.</p><p class="why">With one Region there’s nothing to choose between, and DNS doesn’t change the network path.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-cloudfront-6" data-task="2.1">
+  <h3>Question 6 · an on-premises site goes viral</h3>
+  <p class="stem">A magazine runs its website on servers in its own data center. A story with large photos and videos goes viral, and the servers can’t keep up. The company needs relief within hours, without migrating the site. What should a solutions architect do?</p>
+  <div class="opt win"><p class="choice">Create a CloudFront distribution with the data center website as a custom origin, and serve the site through it.</p><p class="why">CloudFront can cache content from any HTTP origin, including servers outside AWS, so most requests are answered at edge locations and the origin load drops at once.</p></div>
+  <div class="opt lose"><p class="choice">Migrate the site to EC2 instances in an Auto Scaling group behind an ALB.</p><p class="why">A migration can’t be finished within hours.</p></div>
+  <div class="opt lose"><p class="choice">Add Route 53 failover routing to a static error page in S3.</p><p class="why">Users stop seeing errors, but they can’t read the story.</p></div>
+  <div class="opt lose"><p class="choice">Put an ElastiCache cluster in AWS in front of the website’s database.</p><p class="why">The bottleneck is serving large media files, and a cache in AWS doesn’t sit in front of on-premises web servers.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

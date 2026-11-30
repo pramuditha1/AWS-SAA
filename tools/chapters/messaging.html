@@ -57,7 +57,7 @@ flowchart TD
 <p><strong>Standard queues</strong> — nearly unlimited throughput, <strong>at-least-once</strong> delivery, <strong>best-effort order</strong>. Duplicates can happen; make the worker idempotent (natural key, DynamoDB condition).</p>
 <p><strong>FIFO queues</strong> — order <strong>per message group ID</strong>, and <strong>exactly-once processing</strong> inside a deduplication window. Group <code>account-123</code> keeps that account’s messages ordered; other groups run in parallel. One group ID for the whole company invents a single-threaded bottleneck. <strong>Deduplication</strong> works over a 5-minute window. Either the producer sends a <code>MessageDeduplicationId</code>, or you turn on content-based deduplication, which hashes the message body.</p>
 <p><strong>FIFO throughput is counted in API calls, not messages.</strong> Without high-throughput mode, a FIFO queue allows <strong>300 calls per second</strong> for each action (send, receive, delete). One call can carry a <strong>batch of up to 10 messages</strong>, so the ceiling is 300 × 10 = 3,000 messages per second. To size it, divide the peak message rate by 300 and round up. 1,000 messages per second needs batches of at least 4 (300 × 4 = 1,200). High-throughput FIFO mode raises the limits a lot, but most exam questions still use 300 and 3,000. You cannot switch a Standard queue to FIFO in place. You create a new <code>.fifo</code> queue.</p>
-<p>Max body size is now <strong>1 MiB</strong>. It was 256 KB until 2025, and most exam questions still use 256 KB. Bigger payloads use the <strong>Extended Client</strong> (body in S3, pointer on the queue). A <strong>dead-letter queue (DLQ)</strong> gets messages after too many receives without a delete — alarm on DLQ depth. Retention is 1 minute to 14 days (default 4 days), not a long archive.</p>
+<p>Max body size is now <strong>1 MiB</strong>. It was 256 KB until 2025, and most exam questions still use 256 KB. Bigger payloads use the <strong>Extended Client</strong> (body in S3, pointer on the queue). A <strong>dead-letter queue (DLQ)</strong> gets messages after too many receives without a delete: you set a <em>redrive policy</em> on the source queue with <code>maxReceiveCount</code> (for example 4), and SQS moves the message for you, so neither producer nor consumer writes that code. Alarm on DLQ depth, and use DLQ redrive to send fixed messages back. Retention is 1 minute to 14 days (default 4 days), not a long archive.</p>
 
 <div class="table-wrap"><table>
   <thead><tr><th></th><th>Standard SQS</th><th>FIFO SQS</th></tr></thead>
@@ -234,6 +234,15 @@ flowchart LR
   <div class="opt lose"><p class="choice">An SQS FIFO queue that sends batches of 2 messages per call.</p><p class="why">300 calls × 2 messages is 600 messages per second, still below the 1,000 peak.</p></div>
   <div class="opt win"><p class="choice">An SQS FIFO queue that sends batches of 4 messages per call.</p><p class="why">300 calls × 4 messages is 1,200 messages per second, which covers the 1,000 peak while keeping order.</p></div>
   <div class="q-note"><p>The FIFO limit counts API calls, so you raise throughput by putting more messages in each call (up to 10). High-throughput mode raises the limits much further, but most exam questions use 300 and 3,000.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-messaging-6" data-task="2.1">
+  <h3>Question 6 · messages that always fail</h3>
+  <p class="stem">Workers process orders from an SQS queue. A few malformed messages fail every time and keep coming back, wasting worker time. After five failed attempts a message must be set aside for investigation, with no extra code in the producer or the workers. What should a solutions architect do?</p>
+  <div class="opt win"><p class="choice">Create a dead-letter queue and set a redrive policy on the main queue with a <code>maxReceiveCount</code> of 5.</p><p class="why">SQS counts how often each message is received and moves it to the dead-letter queue by itself once the count passes 5.</p></div>
+  <div class="opt lose"><p class="choice">Have the workers send the message to a second queue after their fifth failure.</p><p class="why">It works, but it’s extra code in every worker, which the requirement rules out.</p></div>
+  <div class="opt lose"><p class="choice">Increase the visibility timeout to 12 hours.</p><p class="why">Failing messages would only return more slowly. They’d never be set aside.</p></div>
+  <div class="opt lose"><p class="choice">Configure the second queue to pull failed messages from the main queue.</p><p class="why">Queues don’t pull from each other. The main queue’s redrive policy moves messages to the dead-letter queue.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

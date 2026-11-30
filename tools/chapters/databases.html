@@ -262,6 +262,16 @@ flowchart LR
   <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html" target="_blank" rel="noopener">Scaling to zero ACUs with automatic pause and resume</a>.</p></div>
 </div><!-- /quiz -->
 
+<div class="case quiz" id="q-databases-6" data-task="3.3">
+  <h3>Question 6 · a cache that is never stale</h3>
+  <p class="stem">An application reads product prices far more often than it changes them. Reads must be as fast as possible, and a price read from the cache must never be out of date after a change is written to the Aurora database. Which caching strategy meets these requirements?</p>
+  <div class="opt win"><p class="choice">Amazon ElastiCache with write-through, where the application updates the cache every time it writes to the database.</p><p class="why">Every write refreshes the cache at the same moment, so cached prices are never stale, and reads come from memory.</p></div>
+  <div class="opt lose"><p class="choice">ElastiCache with lazy loading and a 24-hour TTL.</p><p class="why">Lazy loading only fills the cache on a miss, so a changed price can stay stale until its TTL expires.</p></div>
+  <div class="opt lose"><p class="choice">DynamoDB Accelerator (DAX).</p><p class="why">DAX caches DynamoDB tables, not Aurora.</p></div>
+  <div class="opt lose"><p class="choice">Aurora read replicas.</p><p class="why">Replicas are asynchronous copies, not an in-memory cache, and they can briefly lag behind the writer.</p></div>
+  <div class="q-note"><p>Write-through’s trade-off is caching data that nobody reads, so it’s often combined with a TTL. See <a href="https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html" target="_blank" rel="noopener">Caching strategies</a>.</p></div>
+</div><!-- /quiz -->
+
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Multi-AZ standby is not a reader</strong> on classic RDS instance deployments. Do not load-balance writes or reports onto it.</p>
 <p><strong>Read replicas are asynchronous.</strong> Promotion is a deliberate DR/migration step; expect lag and a new writer story unless you re-point DNS carefully.</p>

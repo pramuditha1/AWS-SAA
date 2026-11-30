@@ -213,9 +213,19 @@ flowchart TD
   <div class="opt lose"><p class="choice">Put all three tiers in public subnets and rely on AWS WAF.</p><p class="why">WAF filters HTTP at the ALB. It doesn’t restrict which hosts can reach the database.</p></div>
 </div><!-- /quiz -->
 
+<div class="case quiz" id="q-vpc-6" data-task="3.4"><div class="q-head"><h3>Question 6 · peered but still silent</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
+  <p class="stem">Two VPCs in the same account have non-overlapping CIDR blocks. A VPC peering connection between them has been created and accepted, and the security groups allow the traffic, but instances still can’t reach each other. What is missing?</p>
+  <div class="opt win"><p class="choice">Routes to each other’s CIDR block that point at the peering connection, in the route tables of both VPCs.</p><p class="why">A peering connection carries nothing until both sides route traffic to it.</p></div>
+  <div class="opt lose"><p class="choice">An internet gateway in each VPC.</p><p class="why">Peering traffic stays on the AWS network and doesn’t use internet gateways.</p></div>
+  <div class="opt lose"><p class="choice">A NAT gateway in one of the VPCs.</p><p class="why">NAT is for outbound internet access, not for traffic between peered VPCs.</p></div>
+  <div class="opt lose"><p class="choice">A transit gateway between the two VPCs.</p><p class="why">A transit gateway is another way to connect VPCs, but the existing peering works once the routes are added.</p></div>
+</div><!-- /quiz -->
+
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Public is a route, not a label.</strong> You need IGW attached, route to the IGW, and a public/Elastic IP on the ENI for inbound/outbound via the IGW. NAT is how private instances get outbound IPv4 without a public IP on the instance.</p>
 <p><strong>NAT Gateway is AZ-bound, billed, and IPv4.</strong> Do not send S3/DynamoDB through it when a gateway endpoint works. Do not put it in a private subnet. Do not attach a security group to it.</p>
+<p><strong>Security group rules point at CIDR ranges, prefix lists, or other security groups — never at instance IDs.</strong> Referencing the other tier’s security group ID is the least-privilege answer between tiers, because it follows instances as they scale.</p>
+<p><strong>VPC peering needs routes on both sides.</strong> After the peering connection is accepted, add a route to the other VPC’s CIDR in both VPCs’ route tables (and allow the traffic in security groups). Overlapping CIDRs block the peering from being created in the first place.</p>
 <p><strong>Security groups = stateful, ENI, allow-only. NACLs = stateless, subnet, allow and deny.</strong> Ephemeral-port bugs are NACL-only. “Deny this IP” is NACL (or WAF/Network Firewall when the stem is HTTP).</p>
 <p><strong>Gateway endpoints: S3 and DynamoDB, free, same Region.</strong> No gateway endpoint for SSM, STS, ECR, Secrets Manager, KMS, or “the internet.”</p>
 <p><strong>Flow Logs are not Wireshark.</strong> They show accept/reject metadata, not payloads. They omit IMDS, Amazon DNS, DHCP, and similar metadata-path traffic.</p>

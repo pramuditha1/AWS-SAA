@@ -60,6 +60,8 @@ flowchart LR
   </tbody>
 </table></div>
 <p>DX Gateway lets one DX connect into VPCs (or TGWs) across Regions. For HA, use two DX locations; often keep a VPN as backup while DX is primary.</p>
+<p><strong>Direct Connect resiliency, in AWS’s own order.</strong> One connection is a single point of failure. Two connections at one location survive a device failure. <strong>Separate connections at two or more DX locations</strong> survive a location failure; this is AWS’s “maximum resiliency” model. More virtual interfaces on the same connection add no resilience. See the <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html" target="_blank" rel="noopener">Direct Connect Resiliency Toolkit</a>.</p>
+<p><strong>VPN throughput.</strong> A standard Site-to-Site VPN tunnel tops out at about 1.25 Gbps, and a virtual private gateway uses only one tunnel at a time. To go faster, attach the VPN to a <strong>transit gateway</strong>, turn on <strong>ECMP</strong> with dynamic (BGP) routing, and add VPN connections: traffic spreads across all tunnels. Since November 2025, transit gateway VPNs can also use 5 Gbps large-bandwidth tunnels. See <a href="https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html" target="_blank" rel="noopener">Site-to-Site VPN quotas</a>.</p>
 
 <h2>Gateway endpoint vs interface endpoint</h2>
 <p>Need private S3 or DynamoDB from a VPC with no internet gateway? Prefer a <strong>gateway endpoint</strong> — add a prefix list route; no hourly ENI charge. Need private access to KMS, Secrets Manager, ECR, API Gateway execute-api, or a service you expose? That is an <strong>interface endpoint (PrivateLink)</strong>.</p>
@@ -128,6 +130,24 @@ flowchart TD
   <div class="opt lose"><p class="choice">Attach every customer VPC to a shared transit gateway.</p><p class="why">A transit gateway routes by IP address, so overlapping CIDR blocks still conflict, and customers would gain network paths toward each other.</p></div>
   <div class="opt win"><p class="choice">Create a VPC endpoint service (AWS PrivateLink) for the NLB, and have each customer create an interface VPC endpoint for it.</p><p class="why">PrivateLink puts an endpoint with a local IP address in each customer VPC, exposes only that one service, and works even when CIDR blocks overlap.</p></div>
   <div class="opt lose"><p class="choice">Put the API behind a public ALB and allow only the customers’ NAT gateway IP addresses.</p><p class="why">The traffic still crosses the internet, which breaks the requirement.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-networking-advanced-4" data-task="2.2">
+  <h3>Question 4 · surviving a Direct Connect location failure</h3>
+  <p class="stem">A bank connects its data center to AWS with one AWS Direct Connect connection. The link must survive the failure of a whole Direct Connect location, not just a device. Which solution meets this requirement?</p>
+  <div class="opt lose"><p class="choice">Add more virtual interfaces to the existing connection.</p><p class="why">All the virtual interfaces still share one physical connection at one location.</p></div>
+  <div class="opt lose"><p class="choice">Add a second connection at the same Direct Connect location.</p><p class="why">It survives a device failure, but not the loss of the location.</p></div>
+  <div class="opt win"><p class="choice">Add connections at a second Direct Connect location, terminating on separate devices.</p><p class="why">Separate connections at two or more locations is AWS’s maximum-resiliency model: no single device or location failure cuts the link.</p></div>
+  <div class="opt lose"><p class="choice">Move to a Direct Connect partner with a better SLA.</p><p class="why">One connection through one partner is still a single point of failure.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-networking-advanced-5" data-task="4.4">
+  <h3>Question 5 · VPN running out of bandwidth</h3>
+  <p class="stem">Branch offices connect to AWS with Site-to-Site VPN connections attached to a virtual private gateway. Traffic has grown and the VPN is now the bottleneck, although the offices’ internet links have spare capacity. Which solution increases VPN throughput?</p>
+  <div class="opt win"><p class="choice">Attach the VPN connections to a transit gateway, turn on ECMP with dynamic (BGP) routing, and add more VPN connections so traffic spreads across all the tunnels.</p><p class="why">A standard tunnel carries about 1.25 Gbps. With ECMP on a transit gateway, traffic is spread across many tunnels, so throughput grows with each connection.</p></div>
+  <div class="opt lose"><p class="choice">Turn on ECMP on the virtual private gateway.</p><p class="why">Virtual private gateways don’t support ECMP.</p></div>
+  <div class="opt lose"><p class="choice">Add more tunnels to the existing VPN connection.</p><p class="why">Every VPN connection has exactly two tunnels. You can’t add more.</p></div>
+  <div class="opt lose"><p class="choice">Replace the customer gateway device with a larger model.</p><p class="why">The limit is per tunnel on the AWS side, so a bigger device alone doesn’t raise it.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

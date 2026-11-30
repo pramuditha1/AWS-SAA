@@ -270,6 +270,15 @@ flowchart LR
   <div class="q-note"><p>Match each name to its target: an AWS resource at the apex is an alias, a hostname on a subdomain is a CNAME, mail is MX, and proof of ownership is TXT. Source: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html" target="_blank" rel="noopener">Supported DNS record types</a>.</p></div>
 </div><!-- /quiz -->
 
+<div class="case quiz" id="q-route53-5" data-task="2.2">
+  <h3>Question 5 · releasing a new stack gradually</h3>
+  <p class="stem">A team practices immutable infrastructure: every release is a new stack (green) built with CloudFormation next to the current one (blue). The team wants to send a small share of real users to green, raise it as tests pass, and roll back quickly if errors appear. Which approach meets these requirements?</p>
+  <div class="opt win"><p class="choice">Route 53 weighted records for blue and green, starting green at a low weight and raising it over time.</p><p class="why">Weights split traffic by percentage, and rolling back means setting green’s weight to 0 (clients follow once the DNS TTL expires).</p></div>
+  <div class="opt lose"><p class="choice">Route 53 failover records, with green as the secondary.</p><p class="why">Failover sends all traffic to one record at a time, so it can’t send a small share to green.</p></div>
+  <div class="opt lose"><p class="choice">Update the blue stack in place with CloudFormation and roll back the stack if the update fails.</p><p class="why">That changes production in place, which isn’t immutable, and every user gets the new version at once.</p></div>
+  <div class="opt lose"><p class="choice">Route 53 latency-based routing between blue and green.</p><p class="why">Latency routing chooses by network latency to a Region, not by a percentage you control.</p></div>
+</div><!-- /quiz -->
+
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>A CNAME can’t share its name with any other record.</strong> That is the real reason there’s no CNAME at the apex, and why you can’t add a CAA or MX record next to a CNAME of the same name.</p>
 <p><strong>Alias TTL isn’t yours to set.</strong> An alias to an AWS resource uses that resource’s TTL. An alias to another record in the zone uses that record’s TTL.</p>

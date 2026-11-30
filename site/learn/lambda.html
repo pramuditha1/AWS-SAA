@@ -65,6 +65,7 @@
 
 <p><strong>Hard ceiling:</strong> maximum runtime is <strong>15 minutes</strong> (900 seconds). Raising memory does not raise the time limit. A 40-minute job is Fargate, Batch, Glue, or Step Functions stitching shorter tasks — not one Lambda with a fantasy timeout.</p>
 <p><strong>Memory is also CPU.</strong> More memory means more CPU and network. CPU-bound functions often finish faster (and sometimes cheaper) at higher memory. Waiting on a slow SQL query is not fixed by memory alone.</p>
+<p><strong>Memory and cost, the exam maths.</strong> Lambda bills <em>GB-seconds</em>: memory × duration (per millisecond), plus a small per-request fee. Double the memory and the price per second doubles, so the change only saves money if the run time drops to <strong>less than half</strong>. Halve the memory and it only saves money if the run time stays <strong>under double</strong>. Example: 512 MB for 120 s is 60 GB-s. 1,024 MB for 50 s is 50 GB-s (cheaper). 1,024 MB for 70 s is 70 GB-s (dearer). AWS Lambda Power Tuning runs these tests for you. See <a href="https://aws.amazon.com/lambda/pricing/" target="_blank" rel="noopener">Lambda pricing</a>.</p>
 <p><strong>Execution role</strong> — an IAM role Lambda assumes. It needs permission to write logs and to call whatever the code calls (S3, DynamoDB, Secrets Manager). Callers (S3, EventBridge, another account) need permission to <strong>invoke</strong> the function (resource-based policy). Environment variables are not a secret store — use Secrets Manager or SSM and cache in global scope.</p>
 
 <h2>How invocation works (from AWS docs)</h2>
@@ -213,6 +214,16 @@ flowchart LR
   <div class="opt lose"><p class="choice">One Lambda function that polls DynamoDB for the approval in a 15-minute loop.</p><p class="why">A function can’t wait five days, and repeated polling invocations are wasteful and fragile.</p></div>
   <div class="opt win"><p class="choice">A Step Functions Standard workflow for the claim that waits for the adjuster with a task token before charging, and Express workflows for the fraud checks.</p><p class="why">Standard workflows run for up to a year with exactly-once execution, which suits long waits and payments. Express workflows are built for high-volume, short, retry-safe work and cost less at that rate.</p></div>
   <div class="opt lose"><p class="choice">Amazon MQ queues for the adjuster’s approvals, because Step Functions can’t wait for people.</p><p class="why">Step Functions can pause for a person with the task-token (<code>waitForTaskToken</code>) pattern, so no broker is needed.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-lambda-4" data-task="4.2"><div class="q-head"><h3>Question 4 · memory size and cost</h3><a class="q-task" href="../practice/index.html?task=4.2" title="Task 4.2: Design cost-optimized compute solutions. Open every question for this task.">Task 4.2 · Cost</a></div>
+  <p class="stem">A Lambda function is configured with 1,024 MB of memory and runs for 60 seconds per invocation, millions of times a month. The team benchmarks other memory settings. Which TWO results would lower the function’s compute cost? (Choose two.)</p>
+  <div class="opt win"><p class="choice">2,048 MB, finishing in 25 seconds.</p><p class="why">2 GB × 25 s = 50 GB-seconds, below today’s 1 GB × 60 s = 60. Doubling memory pays off because the run time more than halved.</p></div>
+  <div class="opt win"><p class="choice">512 MB, finishing in 100 seconds.</p><p class="why">0.5 GB × 100 s = 50 GB-seconds. Halving memory pays off because the run time less than doubled.</p></div>
+  <div class="opt lose"><p class="choice">2,048 MB, finishing in 35 seconds.</p><p class="why">2 GB × 35 s = 70 GB-seconds. Faster, but the run time didn’t halve, so it costs more.</p></div>
+  <div class="opt lose"><p class="choice">512 MB, finishing in 130 seconds.</p><p class="why">0.5 GB × 130 s = 65 GB-seconds. The run time more than doubled, so it costs more.</p></div>
+  <div class="opt lose"><p class="choice">3,072 MB, finishing in 22 seconds.</p><p class="why">3 GB × 22 s = 66 GB-seconds. Tripling memory needs the run time to drop below a third (20 s) to save money.</p></div>
+  <div class="q-note"><p>Lambda compute cost is memory × duration (GB-seconds). The quick test: new memory ÷ old memory must be bigger than new time ÷ old time for a bigger setting to be cheaper. See <a href="https://aws.amazon.com/lambda/pricing/" target="_blank" rel="noopener">Lambda pricing</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

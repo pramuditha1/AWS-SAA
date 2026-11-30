@@ -85,7 +85,7 @@
     quiz.insertBefore(actions, anchor);
 
     var stem = quiz.querySelector(":scope > .stem");
-    if (stem && need > 1 && !/choose/i.test(stem.textContent)) {
+    if (stem && need > 1 && !/\b(choose|select) (two|three|four)\b/i.test(stem.textContent)) {
       stem.appendChild(document.createTextNode(" "));
       stem.appendChild(el("strong", "q-choose", "(Choose " + ["", "", "two", "three", "four"][need] + ".)"));
     }

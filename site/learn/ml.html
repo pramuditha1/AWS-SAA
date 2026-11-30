@@ -144,9 +144,18 @@ flowchart TD
   <div class="opt lose"><p class="choice">AWS Lambda with the model packaged as a container image.</p><p class="why">Lambda has no GPUs, so it can’t train the model, and large models strain its memory and package limits.</p></div>
 </div><!-- /quiz -->
 
+<div class="case quiz" id="q-ml-4" data-task="2.2"><div class="q-head"><h3>Question 4 · spoken leaflets with tricky names</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">A pharmacy chain wants spoken versions of its medication leaflets. The leaflets use many drug brand names and abbreviations that a default voice mispronounces, and the same terms appear in hundreds of leaflets. Which solution has the LEAST operational overhead?</p>
+  <div class="opt win"><p class="choice">Amazon Polly with a pronunciation lexicon for the drug names and abbreviations, using asynchronous speech synthesis tasks that write the audio to S3.</p><p class="why">A lexicon is uploaded once and applies wherever the terms appear, and synthesis tasks handle long documents.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Polly with SSML phoneme tags around every drug name in every leaflet.</p><p class="why">It works, but someone must mark up every occurrence in hundreds of leaflets and keep doing it as they change.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Transcribe with a custom vocabulary.</p><p class="why">Transcribe turns speech into text, the opposite direction. Custom vocabularies improve recognition, not pronunciation.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Textract to read the leaflets aloud.</p><p class="why">Textract extracts text from documents. It doesn’t produce speech.</p></div>
+</div><!-- /quiz -->
+
 <h2>Tricky points</h2>
 <p><strong>Rekognition ≠ Textract.</strong> Pictures of things vs reading documents.</p>
 <p><strong>Transcribe ≠ Polly.</strong> Opposite directions.</p>
+<p><strong>Polly pronunciation tools.</strong> A <em>lexicon</em> (a pronunciation file you upload once) tells Polly how to say product names, acronyms, and abbreviations everywhere they appear — the least-effort answer for a custom vocabulary. <em>SSML</em> tags control speech inside one request (pauses, emphasis, a single word). For long text such as a manual, <code>StartSpeechSynthesisTask</code> runs asynchronously and writes the audio to S3. Textract reads documents; it never produces speech. See <a href="https://docs.aws.amazon.com/polly/latest/dg/managing-lexicons.html" target="_blank" rel="noopener">Polly lexicons</a>.</p>
 <p><strong>Lex</strong> is NLU chatbots; it is not the general “train any model” answer.</p>
 <p><strong>Personalize:</strong> treat as out of scope / low value for SAA study time.</p>
 

@@ -142,6 +142,14 @@ flowchart TD
   <div class="opt lose"><p class="choice">One shared SSH key stored in an S3 bucket, with port 22 open to the VPC CIDR range.</p><p class="why">A shared key hides who did what, and operators would still need a network path into the VPC, such as a bastion or VPN.</p></div>
 </div><!-- /quiz -->
 
+<div class="case quiz" id="q-governance-4" data-task="1.1"><div class="q-head"><h3>Question 4 · the same compliance rules everywhere</h3><a class="q-task" href="../practice/index.html?task=1.1" title="Task 1.1: Design secure access to AWS resources. Open every question for this task.">Task 1.1 · Secure</a></div>
+  <p class="stem">A company with 60 accounts in AWS Organizations wants the same set of compliance rules, with automatic remediation, applied to every account, including accounts created later, with the least ongoing effort. Which solution meets these requirements?</p>
+  <div class="opt win"><p class="choice">Deploy AWS Config conformance packs to the organization from the management account or a delegated administrator.</p><p class="why">A conformance pack bundles Config rules with remediation actions, and an organization conformance pack deploys to every member account, including new ones.</p></div>
+  <div class="opt lose"><p class="choice">Turn on AWS Trusted Advisor checks in every account.</p><p class="why">Trusted Advisor gives best-practice recommendations. You can’t deploy your own rules or remediations with it.</p></div>
+  <div class="opt lose"><p class="choice">Create an organization trail in AWS CloudTrail.</p><p class="why">CloudTrail records API calls. It doesn’t evaluate resources against rules.</p></div>
+  <div class="opt lose"><p class="choice">Deploy a Lambda function to each account that checks resources every hour.</p><p class="why">It works, but it’s custom code to build and maintain in 60 accounts.</p></div>
+</div><!-- /quiz -->
+
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>SCP + IAM both required.</strong> Allow in IAM but deny in SCP → denied. Allow in SCP but no IAM → denied.</p>
 <p><strong>Config ≠ CloudTrail.</strong> Config = “what is the resource state / compliance.” CloudTrail = “which API call happened.”</p>
