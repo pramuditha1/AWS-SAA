@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a class="active" href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -32,7 +32,7 @@
       <div class="crumb">Learn / Analytics</div>
       <h1>Analytics — lake in S3, then pick the engine</h1>
 <div class="meta-row"><span class="pill should">Should-know</span><span class="pill domain">Domain 3 · Athena, Redshift, Glue, EMR, OpenSearch</span></div>
-<p class="lede">On SAA, analytics is a matching game. The data lake usually lives in <strong>S3</strong>. You then pick who queries it: serverless SQL (<strong>Athena</strong>), a warehouse (<strong>Redshift</strong>), Spark/Hadoop (<strong>EMR</strong> or <strong>Glue</strong>), or search (<strong>OpenSearch</strong>). Humans see results in <strong>QuickSight</strong>. <strong>Lake Formation</strong> governs who sees which columns.</p>
+<p class="lede">On SAA, analytics is a matching game. The data lake usually lives in <strong>S3</strong>. You then pick who queries it: serverless SQL (<strong>Athena</strong>), a warehouse (<strong>Redshift</strong>), Spark/Hadoop (<strong>EMR</strong> or <strong>Glue</strong>), or search (<strong>OpenSearch</strong>). Humans see results in <strong>Amazon Quick</strong> (formerly QuickSight). <strong>Lake Formation</strong> governs who sees which columns.</p>
 
 <div class="fundamentals">
   <h2>Start here — the W questions</h2>
@@ -43,15 +43,15 @@
     </div>
     <div class="w-card">
       <h3>What</h3>
-      <p>A small family: S3 lake + Glue catalog, Athena, Redshift (+ Spectrum), Glue ETL, EMR, OpenSearch, Lake Formation, QuickSight. Streaming ingest often uses Kinesis/Firehose (covered under messaging).</p>
+      <p>A small family: S3 lake + Glue catalog, Athena, Redshift (+ Spectrum), Glue ETL, EMR, OpenSearch, Lake Formation, Amazon Quick (formerly QuickSight). Streaming ingest often uses Kinesis/Firehose (covered under messaging).</p>
     </div>
     <div class="w-card">
       <h3>Where</h3>
-      <p>Mostly <strong>Regional</strong>. Objects in S3; clusters and serverless query engines in a Region. QuickSight is a BI layer on top.</p>
+      <p>Mostly <strong>Regional</strong>. Objects in S3; clusters and serverless query engines in a Region. Amazon Quick is a BI layer on top.</p>
     </div>
     <div class="w-card">
       <h3>Which pieces matter</h3>
-      <p>Athena scan cost · Parquet · Glue catalog/crawlers · Redshift vs Athena · EMR when Spark is named · OpenSearch for full-text · Lake Formation grants · QuickSight dashboards.</p>
+      <p>Athena scan cost · Parquet · Glue catalog/crawlers · Redshift vs Athena · EMR when Spark is named · OpenSearch for full-text · Lake Formation grants · Amazon Quick dashboards.</p>
     </div>
   </div>
 </div>
@@ -80,7 +80,7 @@ flowchart TD
   glue --> emr[EMR_or_Glue_ETL]
   glue --> spectrum[Redshift_Spectrum]
   s3 --> redshift[Redshift_COPY]
-  athena --> qs[QuickSight]
+  athena --> qs[Amazon_Quick]
   redshift --> qs
   </div>
   <p class="caption">Follows the common lake architecture described across <a href="https://docs.aws.amazon.com/athena/latest/ug/what-is.html" target="_blank" rel="noopener">What is Amazon Athena?</a> and <a href="https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html" target="_blank" rel="noopener">What is AWS Glue?</a>.</p>
@@ -90,7 +90,7 @@ flowchart TD
 
 <h2>Use case 1 — ad-hoc SQL on logs</h2>
 <p><strong>Need:</strong> Query JSON logs in S3 a few times a week; no cluster babysitting.</p>
-<p><strong>Design:</strong> Convert to partitioned Parquet (Glue job), crawl into Glue catalog, query with Athena. Optional QuickSight.</p>
+<p><strong>Design:</strong> Convert to partitioned Parquet (Glue job), crawl into Glue catalog, query with Athena. Optional Amazon Quick dashboards.</p>
 
 <h2>Use case 2 — enterprise BI warehouse</h2>
 <p><strong>Need:</strong> Hundreds of analysts, predictable SQL latency, nightly facts.</p>
@@ -110,45 +110,43 @@ flowchart TD
     <tr><td>Named Spark/Hadoop/Hive platform needs</td><td>EMR</td><td>Athena alone</td></tr>
     <tr><td>Full-text / log search dashboards</td><td>OpenSearch</td><td>Redshift</td></tr>
     <tr><td>Column/row permissions on the lake</td><td>Lake Formation</td><td>Bucket policy alone for column security</td></tr>
-    <tr><td>Business dashboards for humans</td><td>QuickSight (+ Athena/Redshift under it)</td><td>QuickSight as the scan engine</td></tr>
+    <tr><td>Business dashboards for humans</td><td>Amazon Quick, formerly QuickSight (+ Athena/Redshift under it)</td><td>Quick as the scan engine</td></tr>
   </tbody>
 </table></div>
 
-<h2>Case study 1 — Athena cost</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Ad-hoc SQL over 20 TB of JSON in S3 once a month. Least operations and lower scan cost.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Large Redshift cluster left running all month.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Convert to Parquet + partitions, Glue catalog, Athena.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> OpenSearch for SQL warehouse-style joins.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> RDS and load all 20 TB into InnoDB.</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — Spark platform</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Data science team has existing Spark jobs, bootstrap needs, and Spot task nodes. They refuse to rewrite for Glue yet.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Athena only.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Amazon EMR with Spark and Spot for task capacity.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> QuickSight SPICE import of raw TB-scale JSON.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> DynamoDB.</div>
-</div>
+<div class="case quiz" id="q-analytics-1" data-task="3.5"><div class="q-head"><h3>Question 1 · cheaper SQL on S3 logs</h3><a class="q-task" href="../practice/index.html?task=3.5" title="Task 3.5: Determine high-performing data ingestion and transformation solutions. Open every question for this task.">Task 3.5 · Performance</a></div>
+  <p class="stem">A company runs ad hoc SQL queries once a month on 20 TB of JSON logs stored in Amazon S3. It wants the least operational effort and lower query costs. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Load the logs into an Amazon Redshift cluster that runs all month.</p><p class="why">A cluster that sits idle most of the month costs far more than a serverless engine for a monthly query run.</p></div>
+  <div class="opt win"><p class="choice">Convert the logs to partitioned Parquet with AWS Glue, register them in the Glue Data Catalog, and query them with Amazon Athena.</p><p class="why">Athena is serverless and charges per byte scanned. Partitioned, columnar Parquet lets each query read only the columns and partitions it needs.</p></div>
+  <div class="opt lose"><p class="choice">Load the logs into Amazon OpenSearch Service and run the SQL there.</p><p class="why">OpenSearch is built for search and log dashboards, and it needs a cluster running all month.</p></div>
+  <div class="opt lose"><p class="choice">Query the JSON files in place with Amazon Athena without changing them.</p><p class="why">It needs the least setup, but Athena then scans all 20 TB of verbose JSON on every query, which is the cost the company wants to cut.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — search vs warehouse</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Product catalog needs fuzzy full-text search for the storefront. Separately, finance needs a SQL warehouse.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> One Redshift cluster for fuzzy search UX.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> OpenSearch for product search; Redshift (or Athena) for finance SQL.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Only CloudWatch Logs Insights for the catalog.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Lake Formation alone without a query engine.</div>
-</div>
+<div class="case quiz" id="q-analytics-2" data-task="3.5"><div class="q-head"><h3>Question 2 · existing Spark jobs</h3><a class="q-task" href="../practice/index.html?task=3.5" title="Task 3.5: Determine high-performing data ingestion and transformation solutions. Open every question for this task.">Task 3.5 · Performance</a></div>
+  <p class="stem">A data science team has existing Apache Spark jobs with custom bootstrap steps. It wants to use Spot Instances for extra processing capacity and isn’t ready to rewrite the jobs for another service. Which service meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Amazon Athena.</p><p class="why">Athena runs SQL queries. It can’t run existing Spark jobs with custom bootstrap steps.</p></div>
+  <div class="opt win"><p class="choice">Amazon EMR with Spark, using Spot Instances for task nodes.</p><p class="why">EMR runs Spark clusters that bootstrap actions can customize, and task nodes suit Spot because they don’t store HDFS data.</p></div>
+  <div class="opt lose"><p class="choice">AWS Glue ETL jobs.</p><p class="why">Glue runs serverless Spark, but the jobs would need adapting, and Glue doesn’t run custom bootstrap steps on instances you choose.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Redshift with stored procedures.</p><p class="why">Redshift is a SQL data warehouse. It doesn’t run Spark jobs.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-analytics-3" data-task="3.3"><div class="q-head"><h3>Question 3 · search versus a warehouse</h3><a class="q-task" href="../practice/index.html?task=3.3" title="Task 3.3: Determine high-performing database solutions. Open every question for this task.">Task 3.3 · Performance</a></div>
+  <p class="stem">An online store needs fuzzy full-text search across its product catalog. Separately, the finance team needs a SQL data warehouse for reporting. Which combination of services fits these needs?</p>
+  <div class="opt lose"><p class="choice">One Amazon Redshift cluster for both product search and finance reporting.</p><p class="why">Redshift handles analytic SQL well, but it isn’t a full-text search engine with fuzzy matching and relevance ranking.</p></div>
+  <div class="opt win"><p class="choice">Amazon OpenSearch Service for product search, and Amazon Redshift for finance reporting.</p><p class="why">OpenSearch is built for full-text search with fuzzy matching and relevance, and Redshift is the managed warehouse for SQL reporting.</p></div>
+  <div class="opt lose"><p class="choice">CloudWatch Logs Insights for product search, and Amazon Athena for finance reporting.</p><p class="why">Logs Insights queries log groups for operations work. It isn’t a search engine for a storefront.</p></div>
+  <div class="opt lose"><p class="choice">AWS Lake Formation for both.</p><p class="why">Lake Formation manages permissions on a data lake. It doesn’t run searches or queries itself.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Athena cost = bytes scanned.</strong> <code>SELECT *</code> on JSON is an expensive habit. Project columns; use Parquet.</p>
 <p><strong>Redshift is OLAP, not OLTP.</strong> Do not put the shopping-cart database there.</p>
 <p><strong>Glue has two jobs:</strong> catalog and ETL. Do not forget the catalog when the stem says “discover schema.”</p>
 <p><strong>Kinesis/Firehose</strong> feed the lake or OpenSearch; they are not warehouses.</p>
+<p><strong>Name-level extras from the exam guide.</strong> <em>AWS Data Exchange</em>: subscribe to third-party datasets that land in S3 or Redshift. <em>AWS Data Pipeline</em>: an older scheduled data-movement service, closed to new customers; Glue or Step Functions do that job today. <em>Amazon Quick</em> is the exam guide’s new name for QuickSight.</p>
 
 <div class="exam-skip"><strong class="label">Light touch on the exam</strong> Redshift sort-key homework, Glue DataBrew UI clicks, OpenSearch shard math.</div>
 
@@ -175,6 +173,7 @@ flowchart TD
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

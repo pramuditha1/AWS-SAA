@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a class="active" href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -187,38 +187,33 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — 15 minutes, 29 seconds, Aurora</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Users POST an image over HTTPS. Thumbnail in 1–2 seconds. High-res render takes 12–20 minutes and must not fail silently. Job metadata goes to Aurora. Bursty traffic. Least ops, cost-aware, highly available?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> One Lambda timeout 20 minutes, sync behind API Gateway, provisioned concurrency 500, image stored only in <code>/tmp</code>.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> One always-on <code>m5.4xlarge</code>, no Auto Scaling.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Fast accept (202) + S3; Lambda thumbnail; Step Functions/Batch/Fargate for long render; RDS Proxy + reserved concurrency for Aurora touchers; failure to SQS/alarm.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> WebSocket open 20 minutes while Express runs a 20-minute Lambda.</div>
-  <p>A hits three walls (15 min, 29 s, ephemeral disk) and warms a DB stampede. D invents illegal durations. C splits by duration.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — two concurrency knobs</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Checkout API on Lambda has bad p99 after deploys (cold starts); need &lt;200 ms. Analytics Lambda yesterday ate the Regional concurrency pool and checkout got 429s. Checkout uses DynamoDB only; analytics uses RDS.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Reserved=10 on checkout; provisioned=1000 on analytics; both in the RDS VPC.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Provisioned concurrency on checkout alias; reserved concurrency on analytics; checkout stays out of VPC; analytics uses RDS Proxy (and maybe SQS).</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Move checkout to one Reserved EC2; leave analytics unbounded.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Destinations on checkout “to skip the handler and go faster.”</div>
-  <p>Reserved caps; provisioned warms. A does both backwards and VPC-attaches checkout for no reason. Destinations do not speed sync APIs.</p>
-</div>
+<div class="case quiz" id="q-lambda-1" data-task="2.1"><div class="q-head"><h3>Question 1 · a quick thumbnail and a long render</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
+  <p class="stem">Users upload an image over HTTPS. A thumbnail must be ready in 1–2 seconds, and a high-resolution render that takes 12–20 minutes must never fail silently. Job metadata is stored in Aurora, and traffic is bursty. Which design meets these requirements with the LEAST operational overhead?</p>
+  <div class="opt lose"><p class="choice">One Lambda function behind API Gateway with a 20-minute timeout that does both jobs synchronously and keeps the image in <code>/tmp</code>.</p><p class="why">Lambda runs for at most 15 minutes, API Gateway gives up after about 29 seconds, and <code>/tmp</code> disappears with the execution environment.</p></div>
+  <div class="opt lose"><p class="choice">One large EC2 instance, without Auto Scaling, that does both jobs.</p><p class="why">A single instance is a single point of failure, can’t absorb bursts, and needs patching.</p></div>
+  <div class="opt win"><p class="choice">Store the upload in S3 and return HTTP 202. An S3 event triggers a Lambda function for the thumbnail, and AWS Step Functions runs the render on AWS Fargate or AWS Batch, sending failures to an SQS queue with an alarm. Functions that write to Aurora connect through RDS Proxy.</p><p class="why">Each job runs on a service that fits its duration, Step Functions catches render failures so nothing fails silently, and RDS Proxy shields Aurora from connection bursts.</p></div>
+  <div class="opt lose"><p class="choice">An API Gateway WebSocket API that holds the connection while a Step Functions Express workflow runs a 20-minute Lambda function.</p><p class="why">Express workflows run for at most 5 minutes, and a single Lambda invocation can’t exceed 15 minutes.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — Standard vs Express</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Insurance flow: validate → wait up to five days for adjuster → charge exactly once. Also 20k/min fraud enrichments that finish in two seconds and are idempotent. One orchestration family, no self-managed workers.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> One Express workflow that waits five days then charges.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> One Lambda that polls DynamoDB for approval inside a 15-minute loop.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Standard workflow for claim + human token + charge; Express (or Express child) for fraud enrichment.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Amazon MQ for the adjuster because “Step Functions cannot wait for humans.”</div>
-  <p>Express cannot run five days and is at-least-once on the charge. C matches both semantic models.</p>
-</div>
+<div class="case quiz" id="q-lambda-2" data-task="3.2"><div class="q-head"><h3>Question 2 · cold starts and a noisy neighbor</h3><a class="q-task" href="../practice/index.html?task=3.2" title="Task 3.2: Design high-performing and elastic compute solutions. Open every question for this task.">Task 3.2 · Performance</a></div>
+  <p class="stem">A checkout API on AWS Lambda has slow p99 latency after each deployment because of cold starts, and it needs responses under 200 ms. Yesterday an analytics Lambda function used up the Region’s concurrency pool, and checkout requests were throttled with 429 errors. Checkout uses only DynamoDB; the analytics function writes to Amazon RDS. Which configuration fixes both problems?</p>
+  <div class="opt lose"><p class="choice">Reserved concurrency of 10 on checkout, provisioned concurrency of 1,000 on analytics, and both functions attached to the RDS VPC.</p><p class="why">This is backwards. Reserved concurrency doesn’t warm checkout, 1,000 warm analytics environments make the database storm worse, and checkout gains nothing from a VPC.</p></div>
+  <div class="opt win"><p class="choice">Provisioned concurrency on the checkout function’s alias, and reserved concurrency on the analytics function, which connects to RDS through RDS Proxy.</p><p class="why">Provisioned concurrency keeps checkout environments warm. Reserved concurrency caps the analytics function so it can’t drain the Regional pool, and RDS Proxy protects the database.</p></div>
+  <div class="opt lose"><p class="choice">Run checkout on one Reserved EC2 instance and leave the analytics function unlimited.</p><p class="why">One instance isn’t highly available, and the analytics function can still starve every other function.</p></div>
+  <div class="opt lose"><p class="choice">Configure an on-success destination on the checkout function so responses return faster.</p><p class="why">Destinations route the results of asynchronous invocations. They don’t affect cold starts or throttling.</p></div>
+  <div class="q-note"><p>Reserved concurrency caps and guarantees; provisioned concurrency warms. See <a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html" target="_blank" rel="noopener">Understanding Lambda concurrency</a>.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-lambda-3" data-task="2.1"><div class="q-head"><h3>Question 3 · a five-day wait and a fast stream of checks</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
+  <p class="stem">An insurance workflow validates a claim, waits up to five days for an adjuster’s approval, and then charges the customer exactly once. Separately, about 20,000 fraud checks run every minute; each finishes in two seconds and is safe to retry. The company wants one orchestration service and no self-managed workers. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">One AWS Step Functions Express workflow that waits five days for approval and then charges.</p><p class="why">Express workflows run for at most five minutes and can run a step more than once, which risks a double charge.</p></div>
+  <div class="opt lose"><p class="choice">One Lambda function that polls DynamoDB for the approval in a 15-minute loop.</p><p class="why">A function can’t wait five days, and repeated polling invocations are wasteful and fragile.</p></div>
+  <div class="opt win"><p class="choice">A Step Functions Standard workflow for the claim that waits for the adjuster with a task token before charging, and Express workflows for the fraud checks.</p><p class="why">Standard workflows run for up to a year with exactly-once execution, which suits long waits and payments. Express workflows are built for high-volume, short, retry-safe work and cost less at that rate.</p></div>
+  <div class="opt lose"><p class="choice">Amazon MQ queues for the adjuster’s approvals, because Step Functions can’t wait for people.</p><p class="why">Step Functions can pause for a person with the task-token (<code>waitForTaskToken</code>) pattern, so no broker is needed.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Four clocks:</strong> Lambda 15 minutes · API Gateway ~29 seconds · Express 5 minutes · Standard up to 1 year. Many stems are a duration test.</p>
@@ -259,6 +254,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

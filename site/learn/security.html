@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a class="active" href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -66,7 +66,7 @@
 <p><strong>Envelope encryption</strong> — encrypt big data with a short-lived data key; encrypt that data key with a KMS key. KMS’s direct Encrypt API only accepts about <strong>4 KB</strong> of plaintext, so bulk data never goes to KMS as one blob.</p>
 <p><strong>Customer managed key (CMK)</strong> — you create it, you set the key policy, you can share and rotate on your terms. Exam stems that need audit and revoke usually want a CMK (SSE-KMS).</p>
 <p><strong>Web ACL</strong> — the WAF rule set you attach to a supported front door.</p>
-<p><strong>Shield Standard</strong> — free, automatic Layer 3/4 DDoS protection. <strong>Shield Advanced</strong> — paid; DRT help and cost protection during large attacks.</p>
+<p><strong>Shield Standard</strong> — free, automatic Layer 3/4 DDoS protection. <strong>Shield Advanced</strong> — paid; help from the Shield Response Team (SRT, formerly DRT) and cost protection during large attacks.</p>
 
 <h2>How envelope encryption works (from AWS docs)</h2>
 <p>AWS documents a generate-data-key pattern: ask KMS for a data key, encrypt data locally, store the encrypted data key with the ciphertext, later ask KMS to unwrap the data key.</p>
@@ -105,8 +105,8 @@ sequenceDiagram
 <p>ACM issues and renews public certificates for names you prove you own (DNS validation is common). Attach them to CloudFront, ALB, NLB TLS listeners, API Gateway custom domains. You do not download an ACM-issued public private key onto EC2. <strong>CloudFront certificates must be in <code>us-east-1</code>.</strong> ALB certificates live in the load balancer’s Region.</p>
 
 <h2>WAF and Shield — different layers</h2>
-<p><strong>WAF</strong> inspects HTTP/HTTPS (Layer 7): SQLi, XSS, rate limits, geo, IP sets, managed rule groups. Attach to CloudFront, ALB, API Gateway, or AppSync — <strong>not</strong> to an NLB alone.</p>
-<p><strong>Shield Standard</strong> is always on for common L3/L4 DDoS on supported services (especially CloudFront, ALB, Route 53). No ticket to enable. <strong>Shield Advanced</strong> adds DRT, richer telemetry, and cost protection — not SQLi rules (that is still WAF).</p>
+<p><strong>WAF</strong> inspects HTTP/HTTPS (Layer 7): SQLi, XSS, rate limits, geo, IP sets, managed rule groups. Attach to CloudFront, ALB, API Gateway <strong>REST</strong> APIs, AppSync, or Cognito user pools — <strong>not</strong> to an NLB or an API Gateway HTTP API.</p>
+<p><strong>Shield Standard</strong> is always on for common L3/L4 DDoS on supported services (especially CloudFront, ALB, Route 53). No ticket to enable. <strong>Shield Advanced</strong> adds the Shield Response Team (SRT), richer telemetry, and cost protection — not SQLi rules (that is still WAF).</p>
 
 <div class="doc-figure">
   <div class="mermaid">
@@ -129,7 +129,7 @@ flowchart TD
   <tbody>
     <tr><td>SQLi / XSS / scrapers / geo block</td><td>WAF</td><td>Security groups alone; Shield alone</td></tr>
     <tr><td>Common volumetric DDoS, no extra spend</td><td>Shield Standard + CF/ALB/Route 53</td><td>A ticket to “turn on Standard”</td></tr>
-    <tr><td>Large DDoS, DRT, cost protection</td><td>Shield Advanced</td><td>WAF rate rule as the only control</td></tr>
+    <tr><td>Large DDoS, SRT help, cost protection</td><td>Shield Advanced</td><td>WAF rate rule as the only control</td></tr>
     <tr><td>Port 22 from the office only</td><td>Security group</td><td>WAF</td></tr>
   </tbody>
 </table></div>
@@ -152,7 +152,8 @@ flowchart TD
 
 <h2>Use case 2 — SQLi plus big DDoS on API Gateway</h2>
 <p><strong>Need:</strong> Block injection patterns; AWS help and cost protection on large DDoS; stay on API Gateway.</p>
-<p><strong>Design:</strong> WAF web ACL on API Gateway + Shield Advanced on supported resources. Shield Standard is already free.</p>
+<p><strong>Design:</strong> WAF web ACL on the REST API (SQL injection managed rules plus a rate-based rule). Shield Advanced can’t protect API Gateway directly, so put a CloudFront distribution in front of a Regional API endpoint and protect the distribution. Shield Standard is already free.</p>
+<p>Shield Advanced protects CloudFront distributions, Route 53 hosted zones, Global Accelerator accelerators, ALBs, Classic Load Balancers, and Elastic IP addresses (which covers EC2 and NLBs). See <a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-protected-resources.html" target="_blank" rel="noopener">Shield Advanced protected resources</a>.</p>
 
 <h2>How to choose — stem language → pick</h2>
 <div class="table-wrap"><table>
@@ -161,7 +162,7 @@ flowchart TD
     <tr><td>Audit/revoke encryption key; SSE with CloudTrail</td><td>CMK / SSE-KMS</td><td>SSE-S3 AWS owned key</td></tr>
     <tr><td>Encrypt huge payload</td><td>Envelope / GenerateDataKey</td><td>Encrypt API on the whole file</td></tr>
     <tr><td>SQLi / XSS / rate / geo on HTTP</td><td>WAF on CF/ALB/APIGW</td><td>WAF on NLB; Shield alone</td></tr>
-    <tr><td>DRT / DDoS cost protection</td><td>Shield Advanced</td><td>WAF as a DDoS silver bullet</td></tr>
+    <tr><td>SRT help / DDoS cost protection</td><td>Shield Advanced</td><td>WAF as a DDoS silver bullet</td></tr>
     <tr><td>Unusual API / crypto mining</td><td>GuardDuty</td><td>Inspector / Macie</td></tr>
     <tr><td>CVE / image scan</td><td>Inspector</td><td>GuardDuty</td></tr>
     <tr><td>PII in S3</td><td>Macie</td><td>Scanning EBS with Macie</td></tr>
@@ -170,35 +171,66 @@ flowchart TD
   </tbody>
 </table></div>
 
-<h2>Case study 1 — envelope encryption</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">An app must encrypt 50 MB JSON before S3. Compliance needs CloudTrail key audit and the ability to revoke historical access by denying one key. Developers want to call <code>kms:Encrypt</code> on the whole document.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Call <code>kms:Encrypt</code> with the document as plaintext — size is not a limit.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Customer managed key; GenerateDataKey / SSE-KMS envelope; key policy + CloudTrail for audit and revoke.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> SSE-S3; revoke the AWS owned key from the S3 console.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> CloudHSM on every host because 50 MB is “large.”</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — WAF plus Shield Advanced</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">API Gateway + Lambda saw SQLi-like query strings and a volumetric flood that inflated the bill. Need injection blocking, DRT help, and cost protection. Stay on API Gateway.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Shield Advanced only — it parses SQL in query strings.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Move to NLB, attach WAF to the NLB, open a ticket for Shield Standard.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> WAF on API Gateway (managed SQLi + rate rules) and Shield Advanced for DRT/cost protection. Standard is already on.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> IP denylist in Parameter Store checked inside every Lambda.</div>
-</div>
+<div class="case quiz" id="q-security-1" data-task="1.3"><div class="q-head"><h3>Question 1 · encrypting large documents</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
+  <p class="stem">An application encrypts 50 MB JSON documents before it stores them in Amazon S3. Compliance requires every use of the key to be logged in AWS CloudTrail, and the security team must be able to stop all future decryption by disabling one key. Developers plan to send each document to the AWS KMS <code>Encrypt</code> API. Which approach meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Call the KMS <code>Encrypt</code> API with each document as the plaintext.</p><p class="why"><code>Encrypt</code> accepts at most 4 KB of plaintext, so a 50 MB document fails. KMS protects keys, not bulk data.</p></div>
+  <div class="opt win"><p class="choice">Create a customer managed KMS key and use envelope encryption: call <code>GenerateDataKey</code>, encrypt locally with the data key, and store the encrypted data key with the object (or use SSE-KMS with that key).</p><p class="why">The KMS key only wraps small data keys, CloudTrail logs every <code>GenerateDataKey</code> and <code>Decrypt</code> call, and disabling the key blocks every future decryption.</p></div>
+  <div class="opt lose"><p class="choice">Use SSE-S3 and disable the S3 managed key when access must be revoked.</p><p class="why">S3 manages SSE-S3 keys for you. You can’t audit their use per request or disable them.</p></div>
+  <div class="opt lose"><p class="choice">Use SSE-KMS with the AWS managed key <code>aws/s3</code> and disable it when access must be revoked.</p><p class="why">AWS managed keys are logged in CloudTrail, but you can’t disable them or edit their key policy, so you can’t revoke access with them.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — rotate Aurora passwords</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Aurora MySQL password sits in Elastic Beanstalk environment properties. Auditors want automatic 30-day rotation, no password in Beanstalk, secret encrypted at rest. Cost-sensitive but rotation is mandatory.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Parameter Store SecureString plus a homemade cron that runs <code>ALTER USER</code>.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Secrets Manager with managed Aurora rotation; app retrieves the secret at runtime.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Enable GuardDuty — it rotates credentials when it detects compromise.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Switch only to IAM DB auth and skip a secrets product; the stem asked for password rotation.</div>
-</div>
+<div class="case quiz" id="q-security-2" data-task="1.2"><div class="q-head"><h3>Question 2 · SQL injection and a DDoS flood</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
+  <p class="stem">A public REST API on Amazon API Gateway and AWS Lambda received requests with SQL injection patterns and a large DDoS flood that raised the bill. The company must block injection attempts, get help from the Shield Response Team (SRT) during attacks, and receive cost protection for scaling charges. The API must stay on API Gateway. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Subscribe to AWS Shield Advanced only, because it inspects query strings for SQL injection.</p><p class="why">Shield is DDoS protection. Matching SQL injection patterns is AWS WAF’s job.</p></div>
+  <div class="opt lose"><p class="choice">Move the API behind a Network Load Balancer and attach AWS WAF to the NLB.</p><p class="why">WAF can’t attach to an NLB, and leaving API Gateway breaks a requirement.</p></div>
+  <div class="opt win"><p class="choice">Put a CloudFront distribution in front of a Regional API Gateway endpoint, attach an AWS WAF web ACL with SQL injection and rate-based rules, and protect the distribution with Shield Advanced.</p><p class="why">WAF blocks the Layer 7 patterns. Shield Advanced adds SRT access and cost protection, and it covers the API through CloudFront because API Gateway isn’t a Shield Advanced resource type.</p></div>
+  <div class="opt lose"><p class="choice">Attach an AWS WAF web ACL to the API stage and rely on Shield Standard for the flood.</p><p class="why">This blocks the injection attempts, but Shield Standard gives no SRT access and no cost protection.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-protected-resources.html" target="_blank" rel="noopener">resources Shield Advanced protects</a>.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-security-3" data-task="1.2"><div class="q-head"><h3>Question 3 · rotating a database password</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
+  <p class="stem">An application keeps its Aurora MySQL password in Elastic Beanstalk environment properties. Auditors require the password to rotate automatically every 30 days, to be removed from the Beanstalk configuration, and to be encrypted at rest. Which solution meets these requirements with the LEAST operational overhead?</p>
+  <div class="opt lose"><p class="choice">Store the password as a Systems Manager Parameter Store SecureString and run a scheduled script that changes it.</p><p class="why">SecureString encrypts the value, but Parameter Store has no built-in rotation, so you build and maintain the rotation job yourself.</p></div>
+  <div class="opt win"><p class="choice">Store the password in AWS Secrets Manager with managed rotation every 30 days, and have the application read the secret at runtime.</p><p class="why">Secrets Manager encrypts secrets with KMS and rotates Aurora credentials on a schedule without custom code.</p></div>
+  <div class="opt lose"><p class="choice">Turn on Amazon GuardDuty so that compromised credentials are rotated automatically.</p><p class="why">GuardDuty detects threats and reports findings. It doesn’t store or rotate passwords.</p></div>
+  <div class="opt lose"><p class="choice">Store the password in an encrypted S3 object and have an Amazon EventBridge schedule run a Lambda function that changes it every 30 days.</p><p class="why">It works, but you write and run the rotation code yourself. Secrets Manager does this as a managed feature.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-security-4" data-task="1.3"><div class="q-head"><h3>Question 4 · yearly key rotation</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
+  <p class="stem">An S3 bucket uses SSE-KMS with a customer managed key. Compliance now requires the key material to rotate automatically every year, and existing objects must stay readable without being re-encrypted. What should a solutions architect do?</p>
+  <div class="opt win"><p class="choice">Turn on automatic key rotation for the customer managed key.</p><p class="why">KMS creates new key material on a schedule (yearly by default) and keeps the older material, so older objects still decrypt. The key ID and ARN stay the same.</p></div>
+  <div class="opt lose"><p class="choice">Create a new KMS key every year and update the bucket’s default encryption setting.</p><p class="why">It protects new objects, but it’s a manual yearly task that touches the bucket and every application, which isn’t automatic rotation.</p></div>
+  <div class="opt lose"><p class="choice">Switch the bucket to SSE-S3, which rotates its keys.</p><p class="why">It gives up the key-level control and per-use audit that the customer managed key provides.</p></div>
+  <div class="opt lose"><p class="choice">Re-encrypt every object with a new key each year by using S3 Batch Operations.</p><p class="why">Unnecessary and expensive: KMS rotation keeps the old key material, so existing objects don’t need re-encrypting.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html" target="_blank" rel="noopener">Rotating AWS KMS keys</a>.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-security-5" data-task="1.3"><div class="q-head"><h3>Question 5 · reading encrypted objects from another account</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
+  <p class="stem">Objects in an S3 bucket in Account A are encrypted with SSE-KMS by using a customer managed key in Account A. A role in Account B can list the bucket because the bucket policy allows it, but GetObject fails with an access-denied error from KMS. Which change fixes this?</p>
+  <div class="opt win"><p class="choice">Allow the Account B role to use <code>kms:Decrypt</code> in the key policy in Account A, and allow <code>kms:Decrypt</code> on that key’s ARN in the role’s IAM policy in Account B.</p><p class="why">Cross-account KMS access needs both sides: the key policy must trust the other account, and the caller’s own IAM policy must allow the action on that key.</p></div>
+  <div class="opt lose"><p class="choice">Add <code>kms:Decrypt</code> to the role’s IAM policy in Account B only.</p><p class="why">Without a key policy that allows Account B, KMS refuses the request whatever Account B’s IAM policy says.</p></div>
+  <div class="opt lose"><p class="choice">Add <code>kms:Decrypt</code> to the S3 bucket policy.</p><p class="why">A bucket policy controls S3 actions. Permission to use the key comes from the key policy and IAM.</p></div>
+  <div class="opt lose"><p class="choice">Re-encrypt the objects with the AWS managed key <code>aws/s3</code> so that Account B can use it.</p><p class="why">You can’t edit the key policy of an AWS managed key, so it can’t be shared with another account.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-security-6" data-task="1.3"><div class="q-head"><h3>Question 6 · finding personal data in S3</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
+  <p class="stem">A company has hundreds of S3 buckets and must find which ones contain personally identifiable information (PII), such as passport numbers, and keep checking new data automatically. Which service meets this requirement with the LEAST effort?</p>
+  <div class="opt lose"><p class="choice">Amazon GuardDuty.</p><p class="why">GuardDuty detects threats such as suspicious API calls. It doesn’t classify the data inside objects.</p></div>
+  <div class="opt win"><p class="choice">Amazon Macie.</p><p class="why">Macie uses managed data identifiers and machine learning to discover sensitive data such as PII in S3, and it can run automated discovery continuously.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Inspector.</p><p class="why">Inspector scans EC2 instances, container images, and Lambda functions for vulnerabilities, not S3 data.</p></div>
+  <div class="opt lose"><p class="choice">S3 Storage Lens.</p><p class="why">Storage Lens reports usage and activity metrics. It doesn’t look inside objects.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-security-7" data-task="1.2"><div class="q-head"><h3>Question 7 · crypto mining versus missing patches</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
+  <p class="stem">A security team needs two things: alerts when an EC2 instance communicates with known cryptocurrency-mining hosts or when credentials are used from an unusual location, and a list of EC2 instances and container images with known software vulnerabilities (CVEs). Which combination of services meets these requirements?</p>
+  <div class="opt win"><p class="choice">Amazon GuardDuty for the threat alerts, and Amazon Inspector for the vulnerability list.</p><p class="why">GuardDuty analyzes CloudTrail, VPC Flow Logs, and DNS logs for threats. Inspector continuously scans EC2, ECR images, and Lambda for CVEs.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Inspector for the threat alerts, and Amazon GuardDuty for the vulnerability list.</p><p class="why">This swaps the jobs.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Macie for both.</p><p class="why">Macie finds sensitive data in S3. It doesn’t detect threats or scan for CVEs.</p></div>
+  <div class="opt lose"><p class="choice">AWS Security Hub alone for both.</p><p class="why">Security Hub gathers and prioritizes findings from services such as GuardDuty and Inspector, but it needs those services to produce them.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>KMS Encrypt is not for big files.</strong> Use envelope encryption or SSE-KMS.</p>
@@ -239,6 +271,7 @@ flowchart TD
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

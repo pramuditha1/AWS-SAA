@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a class="active" href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -116,38 +116,33 @@ flowchart LR
   <p class="caption">Common fan-out pattern from <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html" target="_blank" rel="noopener">Fanout to SQS queues</a>. DLQ: <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html" target="_blank" rel="noopener">Dead-letter queues</a>.</p>
 </div>
 
-<h2>Case study 1 — fan-out that cannot lose work</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Order events must fan out to a fraud Lambda, an email notification, and a durable worker fleet that can lag during peaks. No message may be lost if a worker is down.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> One SQS queue consumed by all three. Competing consumers: email or Lambda would steal messages from the workers.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> SNS topic with subscriptions to Lambda, email, and an SQS queue for the workers. SQS is the durable buffer.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> EventBridge to Lambda and email only, no queue. Routing is fine, but a down worker fleet needs a buffer (you could add an SQS target — without it this fails the stem).</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Kinesis Data Streams. Valid for replay + many shard readers. The stem did not ask for that. Wrong default.</div>
-  <p>Memorize: fan-out + durable slow consumer = SNS (or EventBridge) plus SQS.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — replayable clickstream</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A website emits millions of click events per hour. Today a fraud app consumes them. Next quarter a data-science team must replay the last seven days into a new model without asking the website to emit twice. Ordering per user is desirable.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> SQS Standard. After the fraud app deletes a message it is gone. A new consumer cannot replay last week.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Kinesis Data Streams with retention ≥ 7 days. Independent consumers read the same shards. Partition key = user id for per-user order.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> SNS only. Push delivery, no week-long retention log for replay.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Amazon MQ. You would run a broker to fake a stream.</div>
-  <p>Already on Kafka and cannot change → MSK. Only need to land clicks in S3 for Athena → Firehose can be enough, but Firehose is not a replay API for a second real-time app.</p>
-</div>
+<div class="case quiz" id="q-compare-messaging-1" data-task="2.1"><div class="q-head"><h3>Question 1 · fan-out that can’t lose work</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
+  <p class="stem">Order events must go to a fraud-checking Lambda function, an email notification, and a fleet of workers that can fall behind during peaks. No message may be lost if the workers are down. Which design meets these requirements?</p>
+  <div class="opt lose"><p class="choice">One SQS queue that all three consumers read from.</p><p class="why">Consumers of one queue compete for messages, so each consumer would see only some of the orders.</p></div>
+  <div class="opt win"><p class="choice">An SNS topic with subscriptions for the Lambda function, the email address, and an SQS queue that the workers read from.</p><p class="why">SNS gives every subscriber its own copy, and the SQS queue holds messages safely until the workers catch up.</p></div>
+  <div class="opt lose"><p class="choice">An EventBridge rule that targets only the Lambda function and the email notification.</p><p class="why">Routing is fine, but without a queue there’s nothing to hold messages while the workers are down.</p></div>
+  <div class="opt lose"><p class="choice">Kinesis Data Streams read by all three consumers.</p><p class="why">Streams suit replay and many readers of the same shards. Email isn’t a stream consumer, and the stem didn’t ask for replay.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — order must not jump the queue</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A payments processor must process events for a given account in order, with no duplicates even if the producer retries. Throughput per account is modest. Spikes are absorbed by a buffer. Workers are EC2.</p>
-  <div class="opt win"><strong class="tag">A — correct</strong> SQS FIFO with message group ID = account ID, plus the producer’s deduplication ID (or content-based dedup). Workers long-poll the FIFO queue.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> SQS Standard plus “workers sort in memory.” Standard is at-least-once and best-effort order.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Kinesis with a single shard for the whole system. Ordering works, but you invent a throughput ceiling; SQS FIFO matches “buffer + workers” with fewer moving parts.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> SNS Standard topic. No ordering, no competing-worker buffer.</div>
-  <p>Per-account order at modest rate is FIFO. Millions of globally ordered messages often points to Kinesis partition keys instead.</p>
-</div>
+<div class="case quiz" id="q-compare-messaging-2" data-task="3.5"><div class="q-head"><h3>Question 2 · replaying last week’s clicks</h3><a class="q-task" href="../practice/index.html?task=3.5" title="Task 3.5: Determine high-performing data ingestion and transformation solutions. Open every question for this task.">Task 3.5 · Performance</a></div>
+  <p class="stem">A website emits millions of click events per hour, which a fraud application consumes today. Next quarter a data science team must replay the last seven days of events into a new model without the website sending them again. Per-user ordering is preferred. Which service meets these requirements?</p>
+  <div class="opt lose"><p class="choice">SQS Standard queues.</p><p class="why">Once the fraud application deletes a message, it’s gone, so a new consumer can’t replay last week.</p></div>
+  <div class="opt win"><p class="choice">Kinesis Data Streams with retention of at least seven days and the user ID as the partition key.</p><p class="why">Independent consumers read the same shards at their own pace and can replay within the retention period, and the partition key keeps each user’s events in order.</p></div>
+  <div class="opt lose"><p class="choice">Amazon SNS.</p><p class="why">SNS pushes each message once and keeps no log to replay.</p></div>
+  <div class="opt lose"><p class="choice">Amazon MQ.</p><p class="why">You’d run a message broker to imitate a stream, and it doesn’t keep a week of replayable history.</p></div>
+  <div class="q-note"><p>If the company already runs Kafka and can’t change, the answer becomes Amazon MSK.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-compare-messaging-3" data-task="2.1"><div class="q-head"><h3>Question 3 · per-account order with no duplicates</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
+  <p class="stem">A payments processor must handle events for each account in order, with no duplicates even when the producer retries. Throughput per account is modest, spikes must be buffered, and the workers run on EC2. Which solution meets these requirements?</p>
+  <div class="opt win"><p class="choice">An SQS FIFO queue with the account ID as the message group ID and deduplication IDs (or content-based deduplication), read by the workers with long polling.</p><p class="why">FIFO keeps each message group in order and removes duplicates within the deduplication window, while different accounts are processed in parallel.</p></div>
+  <div class="opt lose"><p class="choice">An SQS Standard queue, with the workers sorting messages in memory.</p><p class="why">Standard queues deliver at least once with best-effort order, so duplicates and reordering still happen.</p></div>
+  <div class="opt lose"><p class="choice">A Kinesis data stream with a single shard for the whole system.</p><p class="why">Order holds, but one shard caps throughput, and you’d still handle duplicates yourself.</p></div>
+  <div class="opt lose"><p class="choice">An SNS Standard topic.</p><p class="why">Standard topics don’t guarantee order and don’t buffer work for competing workers.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points</h2>
 <p><strong>At-least-once → idempotent consumers.</strong> Visibility timeout too short → duplicate processing. Too long → slow recovery after a crash. DLQ for poison pills.</p>
@@ -177,6 +172,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

@@ -79,38 +79,36 @@ flowchart LR
   <p class="caption">Purchase-option sketch. See <a href="https://docs.aws.amazon.com/whitepapers/latest/cost-optimization-reservation-models/welcome.html" target="_blank" rel="noopener">Cost optimization — reservation models</a>.</p>
 </div>
 
-<h2>Case study 1 — thumbnail that sleeps</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Images uploaded to S3 must be thumbnailed within seconds. Work lasts 20–40 seconds. Traffic is spiky. Least operational overhead and least cost at idle.</p>
-  <div class="opt win"><strong class="tag">A — correct</strong> S3 event notification → Lambda. Well under 15 minutes. Scale to zero. Canonical event-driven pattern.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Always-on EC2 fleet. You pay at idle. More patching, no benefit the stem asked for.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> ECS on EC2 with a minimum of three tasks. Still capacity at idle. Fine if work exceeded Lambda limits — it does not.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> AWS Batch on large Spot clusters. Batch is for queued jobs of minutes to hours. Extra moving parts for a 30-second thumbnail.</div>
-  <p>If work were 40 minutes, Lambda dies — move to Fargate / Batch / EC2 with SQS. Always re-check the 15-minute wall.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — containers, no k8s religion</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A team has Docker images for a web API. They do not use Kubernetes today and do not want to learn it this quarter. They want AWS to run the containers, patch the hosts, and scale with CPU. The API is always on during business hours.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> EKS on EC2. Kubernetes was not requested and adds a control plane to operate.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Amazon ECS on AWS Fargate. Docker in, no AMIs to patch, Service Auto Scaling on CPU.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Lambda with a container image. Possible for request/response within Lambda limits, but an always-on API with existing Docker often fits ECS/Fargate; the stem did not ask for events or scale-to-zero.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Elastic Beanstalk with a ZIP of source. They already have Docker images; ECS is the native place to run them.</div>
-  <p>EKS when the stem says Kubernetes, Helm, or existing k8s workloads. Otherwise ECS + Fargate is the least-ops container path.</p>
-</div>
+<div class="case quiz" id="q-compare-compute-1" data-task="4.2">
+  <h3>Question 1 · thumbnails that sit idle</h3>
+  <p class="stem">Images uploaded to Amazon S3 must be turned into thumbnails within seconds. Each job takes 20–40 seconds, and traffic is spiky. Which solution has the LEAST operational overhead and the lowest cost when idle?</p>
+  <div class="opt win"><p class="choice">An S3 event notification that invokes an AWS Lambda function.</p><p class="why">The work fits well within Lambda’s 15-minute limit, scales with uploads, and costs nothing while idle.</p></div>
+  <div class="opt lose"><p class="choice">An always-on fleet of EC2 instances.</p><p class="why">You pay while idle and patch the servers.</p></div>
+  <div class="opt lose"><p class="choice">Amazon ECS on EC2 with a minimum of three tasks.</p><p class="why">It keeps capacity running while idle, which only makes sense if the work exceeded Lambda’s limits.</p></div>
+  <div class="opt lose"><p class="choice">AWS Batch on large Spot compute environments.</p><p class="why">Batch suits queued jobs lasting minutes to hours. It adds moving parts for a 30-second job.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — steady core, interruptible overflow</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A video-encoding fleet on EC2 runs 24/7 at about 40 instances and spikes to 200 when producers upload. Jobs are checkpointed and can restart. Leadership wants the lowest 12-month bill without missing baseline capacity.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> 200 On-Demand instances all year. Meets capacity, burns money at night.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Compute Savings Plan or Reserved capacity for the 40-instance baseline, plus an Auto Scaling group of Spot (with On-Demand fallback) for the spike. Checkpointed workers are the textbook Spot use case.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> All 200 on Spot. Baseline can vanish in a capacity crunch. The stem said do not miss baseline.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Dedicated Hosts for the spike. Hosts are for socket-tied licensing, not cheap overflow.</div>
-  <p>Commit for steady state. Spot for interruptible burst. Keep a small On-Demand escape hatch. Do not RI the peak.</p>
-</div>
+<div class="case quiz" id="q-compare-compute-2" data-task="2.1">
+  <h3>Question 2 · containers without Kubernetes</h3>
+  <p class="stem">A team has Docker images for a web API. It doesn’t use Kubernetes and doesn’t want to learn it this quarter. AWS should run the containers, patch the hosts, and scale on CPU. The API is always on during business hours. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Amazon EKS on EC2 worker nodes.</p><p class="why">Kubernetes wasn’t asked for, and EC2 nodes still need patching.</p></div>
+  <div class="opt win"><p class="choice">Amazon ECS on AWS Fargate with Service Auto Scaling on CPU.</p><p class="why">ECS runs Docker images directly, Fargate removes the hosts, and Service Auto Scaling follows CPU.</p></div>
+  <div class="opt lose"><p class="choice">AWS Lambda with the images repackaged as Lambda container images.</p><p class="why">Possible within Lambda’s limits, but an always-on API built as a container server fits ECS better, and Lambda needs handler code.</p></div>
+  <div class="opt lose"><p class="choice">AWS Elastic Beanstalk with a ZIP of the source code.</p><p class="why">The team already has Docker images, and rebuilding from source discards them.</p></div>
+  <div class="q-note"><p>Pick EKS when the stem says Kubernetes, Helm, or existing Kubernetes workloads. Otherwise ECS on Fargate is the least-effort container path.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-compare-compute-3" data-task="4.2">
+  <h3>Question 3 · steady core, spiky overflow</h3>
+  <p class="stem">A video-encoding fleet on EC2 runs 24/7 at about 40 instances and spikes to 200 when producers upload. Jobs are checkpointed and can restart. Leadership wants the lowest 12-month bill without ever missing the baseline capacity. Which purchasing approach meets these requirements?</p>
+  <div class="opt lose"><p class="choice">200 On-Demand instances all year.</p><p class="why">It meets capacity but pays for the peak around the clock.</p></div>
+  <div class="opt win"><p class="choice">A Compute Savings Plan (or Reserved Instances) for the 40-instance baseline, plus an Auto Scaling group of Spot Instances, with an On-Demand fallback, for the spikes.</p><p class="why">Commitments discount the steady part, and checkpointed jobs are a textbook fit for Spot.</p></div>
+  <div class="opt lose"><p class="choice">All 200 instances on Spot.</p><p class="why">In a capacity crunch the baseline could disappear, which the stem forbids.</p></div>
+  <div class="opt lose"><p class="choice">Dedicated Hosts for the spikes.</p><p class="why">Dedicated Hosts are for licensing and compliance, not cheap overflow capacity.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points</h2>
 <p><strong>Lambda 15 minutes is a wall.</strong> Also watch sync payload size through API Gateway, /tmp size, and cold starts — Provisioned Concurrency is the “cannot tolerate cold start” add-on, not “always buy it.”</p>

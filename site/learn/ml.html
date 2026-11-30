@@ -24,14 +24,14 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a class="active" href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
     <main id="main">
       <div class="crumb">Learn / ML</div>
       <h1>Machine learning on AWS — pick the API, not the math</h1>
-<div class="meta-row"><span class="pill should">Should-know</span><span class="pill domain">Domain 3 · managed AI services</span></div>
+<div class="meta-row"><span class="pill should">Should-know</span><span class="pill domain">Task 2.2 · purpose-built AI services</span></div>
 <p class="lede">SAA does not ask you to train neural nets by hand. It asks which managed API matches a sentence: see an image, hear speech, speak text, translate, chatbot, forecast, or custom model training. Match the verb to the service.</p>
 
 <div class="fundamentals">
@@ -43,7 +43,7 @@
     </div>
     <div class="w-card">
       <h3>What</h3>
-      <p>A catalog of AI services (Rekognition, Transcribe, Polly, Translate, Comprehend, Lex, Textract, Forecast, Fraud Detector, and friends) plus <strong>SageMaker</strong> when you must build/train/host your own models.</p>
+      <p>A catalog of AI services (Rekognition, Transcribe, Polly, Translate, Comprehend, Lex, Textract) plus <strong>SageMaker AI</strong> (renamed from SageMaker in 2024) when you must build/train/host your own models. The exam guide lists Comprehend and Polly under Task 2.2 as examples of purpose-built managed services.</p>
     </div>
     <div class="w-card">
       <h3>Where</h3>
@@ -51,7 +51,7 @@
     </div>
     <div class="w-card">
       <h3>Which pieces matter</h3>
-      <p>Rekognition · Textract · Transcribe/Polly · Translate · Comprehend · Lex · SageMaker · Forecast. <strong>Amazon Personalize is out of scope / low value for SAA</strong> — do not study it deeply.</p>
+      <p>Rekognition · Textract · Transcribe/Polly · Translate · Comprehend · Lex · SageMaker AI. Those eight are the whole in-scope ML list. <strong>Amazon Personalize is out of scope</strong>, and Forecast and Fraud Detector are not on the list (both are closed to new customers).</p>
     </div>
   </div>
 </div>
@@ -73,7 +73,7 @@
     <tr><td>Language A → language B</td><td>Translate</td></tr>
     <tr><td>Sentiment, entities, key phrases in text</td><td>Comprehend (+ Medical)</td></tr>
     <tr><td>Chatbot / voice bot (intents &amp; slots)</td><td>Lex (often + Connect)</td></tr>
-    <tr><td>Time-series demand forecasting</td><td>Forecast</td></tr>
+    <tr><td>Time-series demand forecasting</td><td>SageMaker AI (older questions say Amazon Forecast, now closed to new customers)</td></tr>
     <tr><td>Custom train/deploy ML</td><td>SageMaker</td></tr>
   </tbody>
 </table></div>
@@ -117,35 +117,32 @@ flowchart TD
   </tbody>
 </table></div>
 
-<h2>Case study 1 — OCR vs vision</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Extract line items and handwritten totals from scanned invoices into JSON.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Rekognition celebrity recognition.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Amazon Textract.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Polly.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Personalize.</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — speech pipeline</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Support calls must become text, then Spanish for analysts, then a spoken summary for accessibility.</p>
-  <div class="opt win"><strong class="tag">A — correct</strong> Transcribe → Translate → Polly.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Only Rekognition.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Lex without transcription of archived calls.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> SageMaker mandatory for each step.</div>
-</div>
+<div class="case quiz" id="q-ml-1" data-task="2.2"><div class="q-head"><h3>Question 1 · reading scanned invoices</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">A company must extract line items and handwritten totals from scanned invoices and store them as structured JSON, without building its own ML models. Which service meets this requirement?</p>
+  <div class="opt lose"><p class="choice">Amazon Rekognition.</p><p class="why">Rekognition can find short text in images, but it doesn’t understand forms, tables, or invoice line items.</p></div>
+  <div class="opt win"><p class="choice">Amazon Textract.</p><p class="why">Textract reads printed and handwritten text from scanned documents and returns forms, tables, and invoice fields as structured data.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Comprehend.</p><p class="why">Comprehend finds meaning in text, such as sentiment and entities. It doesn’t turn scanned images into text and fields.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Polly.</p><p class="why">Polly turns text into speech.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — custom model</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Data scientists bring a proprietary PyTorch model, need managed training on GPUs and an HTTPS endpoint.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Only Comprehend.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Amazon SageMaker training jobs + endpoints.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Lex intents.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Personalize as the generic ML platform.</div>
-</div>
+<div class="case quiz" id="q-ml-2" data-task="2.2"><div class="q-head"><h3>Question 2 · calls to text, Spanish, and speech</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">Recorded support calls must be turned into text, translated into Spanish for analysts, and turned into a spoken summary for accessibility. Which combination of services does this with the least custom ML work?</p>
+  <div class="opt win"><p class="choice">Amazon Transcribe, then Amazon Translate, then Amazon Polly.</p><p class="why">Transcribe turns speech into text, Translate changes the language, and Polly turns text into speech, all as managed APIs.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Polly, then Amazon Translate, then Amazon Transcribe.</p><p class="why">The first and last steps are swapped: Polly speaks text aloud, and Transcribe writes down speech.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Lex, then Amazon Comprehend.</p><p class="why">Lex builds chatbots for live conversations and doesn’t transcribe recordings, and neither service translates or speaks.</p></div>
+  <div class="opt lose"><p class="choice">Custom models trained in Amazon SageMaker AI for each step.</p><p class="why">It works, but it needs data, training, and hosting for problems AWS already solves with managed APIs.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-ml-3" data-task="3.2"><div class="q-head"><h3>Question 3 · training and hosting your own model</h3><a class="q-task" href="../practice/index.html?task=3.2" title="Task 3.2: Design high-performing and elastic compute solutions. Open every question for this task.">Task 3.2 · Performance</a></div>
+  <p class="stem">Data scientists have a proprietary PyTorch model. They need managed training on GPU instances and a managed HTTPS endpoint for real-time predictions. Which service meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Amazon Comprehend custom classification.</p><p class="why">Comprehend trains its own text models from your labeled data. It can’t train or host an arbitrary PyTorch model.</p></div>
+  <div class="opt win"><p class="choice">Amazon SageMaker AI training jobs and real-time endpoints.</p><p class="why">SageMaker AI runs your own training code on managed GPU instances and hosts the trained model behind a managed, scalable HTTPS endpoint.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Lex.</p><p class="why">Lex builds conversational bots. It doesn’t train or host custom models.</p></div>
+  <div class="opt lose"><p class="choice">AWS Lambda with the model packaged as a container image.</p><p class="why">Lambda has no GPUs, so it can’t train the model, and large models strain its memory and package limits.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points</h2>
 <p><strong>Rekognition ≠ Textract.</strong> Pictures of things vs reading documents.</p>
@@ -165,7 +162,7 @@ flowchart TD
 <h2>Related pages</h2>
 <div class="related">
   <a href="../learn/lambda.html">Wire ML APIs from Lambda</a>
-  <a href="../learn/analytics.html">Forecast vs warehouse context</a>
+  <a href="../learn/analytics.html">Analytics services</a>
   <a href="../exam/out-of-scope.html">Out of scope list</a>
 </div>
 
@@ -175,6 +172,7 @@ flowchart TD
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

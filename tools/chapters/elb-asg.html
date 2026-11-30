@@ -152,38 +152,44 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — HTTP routing, WAF, Lambda target</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem"><code>app.example.com</code> is public. <code>/api/*</code> goes to an ASG of EC2 in private subnets. <code>/hooks</code> is a low-traffic function with no servers. Need WAF, survive AZ failure, keep ops light. Most cost-effective design?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> NLB with TCP. Attach WAF to the NLB. Register ASG and Lambda on one NLB target group.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> ALB with path rules: <code>/api/*</code> → ASG target group, <code>/hooks</code> → Lambda target group. WAF on the ALB. ASG in 2+ AZs with ELB health checks.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Two Classic Load Balancers and manual instance registration.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> GWLB in front of EC2 because “security inspection.”</div>
-  <p>WAF attaches to ALB/CloudFront, not NLB. NLB does not do path routing or Lambda targets the ALB way. GWLB is for appliance fleets, not HTTP path rules. B matches ALB’s job.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — static IP and UDP</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A game server uses UDP. A partner firewall must allowlist fixed IPs. Connection rates are extreme. Path-based HTTP routing is not required. What do you use?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> ALB with HTTPS listeners and WAF.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> NLB with UDP listeners and Elastic IPs per AZ.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> GWLB because games need “gateways.”</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Classic Load Balancer with sticky sessions.</div>
-  <p>ALB is HTTP-family only. GWLB is appliance steering. NLB is the UDP + static IP answer.</p>
-</div>
+<div class="case quiz" id="q-elb-asg-1" data-task="3.4">
+  <h3>Question 1 · path routing, WAF, and a Lambda target</h3>
+  <p class="stem">The public site <code>app.example.com</code> sends <code>/api/*</code> requests to an Auto Scaling group of EC2 instances in private subnets, and <code>/hooks</code> requests to a low-traffic AWS Lambda function. The design needs AWS WAF, must survive the loss of an Availability Zone, and should keep operations light. Which design meets these requirements?</p>
+  <div class="opt lose"><p class="choice">A Network Load Balancer with a TCP listener, AWS WAF on the NLB, and the instances and the Lambda function in one target group.</p><p class="why">WAF can’t attach to an NLB, an NLB can’t route by URL path, and one target group can’t mix instances with a Lambda function.</p></div>
+  <div class="opt win"><p class="choice">An Application Load Balancer with path rules that send <code>/api/*</code> to the instances’ target group and <code>/hooks</code> to a Lambda target group, AWS WAF on the ALB, and the Auto Scaling group across two or more AZs with ELB health checks.</p><p class="why">An ALB routes by path, can invoke Lambda directly as a target, and supports WAF. Instances in several AZs with ELB health checks cover failures.</p></div>
+  <div class="opt lose"><p class="choice">A Gateway Load Balancer in front of the instances, with a Lambda function inspecting the <code>/hooks</code> traffic.</p><p class="why">A Gateway Load Balancer sends traffic through security appliances. It doesn’t route by HTTP path.</p></div>
+  <div class="opt lose"><p class="choice">An Amazon API Gateway HTTP API in front of both targets, with AWS WAF attached to the HTTP API.</p><p class="why">AWS WAF protects API Gateway REST APIs, not HTTP APIs, and API Gateway would also need a VPC link to reach the private instances.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — unhealthy app, healthy EC2</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">An ASG sits behind an ALB. Instances pass EC2 status checks but return HTTP 500 on <code>/health</code>. Users keep hitting bad nodes. Desired capacity never changes. What is missing?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Switch to a cluster placement group.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Replace the ALB with an NLB so health checks become “stronger.”</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Configure the ASG to use ELB health checks so failing target-group health replaces the instance.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Disable deregistration delay so bad nodes leave faster.</div>
-  <p>EC2 checks do not see application 500s. ELB health on the ASG is the fix. NLB does not magically fix HTTP health semantics. Draining affects leave behavior, not detection.</p>
-</div>
+<div class="case quiz" id="q-elb-asg-2" data-task="3.4">
+  <h3>Question 2 · UDP and fixed IP addresses</h3>
+  <p class="stem">A multiplayer game backend uses UDP. A partner’s firewall must allowlist a fixed set of IP addresses, and the connection rate is very high. HTTP path-based routing isn’t needed. Which load balancing solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">An Application Load Balancer with HTTPS listeners and AWS WAF.</p><p class="why">An ALB handles only HTTP and HTTPS, so it can’t carry UDP, and its IP addresses change over time.</p></div>
+  <div class="opt win"><p class="choice">A Network Load Balancer with UDP listeners and an Elastic IP address in each AZ.</p><p class="why">An NLB handles UDP at Layer 4, scales to millions of connections, and uses fixed Elastic IP addresses the partner can allowlist.</p></div>
+  <div class="opt lose"><p class="choice">A Gateway Load Balancer with the game servers registered as appliances.</p><p class="why">A Gateway Load Balancer steers traffic through firewall and inspection appliances. It isn’t a front door for an application.</p></div>
+  <div class="opt lose"><p class="choice">AWS Global Accelerator with an Application Load Balancer as its endpoint.</p><p class="why">Global Accelerator does provide static IP addresses and supports UDP, but the ALB behind it can’t handle UDP traffic.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-elb-asg-3" data-task="2.2">
+  <h3>Question 3 · unhealthy app, healthy instance</h3>
+  <p class="stem">An Auto Scaling group runs behind an Application Load Balancer. Some instances pass EC2 status checks but return HTTP 500 errors on <code>/health</code>. The target group marks them unhealthy, but the Auto Scaling group keeps them running, so the service runs short of capacity. What should a solutions architect do?</p>
+  <div class="opt lose"><p class="choice">Move the instances into a cluster placement group.</p><p class="why">Placement controls where instances run, not how failures are detected.</p></div>
+  <div class="opt lose"><p class="choice">Replace the ALB with a Network Load Balancer that uses TCP health checks.</p><p class="why">A TCP check only confirms that the port is open, so it would miss the HTTP 500 errors completely.</p></div>
+  <div class="opt win"><p class="choice">Turn on Elastic Load Balancing health checks for the Auto Scaling group.</p><p class="why">By default an Auto Scaling group only uses EC2 status checks. With ELB health checks on, an instance that fails the load balancer’s check is replaced.</p></div>
+  <div class="opt lose"><p class="choice">Set the target group’s deregistration delay to 0 seconds.</p><p class="why">Deregistration delay controls how long in-flight requests may finish when a target leaves. It doesn’t detect or replace failing instances.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-elb-asg-4" data-task="1.3">
+  <h3>Question 4 · HTTPS without certificate chores</h3>
+  <p class="stem">A public website behind an Application Load Balancer must use HTTPS. The operations team doesn’t want to install certificates on instances or remember to renew them. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Import a certificate bought from a third-party authority into AWS Certificate Manager (ACM) and attach it to the ALB.</p><p class="why">It works, but ACM can’t renew imported certificates, so someone must import a new one before it expires.</p></div>
+  <div class="opt win"><p class="choice">Request a public certificate from ACM with DNS validation and attach it to an HTTPS listener on the ALB.</p><p class="why">ACM issues the certificate for free, the ALB terminates TLS, and ACM renews DNS-validated certificates automatically.</p></div>
+  <div class="opt lose"><p class="choice">Install a certificate on every instance and use a Network Load Balancer with a TCP listener.</p><p class="why">Every instance would need the certificate installed and renewed, which is the chore the team wants to avoid.</p></div>
+  <div class="opt lose"><p class="choice">Store the certificate in AWS Secrets Manager and load it at instance startup.</p><p class="why">Instances still terminate TLS and someone still renews the certificate.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>ALB ≠ NLB ≠ GWLB.</strong> Layer 7 HTTP features, Layer 4 static IP/UDP, and inline appliances are three different jobs.</p>

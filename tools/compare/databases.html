@@ -89,38 +89,36 @@ flowchart LR
   <p class="caption">HA vs reads vs pooling. See <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html" target="_blank" rel="noopener">RDS Multi-AZ</a> and <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html" target="_blank" rel="noopener">RDS Proxy</a>.</p>
 </div>
 
-<h2>Case study 1 — failover without a rewrite</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">An existing PostgreSQL application needs automatic failover inside one Region. The team will not rewrite SQL. Reporting can stay on the primary for now. RPO for AZ failure should be essentially zero.</p>
-  <div class="opt win"><strong class="tag">A — correct</strong> RDS Multi-AZ instance deployment. Synchronous standby, same endpoint after failover, no SQL rewrite.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> A single read replica in a second AZ. Replication is async. Failover is a promotion. Writes can be lost. That is not automatic HA for writes.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> DynamoDB. Different API. The app is PostgreSQL.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> ElastiCache Redis. A cache is not the system of record.</div>
-  <p>Aurora PostgreSQL also works and wins if they add “storage across three AZs, faster failover, auto-growing storage.” With these constraints, RDS Multi-AZ is enough — do not over-upgrade.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — key-value at any scale</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A mobile game stores player session state as a key-value document. Peak is millions of QPS, load is spiky and unknown, and they want to pay little when idle. Reads and writes must stay in single-digit milliseconds. No joins.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> RDS MySQL with a huge instance and replicas. Expensive at idle and a poor fit for millions of QPS key-value.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> DynamoDB on-demand (or provisioned with auto scaling). Documented serverless key-value at single-digit millisecond scale.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Amazon Redshift. Warehouse, seconds-scale queries — not a session store.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> ElastiCache only, with no durable store. Session loss on node failure is not said to be OK.</div>
-  <p>Later: microsecond DynamoDB reads → add DAX. Active-active two Regions → Global Tables. Do not add extras the stem did not ask for.</p>
-</div>
+<div class="case quiz" id="q-compare-databases-1" data-task="2.2">
+  <h3>Question 1 · zero-data-loss failover for PostgreSQL</h3>
+  <p class="stem">An existing PostgreSQL application needs automatic failover within one Region, with essentially no data loss if an AZ fails. The team won’t rewrite any SQL. Which solution meets these requirements?</p>
+  <div class="opt win"><p class="choice">Amazon RDS for PostgreSQL in a Multi-AZ deployment.</p><p class="why">A synchronous standby in another AZ takes over automatically behind the same endpoint, with no SQL changes.</p></div>
+  <div class="opt lose"><p class="choice">A single read replica in a second AZ.</p><p class="why">Replication is asynchronous and failover means a manual promotion, so recent writes can be lost.</p></div>
+  <div class="opt lose"><p class="choice">Amazon DynamoDB.</p><p class="why">A different database with a different API would force a rewrite.</p></div>
+  <div class="opt lose"><p class="choice">Amazon ElastiCache for Redis in front of the database.</p><p class="why">A cache speeds up reads. It isn’t the system of record and doesn’t make the database highly available.</p></div>
+  <div class="q-note"><p>Aurora PostgreSQL also works and wins if the stem adds faster failover or auto-growing storage across three AZs. With these constraints, RDS Multi-AZ is enough.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — Lambda hammering RDS</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A serverless API uses Lambda against an existing RDS MySQL database. During spikes, Lambda concurrency exhausts <code>max_connections</code>. The schema cannot move this quarter. Failover should not break every connection.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Only a bigger instance. Raises the ceiling and the bill; does not pool thousands of short Lambda connections.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Amazon RDS Proxy between Lambda and RDS. Connection pooling and multiplexing, with better behavior across failover.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> SQS in front of RDS so Lambda never talks to the DB. That forces an async redesign the stem did not ask for.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Migrate immediately to DynamoDB. Schema cannot move this quarter.</div>
-  <p>When connections are the failure mode, the named answer is RDS Proxy. Aurora Serverless v2 can absorb load but does not replace pooling.</p>
-</div>
+<div class="case quiz" id="q-compare-databases-2" data-task="3.3">
+  <h3>Question 2 · session state for millions of players</h3>
+  <p class="stem">A mobile game stores player session state as key-value documents. Peak load reaches millions of requests per second, traffic is spiky and unpredictable, and the company wants to pay little when idle. Reads and writes must stay in single-digit milliseconds, and nothing needs joins. Which database fits BEST?</p>
+  <div class="opt lose"><p class="choice">Amazon RDS for MySQL on a very large instance with read replicas.</p><p class="why">It’s expensive when idle and a poor fit for millions of key-value requests per second.</p></div>
+  <div class="opt win"><p class="choice">Amazon DynamoDB with on-demand capacity.</p><p class="why">DynamoDB is serverless key-value storage with single-digit-millisecond latency at any scale, and on-demand billing follows spiky traffic.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Redshift.</p><p class="why">Redshift is a data warehouse for analytic queries, not a low-latency session store.</p></div>
+  <div class="opt lose"><p class="choice">Amazon ElastiCache only, with no durable store.</p><p class="why">Sessions would be lost if a node failed, and the stem didn’t say that was acceptable.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-compare-databases-3" data-task="3.3">
+  <h3>Question 3 · Lambda against an existing RDS database</h3>
+  <p class="stem">A serverless API on AWS Lambda uses an existing RDS for MySQL database. During spikes, Lambda concurrency exhausts the database’s <code>max_connections</code>. The schema can’t change this quarter, and a database failover shouldn’t break every client connection. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Move the database to a larger instance class.</p><p class="why">It raises the ceiling and the bill, but it doesn’t pool thousands of short Lambda connections.</p></div>
+  <div class="opt win"><p class="choice">Put Amazon RDS Proxy between Lambda and the database.</p><p class="why">RDS Proxy pools and reuses connections, and it keeps client connections open during a failover while it reconnects to the new primary.</p></div>
+  <div class="opt lose"><p class="choice">Put an SQS queue in front of the database so that Lambda never connects to it directly.</p><p class="why">That forces an asynchronous redesign of a synchronous API, which the stem didn’t ask for.</p></div>
+  <div class="opt lose"><p class="choice">Migrate to DynamoDB immediately.</p><p class="why">The schema can’t move this quarter.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points</h2>
 <p><strong>Multi-AZ ≠ read replica ≠ Multi-Region.</strong> HA for writes in one Region: Multi-AZ or Aurora. Extra reads: replica or cache. Survive Region loss: cross-Region replica, Aurora Global, DynamoDB Global Tables — plus backups, because replication copies corruption.</p>

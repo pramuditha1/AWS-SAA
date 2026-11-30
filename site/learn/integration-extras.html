@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a class="active" href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -79,25 +79,32 @@ flowchart TD
   </tbody>
 </table></div>
 
-<h2>Case study 1 — Kafka stay Kafka</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">On-premises Kafka must move to AWS; consumer groups and partition keys stay; no producer rewrite this quarter.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Kinesis PutRecords rewrite.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Amazon MSK.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> SQS FIFO.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Amazon MQ ActiveMQ.</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — GraphQL mobile</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Mobile app needs GraphQL with real-time subscriptions on DynamoDB changes and offline sync; least ops.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Hand-rolled API Gateway + WebSockets.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> AWS AppSync with DynamoDB data source.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> MSK as the client API.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> AppFlow.</div>
-</div>
+<div class="case quiz" id="q-integration-extras-1" data-task="2.1"><div class="q-head"><h3>Question 1 · moving Kafka without rewrites</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
+  <p class="stem">A company runs Apache Kafka on premises and wants to move it to AWS. Producers and consumers must keep using the Kafka APIs, consumer groups, and partition keys, and nobody can rewrite the producers this quarter. Which service meets these requirements with the LEAST operational overhead?</p>
+  <div class="opt lose"><p class="choice">Amazon Kinesis Data Streams, with producers changed to call <code>PutRecords</code>.</p><p class="why">Kinesis has its own API, so every producer and consumer would need changes.</p></div>
+  <div class="opt win"><p class="choice">Amazon Managed Streaming for Apache Kafka (Amazon MSK).</p><p class="why">MSK runs Apache Kafka as a managed service, so existing clients, consumer groups, and partitioning keep working.</p></div>
+  <div class="opt lose"><p class="choice">Amazon SQS FIFO queues, with one queue per Kafka topic.</p><p class="why">SQS doesn’t speak the Kafka protocol, and a queue doesn’t keep a replayable log for consumer groups.</p></div>
+  <div class="opt lose"><p class="choice">Amazon MQ for ActiveMQ.</p><p class="why">Amazon MQ runs ActiveMQ and RabbitMQ (JMS, AMQP, MQTT), not Kafka.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-integration-extras-2" data-task="2.1"><div class="q-head"><h3>Question 2 · GraphQL with live updates</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
+  <p class="stem">A mobile app needs a GraphQL API with real-time subscriptions when DynamoDB data changes, and it must keep working offline and sync later. The team wants the least operational effort. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">An Amazon API Gateway WebSocket API with Lambda functions that implement GraphQL.</p><p class="why">It can work, but the team would build and maintain the GraphQL layer, subscriptions, and sync logic themselves.</p></div>
+  <div class="opt win"><p class="choice">AWS AppSync with DynamoDB as a data source.</p><p class="why">AppSync is a managed GraphQL service with built-in real-time subscriptions, and its client libraries (through Amplify) support offline sync.</p></div>
+  <div class="opt lose"><p class="choice">Amazon MSK as the API that the mobile app calls.</p><p class="why">MSK is a Kafka cluster for back-end streaming, not a client-facing API.</p></div>
+  <div class="opt lose"><p class="choice">Amazon AppFlow to sync DynamoDB data to the mobile app.</p><p class="why">AppFlow moves data between SaaS applications and AWS services. It doesn’t serve mobile clients.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-integration-extras-3" data-task="3.5"><div class="q-head"><h3>Question 3 · nightly copy from a SaaS app</h3><a class="q-task" href="../practice/index.html?task=3.5" title="Task 3.5: Determine high-performing data ingestion and transformation solutions. Open every question for this task.">Task 3.5 · Performance</a></div>
+  <p class="stem">Every night, a company must copy new Salesforce opportunity records into Amazon S3 for analysis, with as little custom code as possible. Which service meets this requirement?</p>
+  <div class="opt lose"><p class="choice">AWS DMS with Salesforce as the source endpoint.</p><p class="why">DMS migrates databases. It doesn’t connect to SaaS applications such as Salesforce.</p></div>
+  <div class="opt win"><p class="choice">Amazon AppFlow with a scheduled flow from Salesforce to S3.</p><p class="why">AppFlow has built-in SaaS connectors, runs flows on a schedule, and can transfer only new or changed records.</p></div>
+  <div class="opt lose"><p class="choice">A Lambda function that calls the Salesforce API every night and writes files to S3.</p><p class="why">It works, but you write and maintain the connector, paging, and authentication code yourself.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Kinesis Data Streams with a Salesforce producer.</p><p class="why">You’d still have to build the producer, and a stream is for continuous data, not a nightly batch copy.</p></div>
+</div><!-- /quiz -->
 
 <div class="exam-tip"><strong class="label">Remember</strong> Kafka API → MSK. AWS-native stream → Kinesis. GraphQL → AppSync. SaaS sync → AppFlow.</div>
 
@@ -126,6 +133,7 @@ flowchart TD
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

@@ -90,39 +90,39 @@ flowchart LR
     <tr><td>AWS-native, simple microservices</td><td>ECS</td><td>EKS unless k8s was required</td></tr>
     <tr><td>GPU / custom host kernel modules</td><td>EC2 launch type / node groups</td><td>Fargate</td></tr>
     <tr><td>Store private images</td><td>ECR</td><td>Public Docker Hub as the only answer when private is required</td></tr>
-    <tr><td>Permissions for the app code</td><td>Task role (IRSA on EKS)</td><td>Only the EC2 instance role</td></tr>
+    <tr><td>Permissions for the app code</td><td>Task role (EKS Pod Identity or IRSA on EKS)</td><td>Only the EC2 instance role</td></tr>
   </tbody>
 </table></div>
 
-<h2>Case study 1 — least ops</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Run a containerized web app. Team has no desire to manage AMIs or SSH. Scale on CPU. Images stay private.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> ECS on self-managed EC2 with no Autoscale story for instances.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> ECS (or EKS) on Fargate, ECR, ALB, Service Auto Scaling on CPU.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Spot EC2 only without orchestration.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Lambda — 15-minute limit and different packaging; stem said containers as the unit.</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — task role</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Fargate tasks must read one S3 bucket. What grants the app credentials?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Put access keys in the image environment.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Task IAM role with <code>s3:GetObject</code> on that bucket.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Only the task execution role — that pulls images/logs, not app S3 reads.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Make the bucket public.</div>
-</div>
+<div class="case quiz" id="q-containers-1" data-task="2.1">
+  <h3>Question 1 · containers without servers</h3>
+  <p class="stem">A company wants to run a containerized web application without managing servers, AMIs, or SSH access. The application must scale on CPU use, and the container images must stay private. Which solution meets these requirements with the LEAST operational overhead?</p>
+  <div class="opt lose"><p class="choice">Amazon ECS on self-managed EC2 instances, with images in a private registry running on one of the instances.</p><p class="why">The team would patch and scale the instances, and the registry becomes a single point of failure.</p></div>
+  <div class="opt win"><p class="choice">Amazon ECS on AWS Fargate behind an ALB, with images in Amazon ECR and Service Auto Scaling on CPU.</p><p class="why">Fargate removes host management, ECR stores private images, and Service Auto Scaling changes the task count based on CPU.</p></div>
+  <div class="opt lose"><p class="choice">EC2 Spot Instances running Docker, started by a cron script, with no orchestrator.</p><p class="why">Without an orchestrator nothing restarts failed containers or spreads traffic, and Spot interruptions stop containers.</p></div>
+  <div class="opt lose"><p class="choice">Package the web server as a Lambda container image and invoke it for every request.</p><p class="why">A long-running web server doesn’t fit Lambda’s per-request model without being rewritten as handlers.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — ECS vs EKS</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Company standard is Kubernetes; hundreds of Helm charts already exist. They want managed control plane on AWS.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Rewrite everything for ECS task definitions this quarter.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Amazon EKS (Fargate or node groups as needed).</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Elastic Beanstalk single-instance Docker only.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> App Runner when the stem insisted on Kubernetes.</div>
-</div>
+<div class="case quiz" id="q-containers-2" data-task="1.1">
+  <h3>Question 2 · credentials for a Fargate task</h3>
+  <p class="stem">Tasks running on AWS Fargate must read objects from one S3 bucket. How should the application get its AWS credentials?</p>
+  <div class="opt lose"><p class="choice">Put an IAM user’s access keys in environment variables in the task definition.</p><p class="why">Long-term keys in a task definition can leak and must be rotated by hand.</p></div>
+  <div class="opt win"><p class="choice">Assign an IAM task role that allows <code>s3:GetObject</code> on that bucket.</p><p class="why">The task role gives the application’s containers temporary credentials scoped to exactly what they need.</p></div>
+  <div class="opt lose"><p class="choice">Add <code>s3:GetObject</code> to the task execution role.</p><p class="why">The execution role is used by the ECS agent to pull images from ECR and send logs. The application’s code doesn’t receive those credentials.</p></div>
+  <div class="opt lose"><p class="choice">Make the bucket public so that the tasks don’t need credentials.</p><p class="why">Anyone on the internet could then read the data.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-containers-3" data-task="2.1">
+  <h3>Question 3 · keeping Kubernetes</h3>
+  <p class="stem">A company has standardized on Kubernetes and has hundreds of Helm charts. It wants to run them on AWS with a managed control plane. Which service meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Amazon ECS, after rewriting the Helm charts as ECS task definitions.</p><p class="why">It would work eventually, but rewriting hundreds of charts throws away the Kubernetes investment.</p></div>
+  <div class="opt win"><p class="choice">Amazon EKS, with Fargate profiles or managed node groups for compute.</p><p class="why">EKS runs a managed Kubernetes control plane, so existing Helm charts and kubectl workflows keep working.</p></div>
+  <div class="opt lose"><p class="choice">AWS Elastic Beanstalk with the Docker platform.</p><p class="why">Beanstalk runs Docker apps as platform-managed environments. It doesn’t run Kubernetes or Helm charts.</p></div>
+  <div class="opt lose"><p class="choice">AWS App Runner.</p><p class="why">App Runner runs simple web apps from source code or an image. It doesn’t offer the Kubernetes API.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Fargate still needs a VPC.</strong> Serverless here means “no EC2 hosts to patch,” not “no networking.”</p>

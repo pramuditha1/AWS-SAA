@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a class="active" href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -154,7 +154,7 @@ flowchart LR
     <tr><td>Dev database idle most days</td><td><strong>Stop</strong> it (up to 7 days, then RDS restarts it) or Aurora Serverless v2</td></tr>
     <tr><td>Per-process CPU/memory on the DB host</td><td><strong>Enhanced Monitoring</strong> (CloudWatch alone shows host-level metrics)</td></tr>
     <tr><td>Which queries are slow</td><td><strong>Performance Insights</strong> / CloudWatch Database Insights</td></tr>
-    <tr><td>Vendor app needs OS access or custom patches (Oracle/SQL Server)</td><td><strong>RDS Custom</strong> — managed, but you get the OS. Otherwise EC2.</td></tr>
+    <tr><td>Vendor app needs OS access or custom patches (Oracle/SQL Server)</td><td><strong>RDS Custom</strong> — managed, but you get the OS. Otherwise EC2. (AWS announced the sunset of RDS Custom for Oracle in March 2026; RDS Custom for SQL Server continues.)</td></tr>
     <tr><td>More read replicas when load rises</td><td><strong>Aurora Auto Scaling</strong>. Plain RDS does not auto-scale replicas.</td></tr>
   </tbody>
 </table></div>
@@ -243,50 +243,51 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — Multi-AZ vs replica</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A production PostgreSQL database on RDS must stay available if one Availability Zone fails. Reporting can stay slightly behind. Leadership does not ask for another Region. What do you enable first?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> A cross-Region read replica only — “that covers everything.”</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Multi-AZ deployment for automatic failover in the Region. Add a read replica later if reporting needs scale.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Point the app at a read replica and call that failover.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Disable automated backups to speed up writes.</div>
-  <p>AZ failure in one Region is Multi-AZ’s job. Cross-Region is Multi-Region DR, not the ask. Replicas are async and not the automatic same-endpoint HA story. Backups off hurts recovery and can block features.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — Lambda connection storm</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A bursty Lambda function writes to Aurora. During peaks the database hits max connections and errors. Reads are fine. Secrets should not live in the function package. What helps most?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Add five Aurora read replicas and send Lambda to the reader endpoint.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Put RDS Proxy in front of Aurora; use Secrets Manager / IAM auth with the proxy.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Move all data to Memcached.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Switch to Multi-AZ only — “failover will fix connections.”</div>
-  <p>Writes need the writer; replicas do not absorb writer connection storms. Memcached is not a durable store. Multi-AZ does not pool connections. Proxy is built for this.</p>
-</div>
+<div class="case quiz" id="q-databases-1" data-task="2.2"><div class="q-head"><h3>Question 1 · surviving an AZ failure</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">A production PostgreSQL database on Amazon RDS must keep running if one Availability Zone fails, and the application must keep using the same endpoint after failover. Reporting queries can tolerate slightly stale data. A second Region isn’t required. What should a solutions architect enable FIRST?</p>
+  <div class="opt lose"><p class="choice">A cross-Region read replica.</p><p class="why">A cross-Region replica is a building block for Region-level DR. It doesn’t fail over automatically, and the application would need a new endpoint.</p></div>
+  <div class="opt win"><p class="choice">A Multi-AZ deployment, adding a read replica later if reporting needs more capacity.</p><p class="why">Multi-AZ keeps a synchronous standby in another AZ and fails over automatically behind the same endpoint.</p></div>
+  <div class="opt lose"><p class="choice">A read replica in another AZ, with the application pointed at it if the primary fails.</p><p class="why">Read replicas are asynchronous and must be promoted by hand, which means a new writer endpoint and possible data loss.</p></div>
+  <div class="opt lose"><p class="choice">Automated backups with point-in-time recovery.</p><p class="why">Point-in-time recovery restores to a new instance with a new endpoint, which takes time. It’s recovery, not high availability.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — Aurora Multi-Region</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Aurora MySQL in us-east-1 must support disaster recovery in eu-west-1 with RPO of about one second and RTO of minutes, with least operational effort. What fits?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Multi-AZ in us-east-1 only.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Manual snapshot copy to eu-west-1 every hour.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Aurora Global Database with a secondary Region in eu-west-1.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> ElastiCache Global Datastore as the database of record.</div>
-  <p>Multi-AZ is same-Region. Hourly snapshots miss the RPO. Cache is not the system of record. Global Database matches the RPO/RTO and ops story.</p>
-</div>
+<div class="case quiz" id="q-databases-2" data-task="3.3"><div class="q-head"><h3>Question 2 · Lambda exhausting database connections</h3><a class="q-task" href="../practice/index.html?task=3.3" title="Task 3.3: Determine high-performing database solutions. Open every question for this task.">Task 3.3 · Performance</a></div>
+  <p class="stem">An AWS Lambda function that writes orders to an Aurora MySQL cluster scales out sharply at peak times. The writer then reaches its maximum number of connections and requests fail, even though CPU stays moderate. The database password must not be stored in the function code. Which solution BEST resolves this?</p>
+  <div class="opt lose"><p class="choice">Add Aurora Replicas and point the function at the reader endpoint.</p><p class="why">The function writes, and replicas can’t accept writes, so the writer still runs out of connections.</p></div>
+  <div class="opt win"><p class="choice">Put Amazon RDS Proxy in front of the cluster, and have the function connect through it by using IAM authentication with credentials stored in AWS Secrets Manager.</p><p class="why">RDS Proxy pools and reuses a small number of database connections across many Lambda invocations, and it reads the database credentials from Secrets Manager.</p></div>
+  <div class="opt lose"><p class="choice">Move the writer to a much larger instance class so that the connection limit is higher.</p><p class="why">It raises the limit at a much higher cost, and a bigger burst still exhausts it. Pooling fixes the cause.</p></div>
+  <div class="opt lose"><p class="choice">Put Amazon ElastiCache for Memcached in front of the database and write orders to the cache.</p><p class="why">Memcached keeps data only in memory, so orders could be lost, and it doesn’t pool database connections.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 4 — SQL Server app to Aurora PostgreSQL (select two)</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A retail company's customer system runs on Microsoft SQL Server, and its apps depend on T-SQL queries. The company wants to move to Aurora PostgreSQL without major changes to application logic. Which two actions achieve this with minimal refactoring?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Aurora Global Database to replicate across Regions for compatibility.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Aurora PostgreSQL custom endpoint that emulates SQL Server behavior.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> AWS SCT with AWS DMS to migrate the schema and data.</div>
-  <div class="opt win"><strong class="tag">D — correct</strong> Babelfish for Aurora PostgreSQL to support T-SQL commands.</div>
-  <div class="opt lose"><strong class="tag">E — wrong</strong> AWS Glue to convert T-SQL queries to PostgreSQL SQL.</div>
-  <p>The two picks split the job. SCT + DMS gets the schema and data into Aurora. Babelfish lets the unchanged app keep sending T-SQL. Global Database is Multi-Region replication and has nothing to do with SQL dialects. A custom endpoint only groups instances. Glue is ETL for analytics data and never rewrites application queries.</p>
-</div>
+<div class="case quiz" id="q-databases-3" data-task="2.2"><div class="q-head"><h3>Question 3 · Aurora disaster recovery in another Region</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">An Aurora MySQL database in us-east-1 needs a disaster recovery plan in eu-west-1 with an RPO of about one second and an RTO of minutes, using the least operational effort. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Spread the Aurora cluster’s instances across more AZs in us-east-1.</p><p class="why">Aurora already stores data across three AZs in one Region. Nothing here protects against losing us-east-1.</p></div>
+  <div class="opt lose"><p class="choice">Copy manual snapshots to eu-west-1 every hour.</p><p class="why">Hourly copies can lose up to an hour of data, and restoring a snapshot takes longer than minutes.</p></div>
+  <div class="opt win"><p class="choice">Add eu-west-1 as a secondary Region with Aurora Global Database.</p><p class="why">Global Database replicates at the storage layer with typical lag under one second, and the secondary Region can be promoted in minutes.</p></div>
+  <div class="opt lose"><p class="choice">Create a cross-Region read replica that uses MySQL binary log replication.</p><p class="why">It can work, but binlog replication usually lags more, and promotion and repointing are manual steps.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-databases-4" data-task="4.3"><div class="q-head"><h3>Question 4 · SQL Server applications on Aurora PostgreSQL</h3><a class="q-task" href="../practice/index.html?task=4.3" title="Task 4.3: Design cost-optimized database solutions. Open every question for this task.">Task 4.3 · Cost</a></div>
+  <p class="stem">A retail company’s customer system runs on Microsoft SQL Server, and its applications depend on T-SQL queries. The company wants to move to Aurora PostgreSQL without major changes to application logic. Which combination of actions meets these requirements with the LEAST refactoring? (Choose two.)</p>
+  <div class="opt lose"><p class="choice">Set up Aurora Global Database so the database is compatible with SQL Server applications.</p><p class="why">Global Database replicates across Regions. It has nothing to do with SQL dialects.</p></div>
+  <div class="opt lose"><p class="choice">Create an Aurora custom endpoint that emulates SQL Server behavior.</p><p class="why">A custom endpoint only groups DB instances for connections. It can’t change the SQL that the database understands.</p></div>
+  <div class="opt win"><p class="choice">Use AWS SCT (or DMS Schema Conversion) and AWS DMS to migrate the schema and the data.</p><p class="why">SCT converts the schema and code objects, and DMS copies the data, including ongoing changes while the source stays online.</p></div>
+  <div class="opt win"><p class="choice">Turn on Babelfish for Aurora PostgreSQL so the applications can keep sending T-SQL.</p><p class="why">Babelfish adds a SQL Server-compatible endpoint (the TDS protocol on port 1433) that understands T-SQL, so the applications change very little.</p></div>
+  <div class="opt lose"><p class="choice">Use AWS Glue to convert the applications’ T-SQL queries to PostgreSQL SQL.</p><p class="why">Glue is an ETL service for data pipelines. It doesn’t rewrite application queries.</p></div>
+  <div class="q-note"><p>The two answers split the job: SCT and DMS move the database, and Babelfish lets the unchanged application keep speaking T-SQL. See <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/babelfish.html" target="_blank" rel="noopener">Babelfish for Aurora PostgreSQL</a>.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-databases-5" data-task="4.3"><div class="q-head"><h3>Question 5 · idle development databases</h3><a class="q-task" href="../practice/index.html?task=4.3" title="Task 4.3: Design cost-optimized database solutions. Open every question for this task.">Task 4.3 · Cost</a></div>
+  <p class="stem">Development and test databases on Aurora PostgreSQL are used a few hours on weekdays and sit idle the rest of the time. The company wants to cut their cost with minimal management. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Keep the provisioned instances and buy Reserved Instances for them.</p><p class="why">Reservations discount instances that run all the time, but these databases are idle most of the week.</p></div>
+  <div class="opt win"><p class="choice">Move them to Aurora Serverless v2 with a minimum capacity of 0 ACUs, so idle clusters pause automatically.</p><p class="why">Serverless v2 scales capacity with load, and with a 0 ACU minimum an idle cluster pauses, so you pay only for storage until the next connection.</p></div>
+  <div class="opt lose"><p class="choice">Move the data to DynamoDB with on-demand capacity.</p><p class="why">A different kind of database would force application rewrites.</p></div>
+  <div class="opt lose"><p class="choice">Snapshot and delete the clusters every evening, then restore them every morning.</p><p class="why">It saves money, but it adds daily work and a slow start each morning.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html" target="_blank" rel="noopener">Scaling to zero ACUs with automatic pause and resume</a>.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Multi-AZ standby is not a reader</strong> on classic RDS instance deployments. Do not load-balance writes or reports onto it.</p>
@@ -336,6 +337,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

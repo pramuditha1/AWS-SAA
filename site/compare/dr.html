@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a class="active" href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -116,38 +116,32 @@ flowchart TD
   </tbody>
 </table></div>
 
-<h2>Case study 1 — five-minute RPO, thirty-minute RTO, small bill</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">RPO is 5 minutes. RTO is about 30 minutes. The secondary Region must not run a full-size fleet until a disaster. Budget is limited. The database is RDS PostgreSQL. Static assets are in S3.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Nightly snapshots copied to the second Region. RPO is hours, not 5 minutes.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Pilot light: RDS cross-Region read replica (or Aurora Global if they moved), S3 CRR, AMIs replicated, app Auto Scaling at zero or tiny until failover, Route 53 failover.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Warm standby at 100% capacity. Meets RTO, violates budget — that is hot standby / full-price active-passive.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> RDS Multi-AZ only. Protects an AZ, not a Region.</div>
-  <p>30 minutes is enough to scale compute if the data is already there. That is pilot light. Warm standby also meets the numbers but fails the budget / “no full-size fleet” constraint.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — Region is fine, one AZ died</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">An e-commerce site runs EC2 behind an ALB and RDS in a single Availability Zone. Last month that AZ had a power event and the site was down for two hours. Leadership wants the next AZ fault to be almost invisible. They are not required to survive an entire Region outage this year.</p>
-  <div class="opt win"><strong class="tag">A — correct</strong> Multi-AZ HA: ASG across at least two AZs behind the ALB, and RDS Multi-AZ. Regional S3 classes already span AZs. Matches the failure they actually had.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Active-active in two Regions with DynamoDB Global Tables. Bigger problem, possible rewrite, DR money on an HA requirement.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Backup and restore to another Region. Hours of RTO is what they already suffered. Wrong failure domain.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> A single read replica in the same AZ. Same AZ, async, not HA for writes.</div>
-  <p>Read the blast radius. AZ → Multi-AZ. Region → one of the four DR strategies. Do not jump to Global Tables because they sound impressive.</p>
-</div>
+<div class="case quiz" id="q-compare-dr-1" data-task="2.2"><div class="q-head"><h3>Question 1 · RPO 5 minutes, RTO 30 minutes, small budget</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">A workload needs an RPO of 5 minutes and an RTO of about 30 minutes. The secondary Region must not run a full-size fleet until a disaster, and the budget is limited. The database is RDS for PostgreSQL, and static assets are in S3. Which DR strategy fits BEST?</p>
+  <div class="opt lose"><p class="choice">Nightly snapshots copied to the second Region.</p><p class="why">The RPO would be up to a day, not 5 minutes.</p></div>
+  <div class="opt win"><p class="choice">Pilot light: a cross-Region RDS read replica, S3 Cross-Region Replication, AMIs copied to the second Region, application Auto Scaling groups at zero, and Route 53 failover.</p><p class="why">The data is already replicated, so 30 minutes is enough to start and scale the compute.</p></div>
+  <div class="opt lose"><p class="choice">A full-size standby running in the second Region.</p><p class="why">It meets the RTO but breaks the budget and the no-full-fleet rule.</p></div>
+  <div class="opt lose"><p class="choice">RDS Multi-AZ only.</p><p class="why">Multi-AZ protects against an AZ failure, not a Region failure.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — near-zero downtime, two continents</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Users in Europe and the US must always hit a local healthy stack. RTO for a Region loss is near zero. The data model is key-value. Occasional cross-Region conflict is acceptable if last-writer wins. Cost is secondary.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Pilot light in the US with all EU users on Frankfurt until failover. EU RTO is not near zero; EU latency is wrong on a normal day.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Multi-site active/active: DynamoDB Global Tables, app stacks in both Regions, Route 53 latency routing (or Global Accelerator) with health checks.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> RDS Multi-AZ in one Region. Wrong API and wrong failure domain.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> S3 CRR only, with compute in one Region. Objects are safe; the API is still one-Region.</div>
-  <p>Active/active needs an engine that can take writes in two Regions (or a clear primary). DynamoDB Global Tables match key-value + last-writer-wins. Aurora Global is the relational version with one primary writer (secondary can be promoted).</p>
-</div>
+<div class="case quiz" id="q-compare-dr-2" data-task="2.2"><div class="q-head"><h3>Question 2 · one AZ failed, the Region was fine</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">An e-commerce site runs EC2 instances behind an ALB and an RDS database, all in a single Availability Zone. Last month that AZ lost power and the site was down for two hours. Leadership wants the next AZ failure to be almost invisible, but surviving a full Region outage isn’t required this year. Which solution meets these requirements?</p>
+  <div class="opt win"><p class="choice">An Auto Scaling group across at least two AZs behind the ALB, and RDS Multi-AZ.</p><p class="why">It addresses the failure that actually happened, inside one Region, at the lowest cost.</p></div>
+  <div class="opt lose"><p class="choice">Active-active in two Regions with DynamoDB global tables.</p><p class="why">That solves a bigger problem with a likely rewrite, and spends DR money on an HA requirement.</p></div>
+  <div class="opt lose"><p class="choice">Backup and restore to another Region.</p><p class="why">Hours of recovery is what they already suffered.</p></div>
+  <div class="opt lose"><p class="choice">One read replica in the same AZ.</p><p class="why">It shares the same AZ, replicates asynchronously, and isn’t highly available for writes.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-compare-dr-3" data-task="2.2"><div class="q-head"><h3>Question 3 · near-zero downtime on two continents</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">Users in Europe and the US must always reach a local, healthy stack, and the RTO for a Region loss is near zero. The data model is key-value, and last-writer-wins conflict handling is acceptable. Cost is secondary. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Pilot light in the US, with European users on the Frankfurt Region until a failover.</p><p class="why">Failover takes time, so the RTO isn’t near zero, and US users don’t get a local stack day to day.</p></div>
+  <div class="opt win"><p class="choice">Multi-site active-active: DynamoDB global tables, application stacks in both Regions, and Route 53 latency routing with health checks.</p><p class="why">Both Regions take reads and writes all the time, and health checks move users away from a failed Region almost immediately.</p></div>
+  <div class="opt lose"><p class="choice">RDS Multi-AZ in one Region.</p><p class="why">Wrong failure domain, and a relational engine for a key-value need.</p></div>
+  <div class="opt lose"><p class="choice">S3 Cross-Region Replication with compute in one Region.</p><p class="why">The objects are safe, but the application still runs in one Region.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points</h2>
 <p><strong>Meet RTO and RPO first, then minimize cost.</strong> The cheapest architecture that misses RPO is still wrong.</p>
@@ -178,6 +172,7 @@ flowchart TD
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

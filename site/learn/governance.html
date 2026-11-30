@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a class="active" href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -114,40 +114,39 @@ flowchart TD
   </tbody>
 </table></div>
 
-<h2>Case study 1 — SCP vs IAM</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Security must ensure no member account can disable CloudTrail, even if an account admin is AdministratorAccess.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Ask every admin to promise not to. </div>
-  <div class="opt win"><strong class="tag">B — correct</strong> SCP that denies <code>cloudtrail:StopLogging</code> / delete trail actions on member OUs.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Only a Config rule — detects after the fact unless combined with prevention.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> SCP on the management account expecting it to behave like member accounts.</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — Config vs CloudTrail</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">You must list every security group that allows 0.0.0.0/0 on port 22 right now and alert on new ones.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> CloudTrail alone — great for who changed it, weak as continuous inventory query.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> AWS Config rules on restricted SSH, SNS on NON_COMPLIANT.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Only Cost Explorer.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> SCP that grants Detective.</div>
-</div>
+<div class="case quiz" id="q-governance-1" data-task="1.1"><div class="q-head"><h3>Question 1 · keeping accounts in approved Regions</h3><a class="q-task" href="../practice/index.html?task=1.1" title="Task 1.1: Design secure access to AWS resources. Open every question for this task.">Task 1.1 · Secure</a></div>
+  <p class="stem">A company uses AWS Organizations. Member accounts must not create resources outside two approved Regions, even if an account administrator has full IAM permissions, and new accounts must be covered automatically. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">An IAM policy in each account that denies actions outside the approved Regions.</p><p class="why">An account administrator can edit or detach it, and new accounts start without it.</p></div>
+  <div class="opt win"><p class="choice">An SCP attached to the organization root that denies actions when <code>aws:RequestedRegion</code> isn’t one of the approved Regions, with exceptions for global services.</p><p class="why">SCPs cap the permissions of every account under them, including new ones, and a member-account administrator can’t remove them. Global services such as IAM need an exception.</p></div>
+  <div class="opt lose"><p class="choice">An AWS Config rule that flags resources created outside the approved Regions.</p><p class="why">Config detects resources after they exist. The requirement is to prevent them.</p></div>
+  <div class="opt lose"><p class="choice">An SCP attached only to the management account.</p><p class="why">SCPs don’t restrict the management account, and attaching one there doesn’t cover the member accounts.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html" target="_blank" rel="noopener">Service control policies</a>.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — Session Manager</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Operators need interactive shells on private EC2. No inbound SSH from the internet. Audit who did what.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Public bastion with wide SSH.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> SSM Session Manager + instance profile + CloudTrail/Session logging.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Disable all access forever.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Put SSH keys in a public S3 bucket.</div>
-</div>
+<div class="case quiz" id="q-governance-2" data-task="1.2"><div class="q-head"><h3>Question 2 · finding open SSH rules</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
+  <p class="stem">A security team must list every security group that currently allows inbound SSH (port 22) from 0.0.0.0/0, and be alerted when a new one appears. Which solution meets these requirements with the LEAST effort?</p>
+  <div class="opt lose"><p class="choice">Search AWS CloudTrail for <code>AuthorizeSecurityGroupIngress</code> calls.</p><p class="why">CloudTrail shows who changed a group and when, but it isn’t an inventory of the current state, and you’d build the alerting yourself.</p></div>
+  <div class="opt win"><p class="choice">Turn on AWS Config with the managed <code>restricted-ssh</code> rule, and send compliance changes to Amazon SNS through Amazon EventBridge.</p><p class="why">Config records each security group’s current configuration, the managed rule marks open SSH as noncompliant, and EventBridge can alert on every compliance change.</p></div>
+  <div class="opt lose"><p class="choice">Turn on Amazon GuardDuty.</p><p class="why">GuardDuty looks for threats in logs. It doesn’t check security group rules against a policy.</p></div>
+  <div class="opt lose"><p class="choice">Write an SCP that denies opening port 22.</p><p class="why">An SCP can’t see the port or CIDR inside a rule, and it wouldn’t list the groups that already exist.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-governance-3" data-task="1.2"><div class="q-head"><h3>Question 3 · shell access without SSH</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
+  <p class="stem">Operators need interactive shell access to EC2 instances in private subnets. No inbound SSH from the internet is allowed, and every session must be auditable. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">A bastion host in a public subnet that allows SSH from 0.0.0.0/0.</p><p class="why">It opens SSH to the internet, and shared keys make it hard to see who did what.</p></div>
+  <div class="opt win"><p class="choice">AWS Systems Manager Session Manager, with an instance profile that allows Systems Manager, and session logs sent to CloudWatch Logs or S3.</p><p class="why">Session Manager needs no inbound ports or SSH keys, IAM controls who can connect, CloudTrail records each session start, and session logs keep the commands. Private instances reach Systems Manager through interface VPC endpoints or a NAT gateway.</p></div>
+  <div class="opt lose"><p class="choice">EC2 Instance Connect, with a public IP address on each instance.</p><p class="why">Standard Instance Connect still needs SSH open to each instance’s public address.</p></div>
+  <div class="opt lose"><p class="choice">One shared SSH key stored in an S3 bucket, with port 22 open to the VPC CIDR range.</p><p class="why">A shared key hides who did what, and operators would still need a network path into the VPC, such as a bastion or VPN.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>SCP + IAM both required.</strong> Allow in IAM but deny in SCP → denied. Allow in SCP but no IAM → denied.</p>
 <p><strong>Config ≠ CloudTrail.</strong> Config = “what is the resource state / compliance.” CloudTrail = “which API call happened.”</p>
 <p><strong>Parameter Store vs Secrets Manager.</strong> Config values and simple secrets → Parameter Store (Advanced/standard tiers). Automatic rotation and external secret engines → Secrets Manager (also fine for many secrets stems).</p>
+<p><strong>Name-level services from the exam guide.</strong> <em>AWS Service Catalog</em>: approved product portfolios that teams launch without broad IAM rights. <em>AWS Proton</em>: templates a platform team publishes so developers deploy container and serverless apps the approved way. <em>AWS License Manager</em>: track and enforce software licenses (Oracle, SQL Server, Windows). <em>AWS Health Dashboard</em>: AWS events and scheduled changes that affect your resources. <em>Resource control policies (RCPs)</em> are the newer, resource-side twin of SCPs.</p>
 <p><strong>Trusted Advisor / Compute Optimizer</strong> — advisory checks; not a replacement for SCPs.</p>
 
 <div class="exam-skip"><strong class="label">Light touch on the exam</strong> Full Control Tower guardrail catalog, CloudFormation intrinsic function encyclopedia, SSM document authoring.</div>
@@ -175,6 +174,7 @@ flowchart TD
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

@@ -103,38 +103,35 @@ sequenceDiagram
   </tbody>
 </table></div>
 
-<h2>Case study 1 — live chat</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A support chat must deliver each message to the other participant within a second. Traffic is spiky, and the team wants no servers to manage. Which design fits best?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> API Gateway REST API; each browser polls for new messages every second.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> API Gateway WebSocket API + Lambda; connection IDs in DynamoDB; the backend pushes through <code>@connections</code>.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> SNS SMS to each participant.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Kinesis Data Streams read directly by browsers.</div>
-  <p>Chat needs the server to push, so a stateful, two-way connection is the shape. Polling (A) wastes requests and adds delay. SMS (C) is not an in-app channel. Browsers do not read Kinesis shards (D). The WebSocket API holds the connections, so Lambda stays stateless.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — webhook to a partner</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">When an order ships, a logistics partner must receive an HTTPS POST at their endpoint. The partner requires an API key, accepts at most 10 requests per second, and failed calls must be retried. Least custom code.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Put events on an SQS queue and ask the partner to poll it.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> AppSync subscription that the partner connects to.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> EventBridge rule → API destination with a connection (API key auth), invocation rate limit 10/s, retry policy and DLQ.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Cron Lambda that batches orders hourly and emails a CSV.</div>
-  <p>A webhook is stateless push to a URL the <em>receiver</em> hosts. API destinations do exactly that, with auth, rate limiting and retries built in. A and B make the partner pull or hold a connection, which they did not offer. D breaks the per-event requirement.</p>
-</div>
+<div class="case quiz" id="q-compare-apis-1" data-task="2.1">
+  <h3>Question 1 · live chat without servers</h3>
+  <p class="stem">A support chat must deliver each message to the other participant within a second. Traffic is spiky, and the team wants no servers to manage. Which design fits BEST?</p>
+  <div class="opt lose"><p class="choice">An API Gateway REST API, with each browser polling for new messages every second.</p><p class="why">Polling wastes requests and adds delay, and costs grow with every idle browser.</p></div>
+  <div class="opt win"><p class="choice">An API Gateway WebSocket API with Lambda, storing connection IDs in DynamoDB and pushing messages through the <code>@connections</code> API.</p><p class="why">Chat needs the server to push, and the WebSocket API holds the connections so Lambda stays stateless.</p></div>
+  <div class="opt lose"><p class="choice">Amazon SNS text messages to each participant.</p><p class="why">SMS isn’t an in-app chat channel.</p></div>
+  <div class="opt lose"><p class="choice">Browsers reading Kinesis Data Streams directly.</p><p class="why">Browsers don’t consume Kinesis shards, and the stream would need a reader in between.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — sessions lost on scale-in</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A web app on an Auto Scaling group behind an ALB stores user sessions in instance memory. When the group scales in, users are logged out. How do you fix this and keep scaling elastic?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Turn on sticky sessions and stop scaling in.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Store sessions in ElastiCache (Redis) or DynamoDB so the web tier becomes stateless.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Larger instances so fewer are needed.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Save sessions on each instance's EBS volume.</div>
-  <p>Sessions kept in memory make each server stateful. Moving them to a shared store lets any instance serve any user. Sticky sessions (A) still lose the session when that instance dies. EBS (D) is attached to one instance, so it has the same problem.</p>
-</div>
+<div class="case quiz" id="q-compare-apis-2" data-task="2.1">
+  <h3>Question 2 · calling a partner’s webhook</h3>
+  <p class="stem">When an order ships, a logistics partner must receive an HTTPS POST at its own endpoint. The partner requires an API key, accepts at most 10 requests per second, and failed calls must be retried. Which solution needs the LEAST custom code?</p>
+  <div class="opt lose"><p class="choice">Put events on an SQS queue and ask the partner to poll it.</p><p class="why">The partner offered an endpoint to receive pushes, not to poll your queue.</p></div>
+  <div class="opt lose"><p class="choice">An AWS AppSync subscription that the partner connects to.</p><p class="why">The partner would have to hold a connection open, which it didn’t offer.</p></div>
+  <div class="opt win"><p class="choice">An EventBridge rule that targets an API destination with an API key connection, a 10 per second invocation rate limit, a retry policy, and a dead-letter queue.</p><p class="why">API destinations call external HTTPS endpoints with built-in authentication, rate limiting, and retries.</p></div>
+  <div class="opt lose"><p class="choice">A scheduled Lambda function that batches orders every hour and emails a CSV file.</p><p class="why">It breaks the per-event delivery the partner expects.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-compare-apis-3" data-task="2.1">
+  <h3>Question 3 · sessions lost on scale-in</h3>
+  <p class="stem">A web application in an Auto Scaling group behind an ALB stores user sessions in instance memory. When the group scales in, users are logged out. How can the company fix this and keep scaling elastic?</p>
+  <div class="opt lose"><p class="choice">Turn on sticky sessions and stop scaling in.</p><p class="why">Sticky sessions still lose the session when that instance fails, and disabling scale-in wastes money.</p></div>
+  <div class="opt win"><p class="choice">Store sessions in Amazon ElastiCache (Redis OSS or Valkey) or DynamoDB, so the web tier becomes stateless.</p><p class="why">With sessions in a shared store, any instance can serve any user, so instances can come and go freely.</p></div>
+  <div class="opt lose"><p class="choice">Use larger instances so that fewer are needed.</p><p class="why">Fewer instances still lose their sessions when they’re removed.</p></div>
+  <div class="opt lose"><p class="choice">Save sessions on each instance’s EBS volume.</p><p class="why">An EBS volume belongs to one instance, so it has the same problem.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points</h2>
 <p><strong>Webhooks are push, but stateless.</strong> Each event is one HTTP call to a URL the receiver hosts. No connection stays open between events.</p>

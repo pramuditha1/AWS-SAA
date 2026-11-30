@@ -508,7 +508,7 @@ window.SAA_CATALOG = [
     "category": "Security, Identity, and Compliance",
     "priority": "should",
     "href": "learn/specialty-security.html",
-    "blurb": "Dedicated HSM when you need FIPS single-tenant keys.",
+    "blurb": "Dedicated single-tenant HSMs in your VPC that you control.",
     "aliases": "hsm"
   },
   {
@@ -548,7 +548,7 @@ window.SAA_CATALOG = [
     "category": "Application Integration",
     "priority": "should",
     "href": "learn/integration-extras.html",
-    "blurb": "Managed GraphQL APIs.",
+    "blurb": "Managed GraphQL APIs. Not on the official in-scope list, but still a common distractor.",
     "aliases": "graphql"
   },
   {
@@ -608,12 +608,12 @@ window.SAA_CATALOG = [
     "aliases": "lake"
   },
   {
-    "name": "Amazon QuickSight",
+    "name": "Amazon Quick",
     "category": "Analytics",
     "priority": "should",
     "href": "learn/analytics.html",
-    "blurb": "BI dashboards (Quick Suite on the exam).",
-    "aliases": "quicksight"
+    "blurb": "BI dashboards and visualization (formerly QuickSight).",
+    "aliases": "quicksight quick sight bi dashboards"
   },
   {
     "name": "Amazon Rekognition",
@@ -692,7 +692,7 @@ window.SAA_CATALOG = [
     "category": "Management and Governance",
     "priority": "should",
     "href": "learn/governance.html",
-    "blurb": "Checks for cost, security, limits, performance.",
+    "blurb": "Checks for cost, security, limits, performance. Not on the official in-scope list, but common in questions.",
     "aliases": "support"
   },
   {
@@ -804,7 +804,7 @@ window.SAA_CATALOG = [
     "category": "Machine Learning",
     "priority": "name",
     "href": "learn/ml.html",
-    "blurb": "Enterprise search over documents.",
+    "blurb": "Enterprise search over documents. Not in scope; closed to new customers in 2026.",
     "aliases": "search"
   },
   {
@@ -812,7 +812,7 @@ window.SAA_CATALOG = [
     "category": "Security, Identity, and Compliance",
     "priority": "name",
     "href": "learn/specialty-security.html",
-    "blurb": "Collect evidence for audits.",
+    "blurb": "Collect audit evidence. Not in scope; closed to new customers in 2026 (use Config conformance packs).",
     "aliases": "compliance"
   },
   {
@@ -854,14 +854,6 @@ window.SAA_CATALOG = [
     "href": "learn/monitoring.html",
     "blurb": "Managed Prometheus metrics.",
     "aliases": "amp"
-  },
-  {
-    "name": "Amazon Elastic Transcoder",
-    "category": "Media Services",
-    "priority": "name",
-    "href": "learn/ml.html",
-    "blurb": "Legacy video transcoding (know the name).",
-    "aliases": "video"
   },
   {
     "name": "Amazon Kinesis Video Streams",
@@ -990,5 +982,29 @@ window.SAA_CATALOG = [
     "href": "learn/databases.html",
     "blurb": "Managed Oracle/SQL Server with OS access.",
     "aliases": "rds custom os access"
+  },
+  {
+    "name": "AWS Data Pipeline",
+    "category": "Analytics",
+    "priority": "name",
+    "href": "learn/analytics.html",
+    "blurb": "Older scheduled data movement (closed to new customers); Glue or Step Functions today.",
+    "aliases": "pipeline etl"
+  },
+  {
+    "name": "AWS Proton",
+    "category": "Management and Governance",
+    "priority": "name",
+    "href": "learn/governance.html",
+    "blurb": "Templates platform teams publish so developers deploy apps the approved way.",
+    "aliases": "platform templates"
+  },
+  {
+    "name": "AWS Application Discovery Service",
+    "category": "Migration and Transfer",
+    "priority": "name",
+    "href": "learn/migration.html",
+    "blurb": "Inventory on-premises servers and dependencies before you migrate (closed to new customers since late 2025).",
+    "aliases": "ads discovery agent"
   }
 ];

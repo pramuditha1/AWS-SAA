@@ -156,46 +156,53 @@ flowchart TD
   <p class="caption">Decision view for SAA. Evaluation details: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html" target="_blank" rel="noopener">Policy evaluation logic</a>.</p>
 </div>
 
-<h2>Case study 1 — least privilege on compute</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A photo-processing fleet on EC2 must read objects from <code>incoming/</code> and write results to <code>processed/</code> in the same bucket. Security wants no long-term keys on the instances, and instances must not delete objects. Which design meets the requirement?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Create an IAM user, put access keys in user data, attach <code>AmazonS3FullAccess</code>.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Attach <code>AmazonS3FullAccess</code> to an instance profile role.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Instance profile role with a customer-managed policy: <code>s3:GetObject</code> on <code>…/incoming/*</code> and <code>s3:PutObject</code> on <code>…/processed/*</code>.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Make the bucket public and use anonymous HTTPS.</div>
-  <p>A stores long-term keys. B uses a role (good) but FullAccess can delete — it fails least privilege. D is a data leak. C is the documented pattern: role, narrow ARNs, narrow actions.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — cross-account without duplicating users</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Analytics in Account Analytics must run Athena over a data-lake bucket in Account Lake. Lake will not create IAM users for the analytics engineers. Engineers already have IAM users in Analytics. The solution must be auditable in CloudTrail in both accounts.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Share the Lake root password with the analytics lead.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Role in Lake that trusts Analytics and allows <code>s3:GetObject</code> / <code>s3:ListBucket</code>. Grant engineers <code>sts:AssumeRole</code>. Optionally add ExternalId.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Nightly <code>aws s3 sync</code> into Analytics with a stored access key.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Disable Block Public Access and gate by a long random prefix.</div>
-  <p>B uses AssumeRole so both accounts see the session in CloudTrail. C duplicates data and reintroduces keys. D is not authentication.</p>
-</div>
+<div class="case quiz" id="q-iam-1" data-task="1.1">
+  <h3>Question 1 · least privilege for EC2</h3>
+  <p class="stem">An application on EC2 instances must read objects under the <code>incoming/</code> prefix of an S3 bucket and write results under <code>processed/</code> in the same bucket. Security requires least privilege, no long-term credentials on the instances, and no ability to delete objects. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Create an IAM user with an access key, attach <code>AmazonS3FullAccess</code>, and pass the key to the instances in user data.</p><p class="why">Long-term keys in user data can be read by anyone with access to the instance, and full access includes deletes.</p></div>
+  <div class="opt lose"><p class="choice">Attach an instance profile role that has the <code>AmazonS3FullAccess</code> managed policy.</p><p class="why">The role removes stored keys, but full access lets the application delete objects.</p></div>
+  <div class="opt win"><p class="choice">Attach an instance profile role with a customer managed policy that allows <code>s3:GetObject</code> on <code>…/incoming/*</code> and <code>s3:PutObject</code> on <code>…/processed/*</code>.</p><p class="why">The role provides rotating temporary credentials, and the policy allows only the two actions on the two prefixes.</p></div>
+  <div class="opt lose"><p class="choice">Attach an instance profile role with <code>AmazonS3ReadOnlyAccess</code>, and add a bucket policy that lets the role call <code>s3:PutObject</code> on <code>processed/*</code>.</p><p class="why">It works, but it isn’t least privilege: <code>AmazonS3ReadOnlyAccess</code> can read every bucket in the account, not just the <code>incoming/</code> prefix.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — guardrails a member admin cannot remove</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Forty accounts in AWS Organizations. A developer in a sandbox attached AdministratorAccess and turned off CloudTrail. Leadership wants every account, including future ones, unable to stop logging — even if someone is a local administrator.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Document “do not disable CloudTrail” in a wiki.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Attach a deny for <code>cloudtrail:StopLogging</code> to each IAM user in every account.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> SCP on the sandbox OU (and org) denying stop/delete trail actions; enable CloudTrail from management or delegated admin.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Permission boundary on the one developer who caused the incident.</div>
-  <p>Identity policies in a member account can be removed by that account’s admin. SCPs cannot. B misses new users and roles. D is too narrow.</p>
-</div>
+<div class="case quiz" id="q-iam-2" data-task="1.1">
+  <h3>Question 2 · cross-account access without new users</h3>
+  <p class="stem">Data engineers in an Analytics account must query a data-lake S3 bucket in a separate Lake account with Amazon Athena. The Lake team won’t create IAM users for the engineers, who already have IAM identities in the Analytics account. Every access must be traceable to an engineer in AWS CloudTrail. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Create one IAM user in the Lake account and share its access key with the engineers.</p><p class="why">It creates the IAM user the Lake team refused, and a shared key hides which engineer did what.</p></div>
+  <div class="opt win"><p class="choice">Create a role in the Lake account that trusts the Analytics account and allows <code>s3:GetObject</code> and <code>s3:ListBucket</code> on the bucket. Allow the engineers to call <code>sts:AssumeRole</code> on that role.</p><p class="why">AssumeRole gives short-lived credentials, and CloudTrail records each role session with the engineer’s identity, so every S3 call is traceable.</p></div>
+  <div class="opt lose"><p class="choice">Run a nightly <code>aws s3 sync</code> job that copies the bucket into the Analytics account with a stored access key.</p><p class="why">It duplicates the data, adds a long-term key, and the copy is stale between runs.</p></div>
+  <div class="opt lose"><p class="choice">Turn off S3 Block Public Access on the bucket and allow reads only from the Analytics account’s NAT gateway IP address.</p><p class="why">Requests from that IP address would be anonymous, so nothing ties an action to an engineer, and the bucket is now partly public.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-iam-3" data-task="1.1">
+  <h3>Question 3 · guardrails a local admin can’t remove</h3>
+  <p class="stem">A company has 40 accounts in AWS Organizations. A developer in a sandbox account gave themselves AdministratorAccess and stopped AWS CloudTrail logging. Leadership wants every account, including accounts created later, to be unable to stop or delete the trail, even by local administrators. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Attach an IAM policy that denies <code>cloudtrail:StopLogging</code> and <code>cloudtrail:DeleteTrail</code> to every user and role in every account.</p><p class="why">A local administrator can detach that policy, and new users, roles, and accounts are missed.</p></div>
+  <div class="opt win"><p class="choice">Create an organization trail from the management account, and attach an SCP at the organization root that denies stopping or deleting trails.</p><p class="why">Member accounts can’t change an organization trail, and an SCP limits every account under the root, including new ones. A member-account administrator can’t remove it.</p></div>
+  <div class="opt lose"><p class="choice">Attach a permissions boundary to the developer who stopped the trail.</p><p class="why">It fixes one person only. Other administrators and future accounts aren’t covered.</p></div>
+  <div class="opt lose"><p class="choice">Turn on AWS Config with a rule that detects when CloudTrail logging stops and sends an Amazon SNS alert.</p><p class="why">Config detects the change after it happens; it doesn’t prevent it. The requirement is that nobody can stop logging.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-iam-4" data-task="1.1">
+  <h3>Question 4 · letting developers create roles safely</h3>
+  <p class="stem">Developers must be able to create IAM roles for their own Lambda functions without a security review each time. Security requires that no role a developer creates can ever have more permissions than a defined set, even if the developer attaches AdministratorAccess to it. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Tell developers to attach only approved policies and audit the roles every month.</p><p class="why">A monthly audit finds problems after the fact; nothing stops a developer from attaching AdministratorAccess.</p></div>
+  <div class="opt win"><p class="choice">Create a permissions boundary policy, and allow developers to call <code>iam:CreateRole</code> only when that boundary is attached to the new role.</p><p class="why">A permissions boundary caps the maximum permissions of the role, whatever identity policies are attached, and the condition stops developers from creating roles without it.</p></div>
+  <div class="opt lose"><p class="choice">Attach an SCP to the developers’ account that denies <code>iam:CreateRole</code>.</p><p class="why">That blocks the very thing developers need to do.</p></div>
+  <div class="opt lose"><p class="choice">Give developers the AWS managed <code>PowerUserAccess</code> policy.</p><p class="why">PowerUserAccess excludes most IAM actions, so developers couldn’t create roles at all.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html" target="_blank" rel="noopener">Permissions boundaries for IAM entities</a>.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Explicit deny always wins.</strong> One Deny in any applicable policy beats every Allow.</p>
 <p><strong>Groups cannot contain groups.</strong> Need hierarchy across accounts? That is Organizations OUs — not nested IAM groups.</p>
 <p><strong>Roles do not have access keys.</strong> If the question is “rotate credentials for an app on EC2,” move to a role — do not create a second access key.</p>
-<p><strong>KMS is special.</strong> For KMS, the key policy must allow the caller; an identity policy alone is not enough. See the KMS / security chapter.</p>
+<p><strong>KMS is special.</strong> Every KMS key has a key policy, and no one can use the key unless that policy allows it, either directly or by letting IAM policies in the account grant access (the default key policy does this). See the KMS / security chapter.</p>
 <p><strong>MFA Delete</strong> on S3 versioning is enabled by the root user, not by a normal IAM admin. One of the few remaining root-only tasks.</p>
-<p><strong>Three different “find unused” tools:</strong> Access Analyzer (resources shared outside the account), credential report (users and key ages), Access Advisor (last-used services for right-sizing). Do not mix them.</p>
+<p><strong>Three different “find unused” tools:</strong> IAM Access Analyzer (resources shared outside the account, plus unused-access findings), credential report (users and key ages), Access Advisor (last-used services for right-sizing). Do not mix them.</p>
 <p><strong>IAM is eventually consistent.</strong> A brand-new role can briefly fail AssumeRole. More often the intended answer is a bad trust policy or missing <code>sts:AssumeRole</code>.</p>
 
 <div class="exam-tip"><strong class="label">Exam habit</strong> When two answers both “work,” keep the one that (1) uses a role instead of keys, (2) names the smallest resource ARN, (3) cannot be undone by a member-account admin if the stem asked for a company-wide control.</div>

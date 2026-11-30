@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a class="active" href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a class="active" href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -33,29 +33,28 @@
       
     <h1>Out of scope — do not study these</h1>
     <div class="meta-row"><span class="pill skip">Official out-of-scope list</span></div>
-    <p class="lede">The official list is non-exhaustive. If a service is here, skip deep study even if a blog post mentions it. These pages mark them as skip so you spend time on in-scope architecture.</p>
+    <p class="lede">Matches the official list in exam guide v1.1 (October 2026). The list is non-exhaustive. If a service is here, skip deep study even if a blog post mentions it. These pages mark them as skip so you spend time on in-scope architecture.</p>
     <table>
       <thead><tr><th>Category</th><th>Out of scope</th></tr></thead>
       <tbody>
+        <tr><td>Application Integration</td><td>Amazon MWAA (Managed Workflows for Apache Airflow)</td></tr>
         <tr><td>Compute</td><td>Amazon Lightsail</td></tr>
-        <tr><td>Developer Tools</td><td>CDK, CloudShell, CodeArtifact, CodeBuild, CodeCommit, CodeDeploy, Corretto, FIS, Tools and SDKs</td></tr>
-        <tr><td>Application Integration</td><td>Amazon MWAA (Managed Airflow)</td></tr>
-        <tr><td>AR / VR</td><td>Amazon Sumerian</td></tr>
-        <tr><td>Blockchain</td><td>Amazon Managed Blockchain</td></tr>
         <tr><td>Database</td><td>Amazon RDS on VMware</td></tr>
-        <tr><td>Front-end</td><td>Amazon Location Service</td></tr>
+        <tr><td>Developer Tools</td><td>AWS CDK, CloudShell, CodeArtifact, CodeBuild, CodeCommit, CodeDeploy, Amazon Corretto, AWS Fault Injection Service (FIS), AWS Tools and SDKs</td></tr>
+        <tr><td>Front-End Web and Mobile</td><td>Amazon Location Service</td></tr>
         <tr><td>Game Tech</td><td>Amazon GameLift</td></tr>
-        <tr><td>IoT</td><td>All IoT services</td></tr>
-        <tr><td>Machine Learning</td><td>Personalize, SageMaker Canvas, SageMaker Ground Truth, A2I, DeepComposer, DLAMI, Deep Learning Containers, DevOps Guru, Elastic Inference, HealthLake, Inferentia, MXNet / PyTorch / TensorFlow on AWS</td></tr>
-        <tr><td>Management</td><td>Console Mobile App, Distro for OpenTelemetry</td></tr>
-        <tr><td>Media</td><td>Elemental appliances, MediaConnect/Convert/Live/Package/Tailor, Amazon IVS</td></tr>
-        <tr><td>Migration</td><td>Migration Evaluator</td></tr>
-        <tr><td>Networking</td><td>AWS Cloud Map</td></tr>
-        <tr><td>Quantum</td><td>Amazon Braket</td></tr>
+        <tr><td>Internet of Things</td><td>All IoT services</td></tr>
+        <tr><td>Machine Learning</td><td>Apache MXNet on AWS, Deep Learning AMIs (DLAMI), Deep Learning Containers, Amazon HealthLake, AWS Inferentia, Amazon Personalize, PyTorch on AWS, TensorFlow on AWS</td></tr>
+        <tr><td>Management and Governance</td><td>AWS Console Mobile Application, AWS Distro for OpenTelemetry</td></tr>
+        <tr><td>Media Services</td><td>AWS Elemental appliances and software, MediaConnect, MediaConvert, MediaLive, MediaPackage, MediaTailor, Amazon IVS</td></tr>
+        <tr><td>Migration and Transfer</td><td>Migration Evaluator</td></tr>
+        <tr><td>Networking and Content Delivery</td><td>AWS Cloud Map</td></tr>
+        <tr><td>Quantum Technologies</td><td>Amazon Braket</td></tr>
         <tr><td>Satellite</td><td>AWS Ground Station</td></tr>
       </tbody>
     </table>
     <div class="exam-skip"><strong class="label">Skip in CS21</strong> Amazon Personalize is officially out of scope. Forecast, Connect, and Fraud Detector are not on the in-scope list — treat as low value.</div>
+    <div class="exam-tip"><strong class="label">Exam guide v1.1 changes</strong> Amazon Elastic Transcoder left the in-scope list (AWS discontinued it on November 13, 2025; MediaConvert replaces it). Sumerian, Managed Blockchain, DeepComposer, DevOps Guru, and Elastic Inference left the out-of-scope list. Analytics now names <strong>Amazon Quick</strong>, the new name for QuickSight (its BI part is Quick Sight).</div>
     
     </main>
   </div>
@@ -63,6 +62,7 @@
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

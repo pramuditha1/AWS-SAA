@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a class="active" href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -218,60 +218,50 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — fan-out, order, large payload</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Order service must notify billing, fulfillment, and a data lake. Billing and fulfillment need per-account order and no duplicates. Some documents are ~5 MB. Lake can be at-least-once. No self-managed brokers.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> One Standard SQS; three teams compete; raise message size quota to 5 MB.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Single-AZ Amazon MQ so JMS “guarantees order.”</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Fan-out to two SQS FIFO queues (group = account ID) + Extended Client for size; lake via Firehose/S3.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> One-shard Kinesis “for global order” with three Lambdas.</div>
-  <p>A fails order, exactly-once, size, and fan-out. B adds a broker in one AZ. D forces global order you did not need. C matches each constraint with managed features.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — Streams + Firehose</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Multi-MB/s telemetry needs (1) a fraud detector that can re-read 48 hours, (2) a dashboard that must not steal fraud’s throughput, (3) S3 + OpenSearch with no custom batcher.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Standard SQS with two Lambdas and 14-day retention as the “lake.”</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Firehose only; fraud polls S3 every five minutes.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Kinesis Data Streams (≥48 h, enhanced fan-out for fraud) + Firehose to S3 and OpenSearch.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> EventBridge archive as the only ingest pipe + MQ to OpenSearch.</div>
-  <p>SQS cannot share one message with two independent readers or rewind after delete. Firehose alone is not a real-time dual-consumer log. C is the documented split.</p>
-</div>
+<div class="case quiz" id="q-messaging-1" data-task="2.1"><div class="q-head"><h3>Question 1 · fan-out with order and large documents</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
+  <p class="stem">An order service must notify billing, fulfillment, and a data lake about every order. Billing and fulfillment must process each account’s orders in sequence with no duplicates. Some order documents are about 5 MB. The company wants managed AWS messaging services, not message brokers. Which design meets these requirements?</p>
+  <div class="opt lose"><p class="choice">One SQS Standard queue that all three teams read from, with the message size quota raised to 5 MB.</p><p class="why">Consumers of one queue compete for messages, so each team sees only part of the orders. Standard queues don’t guarantee order or prevent duplicates, and the size limit can’t be raised to 5 MB.</p></div>
+  <div class="opt lose"><p class="choice">An SNS Standard topic that fans out to three SQS Standard queues, with the 5 MB documents in the message body.</p><p class="why">Fan-out is right, but Standard topics and queues don’t guarantee order or prevent duplicates, and 5 MB is over the message size limit.</p></div>
+  <div class="opt win"><p class="choice">An SNS FIFO topic that fans out to an SQS FIFO queue for each team, with the account ID as the message group ID and large documents stored in S3 by the extended client library.</p><p class="why">FIFO topics and queues keep each account’s messages in order and remove duplicates, fan-out gives every team its own copy, and the extended client puts the 5 MB documents in S3 with a pointer in the message.</p></div>
+  <div class="opt lose"><p class="choice">One Kinesis data stream with a single shard and a Lambda consumer for each team.</p><p class="why">One shard limits writes to 1 MB per second, and Kinesis delivers at least once, so consumers would have to remove duplicates themselves.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — JMS today, SaaS tomorrow</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">On-prem app speaks JMS to ActiveMQ; migrate in a month with little code change and Multi-AZ. Also receive SaaS stock events (EventBridge partner) and run Lambda only when <code>detail.type</code> is <code>STOCK_OUT</code>.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Rewrite to SQS FIFO this sprint; SaaS POSTs to an ALB; filter in every Lambda.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Amazon MQ Multi-AZ for JMS; EventBridge partner source + content rule → Lambda.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Homegrown JMS→Kinesis agent and SNS email for SaaS.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Single-AZ RabbitMQ on EC2; EventBridge only if SaaS speaks AMQP.</div>
-  <p>B uses MQ and EventBridge for the reasons each exists. A ignores the timeline and the partner integration.</p>
-</div>
+<div class="case quiz" id="q-messaging-2" data-task="3.5"><div class="q-head"><h3>Question 2 · replayable telemetry plus a data lake</h3><a class="q-task" href="../practice/index.html?task=3.5" title="Task 3.5: Determine high-performing data ingestion and transformation solutions. Open every question for this task.">Task 3.5 · Performance</a></div>
+  <p class="stem">An application produces several MB per second of telemetry. A fraud detector must be able to re-read the last 48 hours of data. A dashboard reads the same data and must not slow the fraud detector down. The data must also be stored in Amazon S3 and Amazon OpenSearch Service without custom batching code. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">An SQS Standard queue with two Lambda consumers, using 14-day retention as the archive.</p><p class="why">Consumers of one queue split the messages between them, and a deleted message can’t be read again.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Data Firehose only, with the fraud detector reading new files from S3 every five minutes.</p><p class="why">Firehose delivers buffered batches, so the fraud detector gets data minutes late and has no stream to replay.</p></div>
+  <div class="opt win"><p class="choice">Kinesis Data Streams with 48-hour retention and enhanced fan-out for the fraud detector, plus Amazon Data Firehose reading from the stream to deliver to S3 and OpenSearch.</p><p class="why">The stream keeps data for replay, enhanced fan-out gives the fraud detector its own read throughput, and Firehose loads S3 and OpenSearch without batching code.</p></div>
+  <div class="opt lose"><p class="choice">Amazon EventBridge with an archive as the only ingestion path, and Amazon MQ to feed OpenSearch.</p><p class="why">EventBridge isn’t built for MB-per-second telemetry, and Amazon MQ doesn’t load data into OpenSearch.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 4 — SNS → Lambda drops messages at peak</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A website sends notifications through SNS to a Lambda function that delivers them to users. Off-season load is ~100 requests/second and works fine. At peak season it is ~5,000 requests/second, and many notifications never reach users. What is the BEST fix?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Provision more servers running SNS.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> SNS deliveries to Lambda have crossed the Lambda account concurrency quota. Ask AWS Support to raise it.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> SNS hit a scalability limit. Ask AWS Support to raise the SNS limit.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Provision more servers running Lambda.</div>
-  <p>A and D fail because both services are serverless, so there are no servers to add. C is the trap. SNS is built to absorb large publish rates. If SNS were throttling, the publisher would get errors on <code>Publish</code>. The stem says messages are published but users never get them, so the problem is on the subscriber side. 50× the traffic means 50× the concurrent Lambda executions, and the default 1,000 per Region runs out. Throttled async events are retried, then dropped.</p>
-</div>
+<div class="case quiz" id="q-messaging-3" data-task="2.1"><div class="q-head"><h3>Question 3 · a JMS app and a SaaS partner</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
+  <p class="stem">An on-premises application uses JMS with Apache ActiveMQ. It must move to AWS within a month with little code change and run across multiple Availability Zones. Separately, a SaaS partner that integrates with Amazon EventBridge will send stock events, and a Lambda function must run only for events whose <code>detail-type</code> is <code>StockOut</code>. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Rewrite the application for SQS FIFO queues, have the partner POST events to an ALB, and filter events inside the Lambda function.</p><p class="why">Rewriting JMS code doesn’t fit a one-month timeline with little change, and a custom webhook ignores the partner’s EventBridge integration.</p></div>
+  <div class="opt win"><p class="choice">Amazon MQ for ActiveMQ in an active/standby Multi-AZ deployment, and an EventBridge partner event source with a rule that matches <code>StockOut</code> events and targets the Lambda function.</p><p class="why">Amazon MQ runs ActiveMQ as a managed service, so JMS clients work almost unchanged. EventBridge receives the partner’s events, and the rule invokes Lambda only for matching events.</p></div>
+  <div class="opt lose"><p class="choice">A custom agent that copies JMS messages into Kinesis Data Streams, and SNS email notifications for the partner’s events.</p><p class="why">Custom glue code is extra work to build and run, and an email doesn’t invoke Lambda for matching events.</p></div>
+  <div class="opt lose"><p class="choice">RabbitMQ on a single EC2 instance, with the partner’s events delivered over AMQP.</p><p class="why">The application uses ActiveMQ and JMS, one instance isn’t Multi-AZ, and the partner integrates through EventBridge.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 5 — ordered messages at 1,000 per second</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A bank moves core apps to SQS. Peak load is about 1,000 messages per second, and messages must be processed in order. Which option works?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> SQS Standard queue.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> SQS FIFO queue (no batching).</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> SQS FIFO queue in batches of 2 messages per operation.</div>
-  <div class="opt win"><strong class="tag">D — correct</strong> SQS FIFO queue in batches of 4 messages per operation.</div>
-  <p>"In order" rules out Standard, which only tries to keep order. FIFO without batching allows 300 calls per second, so 300 messages per second, which is too low. Batches of 2 give 600, still too low. Batches of 4 give 1,200, which covers the 1,000 peak. The trick is that the FIFO limit counts API calls, so the number of messages per call is what you change.</p>
-</div>
+<div class="case quiz" id="q-messaging-4" data-task="2.2"><div class="q-head"><h3>Question 4 · notifications lost at peak</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">A website sends notifications through Amazon SNS to an AWS Lambda function that delivers them to users. Off-season load is about 100 requests per second and works fine. At peak season it reaches about 5,000 requests per second, and many notifications never reach users. What is the BEST fix?</p>
+  <div class="opt lose"><p class="choice">Provision more servers to run Amazon SNS.</p><p class="why">SNS is serverless and scales by itself. There are no servers to add.</p></div>
+  <div class="opt win"><p class="choice">The Lambda deliveries have exceeded the account’s concurrency quota. Request an increase through Service Quotas or AWS Support.</p><p class="why">At 5,000 requests per second, Lambda needs far more than the default 1,000 concurrent executions per Region. Throttled asynchronous events are retried for up to 6 hours, then dropped.</p></div>
+  <div class="opt lose"><p class="choice">SNS has reached a scalability limit. Ask AWS Support to raise the SNS limit.</p><p class="why">SNS absorbs very high publish rates, and if SNS were throttling, the publisher would get errors from Publish. Here messages publish fine but never arrive, so the bottleneck is the subscriber.</p></div>
+  <div class="opt lose"><p class="choice">Provision more servers to run AWS Lambda.</p><p class="why">Lambda is serverless too. Its capacity is set by the concurrency quota, not by servers.</p></div>
+  <div class="q-note"><p>Concurrency is requests per second × average duration in seconds. At 5,000 requests per second × 0.5 s that’s 2,500, well over the 1,000 default. To lose nothing during spikes, also add an on-failure destination or DLQ, or put an SQS queue between SNS and Lambda.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-messaging-5" data-task="2.1"><div class="q-head"><h3>Question 5 · ordered messages at 1,000 per second</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
+  <p class="stem">A bank moves its core applications to Amazon SQS. Peak load is about 1,000 messages per second, and messages must be processed in order. Which option works?</p>
+  <div class="opt lose"><p class="choice">An SQS Standard queue.</p><p class="why">Standard queues only make a best effort to keep order, so in-order processing isn’t guaranteed.</p></div>
+  <div class="opt lose"><p class="choice">An SQS FIFO queue without batching.</p><p class="why">Without high-throughput mode, a FIFO queue allows 300 API calls per second per action, so one message per call tops out at 300 messages per second.</p></div>
+  <div class="opt lose"><p class="choice">An SQS FIFO queue that sends batches of 2 messages per call.</p><p class="why">300 calls × 2 messages is 600 messages per second, still below the 1,000 peak.</p></div>
+  <div class="opt win"><p class="choice">An SQS FIFO queue that sends batches of 4 messages per call.</p><p class="why">300 calls × 4 messages is 1,200 messages per second, which covers the 1,000 peak while keeping order.</p></div>
+  <div class="q-note"><p>The FIFO limit counts API calls, so you raise throughput by putting more messages in each call (up to 10). High-throughput mode raises the limits much further, but most exam questions use 300 and 3,000.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Visibility timeout ≠ delay queue.</strong> Hide time must cover processing or another worker grabs the same message. Delay is “wait up to 15 minutes before first delivery.”</p>
@@ -318,6 +308,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

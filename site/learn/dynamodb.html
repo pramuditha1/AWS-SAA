@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a class="active" href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -113,14 +113,14 @@ flowchart TD
 </div>
 
 <h2>Global Tables, DAX, Streams, TTL</h2>
-<p><strong>Global Tables</strong> — multi-Region <em>active-active</em> replication. Write in Tokyo and Ireland; each Region has a local copy. Conflicts use <strong>last-writer-wins</strong> per item. This is not Aurora Global (one writer Region). Pick Global Tables when the stem wants local writes in more than one Region or regional isolation with active-active.</p>
+<p><strong>Global Tables</strong> — multi-Region <em>active-active</em> replication. Write in Tokyo and Ireland; each Region has a local copy. Conflicts use <strong>last-writer-wins</strong> per item. This is not Aurora Global (one writer Region). Pick Global Tables when the stem wants local writes in more than one Region or regional isolation with active-active. (Newer option: global tables can also run with <em>multi-Region strong consistency</em> across three Regions. The default, and the usual exam answer, is eventual consistency with last-writer-wins.)</p>
 <p><strong>DAX</strong> — DynamoDB Accelerator, a write-through cache in your VPC for <strong>microsecond</strong> repeated reads of the same keys. Prefer DAX when the stem says microsecond / DynamoDB-compatible cache with least app change. ElastiCache works too but needs more application code.</p>
 <p><strong>Streams</strong> — ordered change log (~24 hours). Lambda can react to inserts/updates. Not a long-term audit vault (use PITR / AWS Backup).</p>
 <p><strong>TTL</strong> — an epoch attribute; DynamoDB eventually deletes expired items (sessions, temp links). Not a precise legal-hold clock.</p>
 
 <h2>API Gateway in one page (when DynamoDB is the backend)</h2>
 <p>API Gateway is the managed HTTPS front door. A client hits a stage URL → auth → integration (often Lambda → DynamoDB, or a direct AWS service proxy).</p>
-<p><strong>Hard limit:</strong> HTTP/REST <strong>integration timeout ≈ 29 seconds</strong>. Even if Lambda can run 15 minutes, a synchronous API Gateway call dies at ~29 s. Long work must return <strong>202</strong> and finish via SQS or Step Functions.</p>
+<p><strong>Timeout wall:</strong> the default <strong>integration timeout is 29 seconds</strong> (HTTP APIs stop at 30 seconds). Even if Lambda can run 15 minutes, a synchronous API Gateway call fails long before that. Since June 2024 you can ask for a longer timeout on Regional and private REST APIs, but that trades away throttle capacity and still holds a client waiting. The exam answer for minutes-long work is unchanged: return <strong>202</strong> and finish via SQS or Step Functions.</p>
 <div class="table-wrap"><table>
   <thead><tr><th></th><th>REST API</th><th>HTTP API</th></tr></thead>
   <tbody>
@@ -188,38 +188,41 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — on-demand, GSI, DAX</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A mobile game stores inventories in DynamoDB. Traffic is quiet at night and can jump 100× at launch. Leaderboards query by <code>score</code>; bag opens need the latest inventory. A few catalog keys are read constantly and must be as fast as DynamoDB allows. Least ops, cost-aware, highly available?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Huge fixed provisioned RCU/WCU, add an LSI on score a week later, Memcached on EC2.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> On-demand + GSI on score + strongly consistent GSI reads for bag and leaderboard; no cache.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> On-demand, PK = <code>playerId</code>, strongly consistent Get on base table for the bag, GSI on score for leaderboard, DAX for catalog.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Move to RDS Multi-AZ and cache inventory in CloudFront for 24 hours.</div>
-  <p>A cannot add an LSI later and adds servers. B invents strongly consistent GSI reads. D is the wrong database and a stale CDN. C matches traffic shape, consistency rules, and the microsecond hint.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — Global Tables</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Preferences must be writable in <code>us-east-1</code> and <code>eu-west-1</code> with low local latency. Region failure must not block writes. Last-writer-wins is fine. Data is already in DynamoDB. Least ops?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Aurora Global + nightly DMS from DynamoDB.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> DynamoDB Global Tables; app writes to the local Regional endpoint.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Custom Streams + Lambda replicator and manual failover flags.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> On-demand backup every 15 minutes and restore in the other Region.</div>
-  <p>B is the managed active-active feature. A changes engines. C reinvented Global Tables. D is DR with poor RPO/RTO, not active-active.</p>
-</div>
+<div class="case quiz" id="q-dynamodb-1" data-task="3.3"><div class="q-head"><h3>Question 1 · a spiky mobile game</h3><a class="q-task" href="../practice/index.html?task=3.3" title="Task 3.3: Determine high-performing database solutions. Open every question for this task.">Task 3.3 · Performance</a></div>
+  <p class="stem">A mobile game stores player inventories in DynamoDB. Traffic is quiet at night and can jump 100 times at a launch. Leaderboards query players by score, and opening an inventory must always show the latest data. A few catalog items are read constantly and need microsecond reads. The design must need little operational effort. Which design meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Provisioned capacity sized for the launch peak, a local secondary index on score added after launch, and self-managed Memcached on EC2.</p><p class="why">An LSI can only be created with the table, peak-sized capacity wastes money at night, and self-managed Memcached adds operational work.</p></div>
+  <div class="opt lose"><p class="choice">On-demand capacity, a global secondary index on score, and strongly consistent reads from that GSI for both inventories and leaderboards.</p><p class="why">Global secondary indexes only support eventually consistent reads, so inventories couldn’t be guaranteed fresh.</p></div>
+  <div class="opt win"><p class="choice">On-demand capacity with <code>playerId</code> as the partition key, strongly consistent reads on the base table for inventories, a global secondary index on score for leaderboards, and DAX for the catalog items.</p><p class="why">On-demand absorbs the spikes, base-table reads can be strongly consistent, a GSI serves the new access pattern, and DAX gives microsecond reads of hot keys.</p></div>
+  <div class="opt lose"><p class="choice">Amazon RDS Multi-AZ, with inventories cached in CloudFront for 24 hours.</p><p class="why">A relational database must be sized for 100-times spikes, and day-old cached inventories break the freshness rule.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — the 29-second wall</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Partners submit videos over HTTPS. Processing takes 3–8 minutes. JWTs come from Cognito. Some partners need 10 requests/day with rotatable keys. Backend is already Lambda + S3.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> HTTP API, JWT auth, timeout set to 10 minutes, usage plans on HTTP API.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> ALB → Lambda, give each partner an IAM user access key.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> REST API + Cognito + API keys/usage plans; Lambda starts the job and returns 202; client polls or gets a callback.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> WebSocket held open for 8 minutes while one sync Lambda runs to completion.</div>
-  <p>Integration timeout stays ~29 s; HTTP API lacks REST usage plans; IAM users for partners are ops hell. Async accept is the design.</p>
-</div>
+<div class="case quiz" id="q-dynamodb-2" data-task="2.2"><div class="q-head"><h3>Question 2 · writes in two Regions</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">User preferences stored in DynamoDB must be writable in both us-east-1 and eu-west-1 with low local latency. An outage in one Region must not stop writes in the other, and last-writer-wins conflict handling is acceptable. Which solution needs the LEAST operational effort?</p>
+  <div class="opt lose"><p class="choice">Move the data to Aurora Global Database and copy it nightly with AWS DMS.</p><p class="why">Aurora Global Database has one writer Region, and a nightly copy is far from real time.</p></div>
+  <div class="opt win"><p class="choice">Convert the table to a DynamoDB global table with replicas in both Regions, and have the application write to its local Region.</p><p class="why">Global tables replicate in both directions automatically (active-active), so each Region keeps accepting writes if the other fails.</p></div>
+  <div class="opt lose"><p class="choice">Use DynamoDB Streams and an AWS Lambda function to copy changes between two separate tables.</p><p class="why">This rebuilds global tables by hand, with your own code to run, monitor, and fix.</p></div>
+  <div class="opt lose"><p class="choice">Take on-demand backups every 15 minutes and restore them in the other Region during an outage.</p><p class="why">That’s backup and restore: up to 15 minutes of lost writes and a slow recovery, not active-active.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html" target="_blank" rel="noopener">Global tables</a>.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-dynamodb-3" data-task="2.1"><div class="q-head"><h3>Question 3 · a job longer than the API timeout</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
+  <p class="stem">Partners upload videos to an HTTPS API backed by AWS Lambda and Amazon S3. Processing each video takes 3 to 8 minutes. Partners authenticate with Amazon Cognito tokens, and some partners must be limited to 10 requests per day by using API keys that can be rotated. Which design meets these requirements?</p>
+  <div class="opt lose"><p class="choice">An API Gateway HTTP API with a JWT authorizer, a 10-minute integration timeout, and usage plans on the HTTP API.</p><p class="why">HTTP APIs have no usage plans or API keys, and their integration timeout can’t exceed 30 seconds.</p></div>
+  <div class="opt lose"><p class="choice">An Application Load Balancer in front of Lambda, with an IAM user access key for each partner.</p><p class="why">An ALB has no per-partner quotas, and long-term IAM keys for every partner are hard to manage and rotate safely.</p></div>
+  <div class="opt win"><p class="choice">An API Gateway REST API with a Cognito authorizer, API keys, and usage plans. A Lambda function starts the job asynchronously and returns HTTP 202, and partners poll for status or receive a callback.</p><p class="why">REST APIs support usage plans for per-partner quotas, and returning 202 while the job runs elsewhere (Step Functions or SQS) avoids holding a request open for minutes.</p></div>
+  <div class="opt lose"><p class="choice">An API Gateway WebSocket API that keeps the connection open while one Lambda function processes the video synchronously.</p><p class="why">A WebSocket integration still times out after 29 seconds, and WebSocket APIs don’t provide per-partner daily quotas.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-dynamodb-4" data-task="4.3"><div class="q-head"><h3>Question 4 · a steady table on on-demand</h3><a class="q-task" href="../practice/index.html?task=4.3" title="Task 4.3: Design cost-optimized database solutions. Open every question for this task.">Task 4.3 · Cost</a></div>
+  <p class="stem">A DynamoDB table serves a steady, predictable load all day, with a gentle rise during business hours. It uses on-demand capacity. The company wants to lower costs without risking throttling. What should a solutions architect do?</p>
+  <div class="opt lose"><p class="choice">Keep on-demand capacity, because it’s always the cheapest mode.</p><p class="why">On-demand charges per request and suits unpredictable traffic. Steady, predictable traffic costs less with provisioned capacity.</p></div>
+  <div class="opt win"><p class="choice">Switch to provisioned capacity with auto scaling, and buy reserved capacity for the steady baseline.</p><p class="why">Provisioned capacity costs less per unit for predictable traffic, auto scaling follows the daily rise, and reserved capacity discounts the baseline further.</p></div>
+  <div class="opt lose"><p class="choice">Switch to provisioned capacity fixed at the day’s lowest level, without auto scaling.</p><p class="why">Requests above that fixed capacity would be throttled during business hours.</p></div>
+  <div class="opt lose"><p class="choice">Move the table to Amazon RDS.</p><p class="why">Changing database type is a large migration and doesn’t lower cost by itself.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>GSI reads are eventually consistent only.</strong> Strong consistency → base table or a better primary key.</p>
@@ -260,6 +263,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

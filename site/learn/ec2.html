@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a class="active" href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -189,38 +189,33 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — cost, HA, Linux web tier</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A stateless HTTPS API on Amazon Linux. Daytime traffic is steady; evenings triple for four hours. Must survive AZ failure, stay cost-effective, and replace unhealthy instances without tickets. What meets the requirements?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> One On-Demand <code>m6i.8xlarge</code> in a single AZ with an Elastic IP and a page for a human to launch a second instance.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Auto Scaling of T-family, all Spot, one AZ, Standard RIs for <code>t3.xlarge</code>.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> ALB + ASG across 2+ AZs, Graviton types, On-Demand floor + Spot for the peak, Compute Savings Plan on the daytime baseline.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Cluster placement of C-family behind an NLB in one AZ “for performance.”</div>
-  <p>A is a single point of failure. B fails AZ, sustained CPU on T, and all-Spot with no floor. D optimizes inter-node latency the API does not need and fails HA. C is the default SAA web pattern.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — hibernate prerequisites</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A simulation engine takes 25 minutes to load models into RAM. Analysts pause overnight but need models still in memory in the morning. Root volume is unencrypted gp3 today. What works?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Stop at night and start in the morning on a larger type so the OS boots faster.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Encrypt the root (copy AMI/volume), size it for RAM + OS, enable hibernation on a supported family, hibernate overnight.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Snapshot each evening and restore a new instance at 08:00.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Move the engine to Lambda with models in the deployment package.</div>
-  <p>Stop and snapshots discard or never capture RAM. Lambda’s time and size limits do not fit. Hibernate requires an encrypted root with enough space — that is B.</p>
-</div>
+<div class="case quiz" id="q-ec2-1" data-task="4.2"><div class="q-head"><h3>Question 1 · highly available and cheap web tier</h3><a class="q-task" href="../practice/index.html?task=4.2" title="Task 4.2: Design cost-optimized compute solutions. Open every question for this task.">Task 4.2 · Cost</a></div>
+  <p class="stem">A stateless HTTPS API runs on Amazon Linux. Daytime traffic is steady, and evening traffic triples for four hours. The API must survive the failure of an Availability Zone, replace unhealthy instances automatically, and be as cost-effective as possible. Which design meets these requirements?</p>
+  <div class="opt lose"><p class="choice">One large On-Demand instance in a single AZ with an Elastic IP address, and a runbook for launching a second instance by hand.</p><p class="why">One instance in one AZ is a single point of failure, and recovery depends on a person.</p></div>
+  <div class="opt lose"><p class="choice">An Auto Scaling group of Spot Instances only, in one AZ.</p><p class="why">One AZ fails the AZ requirement, and with no On-Demand base a Spot interruption could take the whole API down.</p></div>
+  <div class="opt win"><p class="choice">An ALB and an Auto Scaling group across two or more AZs using Graviton instances: an On-Demand base for daytime load covered by a Compute Savings Plan, and Spot Instances for the evening peak.</p><p class="why">Multi-AZ with health checks handles AZ and instance failures. The Savings Plan discounts the steady base, and Spot covers the short peak cheaply.</p></div>
+  <div class="opt lose"><p class="choice">An ALB and an Auto Scaling group across two AZs using On-Demand instances, with the minimum capacity set to the evening peak.</p><p class="why">It’s highly available, but paying for peak capacity all day isn’t cost-effective.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — placement for HDFS</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">HDFS on EC2 must place replicas so one rack failure does not lose two copies of the same block. The cluster will exceed 50 data nodes. Which placement fits?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> One cluster placement group for all nodes.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Spread across three AZs so every node is unique hardware.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Partition placement group; configure HDFS rack awareness with the partition index.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> No placement group; pin each node to Dedicated Hosts in a spreadsheet.</div>
-  <p>Cluster shares fate. Spread’s seven-per-AZ cap cannot hold 50 nodes. Partition is the documented big-data pattern.</p>
-</div>
+<div class="case quiz" id="q-ec2-2" data-task="4.2"><div class="q-head"><h3>Question 2 · keep memory overnight</h3><a class="q-task" href="../practice/index.html?task=4.2" title="Task 4.2: Design cost-optimized compute solutions. Open every question for this task.">Task 4.2 · Cost</a></div>
+  <p class="stem">A simulation engine on EC2 takes 25 minutes to load its models into memory. Analysts stop work overnight and want the models still in memory in the morning, without paying for instance hours overnight. The current root volume is an unencrypted gp3 EBS volume. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Stop the instance at night and start it on a larger instance type in the morning so it boots faster.</p><p class="why">Stopping an instance clears its memory, so the 25-minute load runs again every morning.</p></div>
+  <div class="opt win"><p class="choice">Launch the instance from an encrypted copy of the AMI with a root volume large enough for the memory contents, enable hibernation at launch, and hibernate it overnight.</p><p class="why">Hibernation writes RAM to the encrypted root volume and restores it on start. You pay for the EBS storage, not for instance hours, while it sleeps.</p></div>
+  <div class="opt lose"><p class="choice">Create an EBS snapshot every evening and launch a new instance from it at 08:00.</p><p class="why">Snapshots capture the disk, not the memory, so the models must load again.</p></div>
+  <div class="opt lose"><p class="choice">Run the engine on AWS Lambda with the models in the deployment package.</p><p class="why">A Lambda invocation runs for at most 15 minutes, so a 25-minute load can’t finish.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-ec2-3" data-task="3.2"><div class="q-head"><h3>Question 3 · placing a large HDFS cluster</h3><a class="q-task" href="../practice/index.html?task=3.2" title="Task 3.2: Design high-performing and elastic compute solutions. Open every question for this task.">Task 3.2 · Performance</a></div>
+  <p class="stem">A company runs HDFS on more than 50 EC2 instances. Copies of each data block must be placed so that a single rack failure can’t destroy two copies of the same block. Which EC2 placement strategy meets this requirement?</p>
+  <div class="opt lose"><p class="choice">Put all the nodes in one cluster placement group.</p><p class="why">A cluster placement group packs instances close together for low latency, which raises the chance that one hardware failure hits several nodes.</p></div>
+  <div class="opt lose"><p class="choice">Use a spread placement group across three AZs.</p><p class="why">A spread group allows at most seven running instances per AZ, so three AZs hold only 21 nodes.</p></div>
+  <div class="opt win"><p class="choice">Use a partition placement group, and give each node’s partition number to HDFS as its rack.</p><p class="why">Partitions don’t share racks, and HDFS rack awareness then keeps block copies in different partitions.</p></div>
+  <div class="opt lose"><p class="choice">Launch each node on its own Dedicated Host.</p><p class="why">Dedicated Hosts are for licensing and compliance. They cost far more and still don’t tell HDFS which nodes share a rack.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html" target="_blank" rel="noopener">Placement groups</a>.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>User data is bootstrap, not a CM platform.</strong> Bake a golden AMI; keep user data short. Compiling from source on every scale-out is the wrong “fast launch” answer.</p>
@@ -259,6 +254,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

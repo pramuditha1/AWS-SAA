@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a class="active" href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -75,36 +75,38 @@ flowchart LR
   <thead><tr><th>Stem language</th><th>Pick</th><th>Not</th></tr></thead>
   <tbody>
     <tr><td>Share subnet, TGW, resolver rule, license across accounts</td><td>RAM</td><td>Duplicate CIDRs + peering mesh</td></tr>
-    <tr><td>FIPS level 3 / you control single-tenant HSM</td><td>CloudHSM</td><td>Default KMS alone</td></tr>
+    <tr><td>Single-tenant HSM you control; PKCS#11, JCE, or CNG for an app; keys you can export</td><td>CloudHSM</td><td>Default KMS alone</td></tr>
     <tr><td>Download AWS SOC/ISO/PCI reports</td><td>Artifact</td><td>Macie; Audit Manager</td></tr>
-    <tr><td>Continuously map your controls to PCI/NIST</td><td>Audit Manager</td><td>Artifact (that is AWS’s packet)</td></tr>
+    <tr><td>Continuously check your own accounts against PCI DSS / CIS / NIST</td><td>AWS Config conformance packs or Security Hub standards (Audit Manager in older questions)</td><td>Artifact (that is AWS’s packet)</td></tr>
     <tr><td>Investigate who did what after GuardDuty</td><td>Detective</td><td>Inspector (CVE scan) as the investigator</td></tr>
   </tbody>
 </table></div>
 
-<h2>Case study 1 — shared subnets</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">App teams in separate accounts must launch ENIs into the same private subnets owned by a network account.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Peering with copied CIDRs in every account.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Share subnets with AWS RAM (shared VPC).</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Exchange long-term access keys.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> PrivateLink for every EC2 instance.</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — Artifact vs Audit Manager</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Assessor wants AWS’s SOC 2 PDF, and separately wants your CloudTrail/Config evidence mapped to PCI all year.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Macie for both.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Artifact for AWS’s reports; Audit Manager for your ongoing mapping.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Only Detective.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> CloudHSM.</div>
-</div>
+<div class="case quiz" id="q-specialty-security-1" data-task="3.4"><div class="q-head"><h3>Question 1 · one VPC, many accounts</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
+  <p class="stem">A network team owns a VPC in a central account. Application teams in other accounts in the same organization in AWS Organizations must launch EC2 instances directly into that VPC’s private subnets, while the network team keeps control of the subnets and routing. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Create a VPC with the same CIDR block in every application account and peer each one with the central VPC.</p><p class="why">VPC peering doesn’t work between VPCs with overlapping CIDR blocks, and each team would still run its own network.</p></div>
+  <div class="opt win"><p class="choice">Share the private subnets with the application accounts by using AWS Resource Access Manager (AWS RAM).</p><p class="why">VPC sharing through RAM lets participant accounts launch resources into the owner’s subnets, while the owner keeps managing the VPC, route tables, and gateways.</p></div>
+  <div class="opt lose"><p class="choice">Create an AWS PrivateLink endpoint service in the central VPC for each application.</p><p class="why">PrivateLink exposes one service to other VPCs. It doesn’t let other accounts launch instances into your subnets.</p></div>
+  <div class="opt lose"><p class="choice">Create IAM users in the central account for the application teams so they can launch instances there.</p><p class="why">The instances would belong to the central account, which breaks account separation, and IAM users add long-term credentials.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-specialty-security-2" data-task="1.3"><div class="q-head"><h3>Question 2 · AWS’s reports versus your own checks</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
+  <p class="stem">An auditor asks a company for two things: AWS’s own SOC 2 report, and continuous checks, all year, showing whether the company’s AWS resources follow PCI DSS best practices. Which combination of services meets these requests with the LEAST effort?</p>
+  <div class="opt lose"><p class="choice">Amazon Macie for both requests.</p><p class="why">Macie finds sensitive data in S3. It doesn’t hold AWS’s reports or check resources against PCI DSS.</p></div>
+  <div class="opt win"><p class="choice">AWS Artifact for the SOC 2 report, and AWS Config with the PCI DSS operational best practices conformance pack for the ongoing checks.</p><p class="why">Artifact is where you download AWS’s own compliance reports. A Config conformance pack evaluates your resources continuously against a set of PCI DSS-aligned rules.</p></div>
+  <div class="opt lose"><p class="choice">AWS Config for the SOC 2 report, and AWS Artifact for the ongoing checks.</p><p class="why">This swaps the jobs. Artifact holds AWS’s paperwork about AWS; Config evaluates your own resources.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Detective for both requests.</p><p class="why">Detective helps investigate security findings. It doesn’t provide compliance reports or rule checks.</p></div>
+  <div class="q-note"><p>Older questions name AWS Audit Manager for the second request. It isn’t on the in-scope list, and AWS closed it to new customers in 2026.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points</h2>
 <p><strong>KMS vs CloudHSM.</strong> KMS is multi-tenant managed keys (usual answer). CloudHSM when the stem demands single-tenant HSM control; KMS can use CloudHSM as a custom key store when combined.</p>
+<p><strong>“FIPS 140 Level 3” alone no longer means CloudHSM.</strong> The HSMs behind AWS KMS are now validated at FIPS 140-3 Security Level 3 too. Older practice questions use “FIPS Level 3” as the CloudHSM clue; today the real clues are <em>single-tenant</em>, <em>you manage the HSM users</em>, or <em>PKCS#11 / JCE / CNG</em>. See <a href="https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html" target="_blank" rel="noopener">What is AWS CloudHSM?</a></p>
 <p><strong>Artifact ≠ your compliance.</strong> Artifact is AWS’s paperwork about AWS.</p>
+<p><strong>Audit Manager is fading out.</strong> It isn’t on the SAA-C03 in-scope list, and AWS closed it to new customers in April 2026. For “continuously check our accounts against PCI DSS,” the in-scope answers are <strong>AWS Config conformance packs</strong> (for example the PCI DSS operational best practices pack) and <strong>Security Hub</strong> security standards.</p>
 
 <h2>Official AWS docs</h2>
 <ul class="docs-list">
@@ -127,6 +129,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

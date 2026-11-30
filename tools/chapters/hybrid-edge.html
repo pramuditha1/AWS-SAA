@@ -51,27 +51,29 @@ flowchart TD
   </tbody>
 </table></div>
 
-<h2>Case study 1 — factory residency</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">PLC data must stay in the plant with sub-10 ms to machines. Engineers want IAM, AMIs, and EBS-style volumes they know.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Direct Connect to Regional EC2 — compute still leaves the building.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> AWS Outposts in the factory.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Wavelength — that is carrier 5G, not a private plant.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Snowball Edge as a permanent cluster — Snow is primarily a transfer appliance you ship back.</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — 5G game</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Mobile game needs single-digit millisecond to 5G users; servers must sit in the carrier metro network, not 30 ms away in a Region.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> CloudFront — caches HTTP; does not host your game loop next to the radio.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> AWS Wavelength zones with the carrier.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Outposts in HQ.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Global Accelerator alone.</div>
-</div>
+<div class="case quiz" id="q-hybrid-edge-1" data-task="4.2">
+  <h3>Question 1 · processing data inside a factory</h3>
+  <p class="stem">Machine data in a factory must stay on site and be processed with less than 10 ms of latency to the machines. Engineers want the same AWS APIs, AMIs, and EBS volumes they use in the Region. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Connect the factory to an AWS Region with AWS Direct Connect and process the data on EC2 there.</p><p class="why">The data and compute would leave the site, which breaks residency, and the round trip to a Region adds latency.</p></div>
+  <div class="opt win"><p class="choice">Install AWS Outposts racks in the factory.</p><p class="why">Outposts brings AWS infrastructure, APIs, EC2, and EBS into your own building, so data stays on site with local latency.</p></div>
+  <div class="opt lose"><p class="choice">Deploy the application in an AWS Wavelength Zone.</p><p class="why">Wavelength puts compute inside a telecom carrier’s 5G network, not inside a private factory.</p></div>
+  <div class="opt lose"><p class="choice">Keep a Snowball Edge device in the factory permanently.</p><p class="why">Snowball Edge is mainly a transfer appliance that you return, not a long-term platform with the full set of AWS services.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-hybrid-edge-2" data-task="3.4">
+  <h3>Question 2 · game servers inside a 5G network</h3>
+  <p class="stem">A mobile game needs single-digit millisecond latency for players on a carrier’s 5G network. The game servers must run inside the carrier’s network instead of in an AWS Region 30 ms away. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Amazon CloudFront in front of the game servers.</p><p class="why">CloudFront caches HTTP content at edge locations. It doesn’t run game servers inside a 5G network.</p></div>
+  <div class="opt win"><p class="choice">Deploy the game servers in that carrier’s AWS Wavelength Zones.</p><p class="why">Wavelength Zones put AWS compute and storage inside carrier networks, so traffic from 5G devices reaches the servers without leaving the carrier network.</p></div>
+  <div class="opt lose"><p class="choice">AWS Outposts racks at the company’s headquarters.</p><p class="why">Outposts sits in your own building, not in the carrier’s network near the players.</p></div>
+  <div class="opt lose"><p class="choice">AWS Local Zones in the nearest city.</p><p class="why">Local Zones bring compute close to a metro area, but traffic still leaves the 5G network, so Wavelength gets lower latency for 5G users.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points</h2>
+<p><strong>VMware options.</strong> The exam guide names VMware Cloud on AWS (now sold by Broadcom). Amazon Elastic VMware Service (EVS) is a newer AWS-native way to run VMware Cloud Foundation in your VPC. Both answer “keep vSphere as is”.</p>
 <p><strong>Local Zones ≠ Outposts ≠ Wavelength.</strong> Who owns the building (you / AWS / carrier) is the tell.</p>
 <p><strong>Snapshots and control plane</strong> often still involve the parent Region — the exam still wants Outposts when the running workload cannot leave the site.</p>
 

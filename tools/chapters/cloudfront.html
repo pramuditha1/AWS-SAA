@@ -32,7 +32,7 @@
 </div>
 
 <p><strong>Distribution</strong> — your CloudFront “site” configuration: origins, behaviors, certificates, and price class.</p>
-<p><strong>Origin</strong> — where CloudFront gets content on a miss: S3 (REST), ALB, EC2, API Gateway, MediaStore/MediaPackage, or a custom HTTP server.</p>
+<p><strong>Origin</strong> — where CloudFront gets content on a miss: S3 (REST), ALB, EC2, API Gateway, MediaPackage, Lambda function URLs, or a custom HTTP server. A <strong>VPC origin</strong> lets CloudFront reach an ALB, NLB, or EC2 instance in a <em>private</em> subnet.</p>
 <p><strong>Cache behavior</strong> — path rules such as <code>/images/*</code> → S3 with a long TTL, <code>/api/*</code> → ALB with little or no cache.</p>
 <p><strong>TTL</strong> — how long an object may stay cached. Versioned filenames (<code>app.a1b2c3.js</code>) beat emergency invalidations for static assets.</p>
 
@@ -126,39 +126,50 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — OAC and apex</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">You want <code>example.com</code> over HTTPS, content in S3, users must not read the bucket directly, caching worldwide.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Public S3 website endpoint and a CNAME at the apex. Apex CNAME is invalid; bucket is public.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> CloudFront + OAC + private bucket policy. Route 53 alias to CloudFront. ACM cert in <code>us-east-1</code>.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Global Accelerator in front of the S3 website endpoint. GA does not cache S3 websites.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Paste CloudFront POP IPs into apex A records. Those IPs change.</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — CloudFront vs Global Accelerator</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A VoIP appliance must dial fixed IPs. Traffic is UDP. Backends are NLBs in two Regions; unhealthy Region must drop out.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> CloudFront. Wrong protocol story; no static anycast product for UDP apps.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Global Accelerator with NLB endpoint groups and health checks.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Route 53 latency alone with changing NLB DNS names — partners insisted on fixed IPs.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> OAC on the NLB. OAC is for S3 origins.</div>
-</div>
+<div class="case quiz" id="q-cloudfront-1" data-task="1.2">
+  <h3>Question 1 · paid videos through the CDN</h3>
+  <p class="stem">A company sells training videos stored in a private S3 bucket and delivered worldwide through Amazon CloudFront. Only customers who have paid may watch, one sign-in should unlock every video in a course, and nobody may download from the S3 bucket directly. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Make the bucket public and give each course video a long, random object key.</p><p class="why">Anyone with a link can download, and the bucket is open to everyone.</p></div>
+  <div class="opt lose"><p class="choice">Have the application generate S3 presigned URLs for each video and give them to paying customers.</p><p class="why">Presigned S3 URLs send viewers straight to the bucket, bypassing CloudFront, and need one URL per video.</p></div>
+  <div class="opt win"><p class="choice">Keep the bucket private with origin access control (OAC), and have the application issue CloudFront signed cookies to paying customers.</p><p class="why">OAC means only CloudFront can read the bucket. Signed cookies grant access to many files, such as every video in a course, without signing each URL.</p></div>
+  <div class="opt lose"><p class="choice">Keep the bucket private with OAC, and add an AWS WAF rule that allows only the IP addresses of paying customers.</p><p class="why">Customer IP addresses change and are often shared, so IP rules can’t reliably tell who paid.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PrivateContent.html" target="_blank" rel="noopener">Serving private content with signed URLs and signed cookies</a>.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — Functions vs Lambda@Edge</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">At viewer request, rewrite <code>/blog</code> to <code>/blog/index.html</code> for millions of requests with minimal latency. No AWS API calls.</p>
-  <div class="opt win"><strong class="tag">A — correct</strong> CloudFront Functions on viewer-request.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Lambda@Edge that queries DynamoDB — heavier than needed.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Regional Lambda behind API Gateway as the only “edge.”</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Global Accelerator port override.</div>
-</div>
+<div class="case quiz" id="q-cloudfront-2" data-task="3.4">
+  <h3>Question 2 · fixed IP addresses for UDP</h3>
+  <p class="stem">VoIP appliances at customer sites must connect to fixed IP addresses that customers allowlist in their firewalls. The traffic is UDP. The backend runs behind Network Load Balancers in two Regions, and an unhealthy Region must stop receiving traffic automatically. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Amazon CloudFront with both NLBs as origins.</p><p class="why">CloudFront serves HTTP and HTTPS. It doesn’t carry UDP traffic or give clients fixed IP addresses.</p></div>
+  <div class="opt win"><p class="choice">AWS Global Accelerator with an endpoint group for each Region’s NLB and health checks turned on.</p><p class="why">Global Accelerator provides two static anycast IP addresses, carries UDP, and shifts traffic away from an unhealthy endpoint group within seconds.</p></div>
+  <div class="opt lose"><p class="choice">Route 53 latency-based routing between the two NLBs.</p><p class="why">Failover then depends on DNS caching and TTLs, and customers would have to allowlist every NLB address in both Regions.</p></div>
+  <div class="opt lose"><p class="choice">A single Network Load Balancer in one Region with cross-zone load balancing turned on.</p><p class="why">One Region can’t fail over to the other.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-cloudfront-3" data-task="3.2">
+  <h3>Question 3 · a URL rewrite at the edge</h3>
+  <p class="stem">A website must rewrite viewer requests for <code>/blog</code> to <code>/blog/index.html</code> before CloudFront looks in its cache. The site serves millions of requests per minute, the rewrite needs no calls to other AWS services, and it should add as little latency and cost as possible. Which solution meets these requirements?</p>
+  <div class="opt win"><p class="choice">A CloudFront Function on the viewer request event.</p><p class="why">CloudFront Functions run at every edge location in under a millisecond and are built for lightweight URL and header changes.</p></div>
+  <div class="opt lose"><p class="choice">A Lambda@Edge function on the origin request event.</p><p class="why">Origin request only runs on a cache miss, after the cache lookup, and Lambda@Edge costs more for a job this small.</p></div>
+  <div class="opt lose"><p class="choice">An AWS Lambda function behind Amazon API Gateway that the site calls for each request.</p><p class="why">It adds a round trip to one Region for every request, which adds latency and cost.</p></div>
+  <div class="opt lose"><p class="choice">An AWS Global Accelerator custom routing accelerator.</p><p class="why">Global Accelerator routes TCP and UDP traffic. It doesn’t rewrite HTTP paths.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html" target="_blank" rel="noopener">Choosing between CloudFront Functions and Lambda@Edge</a>.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-cloudfront-4" data-task="4.4">
+  <h3>Question 4 · expensive global downloads</h3>
+  <p class="stem">A company serves large software downloads from EC2 instances behind an ALB in one Region to users worldwide. Data transfer out to the internet is the biggest part of the bill, and downloads are slow for distant users. Which change reduces both cost and latency?</p>
+  <div class="opt lose"><p class="choice">Add more EC2 instances in the same Region.</p><p class="why">More instances don’t reduce the data transferred or the distance to users.</p></div>
+  <div class="opt win"><p class="choice">Put an Amazon CloudFront distribution in front of the ALB and cache the downloads at edge locations.</p><p class="why">Cached files are served from edge locations near users, transfer from AWS origins to CloudFront is free, and CloudFront’s transfer-out rates are generally lower than serving directly from EC2.</p></div>
+  <div class="opt lose"><p class="choice">Put AWS Global Accelerator in front of the ALB.</p><p class="why">It improves the network path but caches nothing, so every download still comes from the Region, and Global Accelerator adds its own charges.</p></div>
+  <div class="opt lose"><p class="choice">Move the files to S3 and turn on S3 Transfer Acceleration.</p><p class="why">Transfer Acceleration speeds up long-distance transfers for an extra fee per GB. It doesn’t cache, so the bill goes up, not down.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>CloudFront is not Global Accelerator.</strong> Website/cache → CloudFront. Static IP + non-HTTP → Global Accelerator.</p>
-<p><strong>OAC ≠ ALB lock-down.</strong> For ALB origins, use security groups, a custom header secret, and/or WAF so clients cannot bypass CloudFront.</p>
+<p><strong>OAC ≠ ALB lock-down.</strong> For ALB origins, use security groups (the CloudFront managed prefix list), a custom header secret, and/or WAF so clients cannot bypass CloudFront. Newer and simpler: a CloudFront <strong>VPC origin</strong> keeps the ALB in a private subnet with no public address at all (<a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html" target="_blank" rel="noopener">VPC origins</a>).</p>
 <p><strong>S3 presigned URL ≠ CloudFront signed URL.</strong> With CloudFront in front of a private bucket, prefer CloudFront signed URLs/cookies so auth and cache stay at the edge.</p>
 <p><strong>WAF on CloudFront</strong> inspects HTTP at the POP — preferred for a global site. Shield Standard already covers CloudFront.</p>
 

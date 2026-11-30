@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a class="active" href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -119,38 +119,33 @@ flowchart LR
   <p class="caption">Common private-origin pattern. OAC: <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html" target="_blank" rel="noopener">Restricting access to an S3 origin</a>.</p>
 </div>
 
-<h2>Case study 1 — S3 from private subnets without burning money</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Private EC2 instances must GetObject and PutObject against a bucket in the same Region. The VPC has no internet gateway. Security forbids the public internet. Cost should be as low as possible.</p>
-  <div class="opt win"><strong class="tag">A — correct</strong> Gateway VPC endpoint for S3. Route-table prefix list, traffic stays on the AWS network, no hourly charge.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> NAT Gateway plus IGW. Violates “no public internet,” and you pay hourly and per-GB. Also there is no IGW today.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Interface endpoint for S3. Works and gives a private IP, but costs more. Correct for on-premises over DX/VPN, not for in-VPC EC2 with a cost constraint.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Public IPv4 on each instance. Violates “no internet.”</div>
-  <p>Gateway endpoints are for same-Region S3/DynamoDB from VPC route tables. Cross-Region needs another pattern. The exam usually stays in-Region for this item.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — forty VPCs and a datacenter</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A company has 40 application VPCs in one Region and an on-premises datacenter. Every VPC must talk to every other VPC and to on-premises. Overlapping CIDRs are not an issue. Peering mesh is unmanageable. Encrypted connectivity to on-premises is required this month; dedicated bandwidth can come later.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Full peering mesh. Not transitive; 40×39/2 links. This is the problem Transit Gateway solves.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Transit Gateway attaching every VPC, plus a Site-to-Site VPN attachment for on-premises now. Add Direct Connect to the same TGW later.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> One shared VPC and RAM only. Shared VPC helps with subnets; it is not the routing fabric for 40 isolated app VPCs plus a DC.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Direct Connect this week with no VPN. DX is not instant; the stem said this month and encrypted.</div>
-  <p>VPN now, DX later, both into Transit Gateway. VPN overlay on DX adds IPsec if the stem demands encryption on the dedicated path.</p>
-</div>
+<div class="case quiz" id="q-compare-networking-1" data-task="3.4"><div class="q-head"><h3>Question 1 · on-premises servers reaching S3 privately</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
+  <p class="stem">On-premises servers must upload to Amazon S3 over an existing AWS Direct Connect private virtual interface, using private IP addresses and without crossing the internet. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">A gateway VPC endpoint for S3 in the connected VPC.</p><p class="why">Gateway endpoints work through VPC route tables, so traffic from on premises can’t use them.</p></div>
+  <div class="opt win"><p class="choice">An interface VPC endpoint for S3 in the connected VPC, with on-premises servers using its endpoint DNS name.</p><p class="why">An interface endpoint has private IP addresses in the VPC, which on-premises servers can reach over Direct Connect.</p></div>
+  <div class="opt lose"><p class="choice">A NAT gateway in the connected VPC.</p><p class="why">A NAT gateway sends traffic out to the public internet, which the requirement forbids.</p></div>
+  <div class="opt lose"><p class="choice">S3 Transfer Acceleration.</p><p class="why">Transfer Acceleration uses public edge locations over the internet.</p></div>
+  <div class="q-note"><p>Inside a VPC, the gateway endpoint is the free answer for S3. From on premises, it has to be the interface endpoint.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — HTTP at the edge vs TCP anycast</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A global user base opens a mobile API over HTTPS. They need caching of GET responses, AWS WAF, and a private S3 origin for static assets. A second workload is a real-time game protocol over TCP that needs static anycast IPs and regional failover — not HTTP caching.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Global Accelerator for both. GA does not cache HTTP and does not replace WAF + OAC for S3.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> CloudFront + WAF + Origin Access Control for the API/ALB and S3; Global Accelerator in front of regional NLBs for the game protocol.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Route 53 latency routing alone for the HTTP API. Finds a close Region; does not cache or attach WAF at hundreds of edge locations the way CloudFront does.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> API Gateway plus CloudFront for the game TCP protocol. API Gateway is HTTP/WebSocket, not arbitrary TCP.</div>
-  <p>CloudFront = HTTP(S) CDN, WAF, OAC. Global Accelerator = static anycast IPs, TCP/UDP, health-check failover. Route 53 is DNS in the path of both — not the CDN and not the anycast fabric.</p>
-</div>
+<div class="case quiz" id="q-compare-networking-2" data-task="3.4"><div class="q-head"><h3>Question 2 · 40 VPCs and a datacenter</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
+  <p class="stem">A company has 40 application VPCs in one Region and an on-premises datacenter. Every VPC must reach every other VPC and the datacenter, and a full mesh of peering connections is unmanageable. Encrypted connectivity to the datacenter is required this month; dedicated bandwidth can come later. Which design meets these requirements?</p>
+  <div class="opt lose"><p class="choice">A full mesh of VPC peering connections.</p><p class="why">That’s 780 peering connections, and peering isn’t transitive for the datacenter.</p></div>
+  <div class="opt win"><p class="choice">A transit gateway with every VPC attached, plus a Site-to-Site VPN attachment to the datacenter now, and Direct Connect added to the same transit gateway later.</p><p class="why">The transit gateway routes between all attachments, the VPN gives encryption within days, and Direct Connect plugs into the same hub later.</p></div>
+  <div class="opt lose"><p class="choice">One shared VPC through AWS RAM.</p><p class="why">VPC sharing shares subnets. It doesn’t connect 40 separate VPCs and a datacenter.</p></div>
+  <div class="opt lose"><p class="choice">AWS Direct Connect this week, with no VPN.</p><p class="why">Direct Connect takes weeks to provision and isn’t encrypted by default.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-compare-networking-3" data-task="3.4"><div class="q-head"><h3>Question 3 · HTTP caching and a TCP game together</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
+  <p class="stem">A global mobile API over HTTPS needs caching of GET responses, AWS WAF, and a private S3 origin for static files. A second workload is a real-time game protocol over TCP that needs static anycast IP addresses and fast Regional failover. Which combination meets these requirements?</p>
+  <div class="opt lose"><p class="choice">AWS Global Accelerator for both workloads.</p><p class="why">Global Accelerator doesn’t cache HTTP or provide origin access control for S3.</p></div>
+  <div class="opt win"><p class="choice">CloudFront with AWS WAF and origin access control for the API and S3, plus Global Accelerator in front of Regional NLBs for the game.</p><p class="why">CloudFront is the HTTP CDN with WAF and private S3 origins, and Global Accelerator provides static anycast IP addresses for TCP with health-based failover.</p></div>
+  <div class="opt lose"><p class="choice">Route 53 latency-based routing alone for the HTTPS API.</p><p class="why">It sends users to a nearby Region but doesn’t cache responses or apply WAF at edge locations.</p></div>
+  <div class="opt lose"><p class="choice">API Gateway behind CloudFront for the game protocol.</p><p class="why">API Gateway handles HTTP and WebSocket traffic, not an arbitrary TCP protocol.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points</h2>
 <p><strong>NAT vs gateway endpoint.</strong> NAT = general internet (patch repos, third-party APIs). Gateway endpoint = S3/DynamoDB. Using NAT for S3 is the cost trap.</p>
@@ -182,6 +177,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

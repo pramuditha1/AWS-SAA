@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a class="active" href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -124,7 +124,7 @@ sequenceDiagram
 <h2>Directory Service — Managed AD vs AD Connector</h2>
 <p><strong>AWS Managed Microsoft AD</strong> — a real Multi-AZ Microsoft Active Directory that AWS operates. Domain join EC2, FSx for Windows, trusts with on-premises forests, Group Policy. Use when you need AD <em>in AWS</em>.</p>
 <p><strong>AD Connector</strong> — a proxy only. Auth and lookups go to on-premises AD over VPN/Direct Connect. No second writable directory in AWS. If the VPN dies, auth can die with it. Use when identity must stay on-premises.</p>
-<p><strong>Simple AD</strong> — small Samba-based option; for SAA prefer Managed Microsoft AD unless the stem explicitly wants Simple AD.</p>
+<p><strong>Simple AD</strong> — small Samba-based option; for SAA prefer Managed Microsoft AD unless the stem explicitly wants Simple AD. AWS closed Simple AD to new customers in July 2026, so it only shows up in older questions.</p>
 <p>Directory Service does not replace Identity Center for multi-account console SSO. Identity Center does not replace Directory Service for Group Policy on FSx.</p>
 
 <div class="doc-figure">
@@ -156,8 +156,9 @@ flowchart LR
 <p><strong>Design:</strong> IAM Identity Center + Okta as external IdP + permission sets assigned by group. Cognito is the wrong product for console SSO.</p>
 
 <h2>Use case 3 — domain join without a second AD</h2>
-<p><strong>Need:</strong> Windows EC2 and FSx must use existing on-premises Group Policy; no writable AD replica in AWS; VPN exists.</p>
-<p><strong>Design:</strong> AD Connector. Use Identity Center separately if console SSO is also required later.</p>
+<p><strong>Need:</strong> Windows EC2 instances must join the existing on-premises domain and apply its Group Policy; no writable AD replica in AWS; VPN exists.</p>
+<p><strong>Design:</strong> AD Connector for EC2 domain join. Use Identity Center separately if console SSO is also required later.</p>
+<p><strong>Watch out:</strong> FSx for Windows File Server and RDS for SQL Server do <em>not</em> work with AD Connector. They join AWS Managed Microsoft AD, or your self-managed (on-premises) AD directly. See <a href="https://docs.aws.amazon.com/fsx/latest/WindowsGuide/aws-ad-integration-fsxW.html" target="_blank" rel="noopener">FSx: working with Active Directory</a>.</p>
 
 <h2>How to choose — stem language → pick</h2>
 <div class="table-wrap"><table>
@@ -183,40 +184,39 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — mobile app writes to S3</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A photo app will have millions of customers who sign in with email or Google. After login, the mobile SDK must upload to <code>s3://bucket/user-id/*</code> without long-term access keys in the binary.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Create an IAM user per customer and distribute access keys at sign-up.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Put customers into IAM Identity Center and share one permission set.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Cognito user pool (native + Google), identity pool that trusts it, IAM role allowing <code>s3:PutObject</code> on <code>…/${cognito-identity.amazonaws.com:sub}/*</code>.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Public <code>s3:PutObject</code> with a random prefix as security.</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — Okta and thirty accounts</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Employees already use Okta. Thirty AWS accounts in an organization. Developers need PowerUser in sandbox and ReadOnly in production. MFA in Okta. No IAM users in each account.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Cognito user pool with Okta as SAML IdP; hosted UI opens the AWS console.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> IAM Identity Center, Okta as external IdP, permission sets, assign Okta groups to accounts.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> AD Connector in every account and access keys in Secrets Manager.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> One shared IAM user named <code>developers</code> whose key is on a wiki.</div>
-</div>
+<div class="case quiz" id="q-identity-federation-1" data-task="1.2"><div class="q-head"><h3>Question 1 · mobile users upload to S3</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
+  <p class="stem">A photo-sharing mobile app will have millions of users who sign in with an email address or a Google account. After sign-in, the app must upload each user’s photos directly to that user’s own prefix in an S3 bucket. No long-term AWS credentials may be stored in the app. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Create an IAM user for each customer at sign-up and return an access key to the app.</p><p class="why">IAM allows at most 5,000 users per account, and the keys would be long-term secrets on every phone.</p></div>
+  <div class="opt lose"><p class="choice">Add the customers to IAM Identity Center and assign one shared permission set.</p><p class="why">Identity Center is for employees signing in to AWS accounts and business apps, not for an app’s customers.</p></div>
+  <div class="opt win"><p class="choice">Use an Amazon Cognito user pool with Google as an identity provider, plus an identity pool that exchanges the sign-in token for temporary credentials. The IAM role allows <code>s3:PutObject</code> only on <code>…/${cognito-identity.amazonaws.com:sub}/*</code>.</p><p class="why">The user pool handles sign-up and Google sign-in, the identity pool hands out short-lived credentials, and the policy variable limits each user to their own prefix.</p></div>
+  <div class="opt lose"><p class="choice">Use an Amazon Cognito user pool with Google as an identity provider, and have the app send the user pool’s ID token with each S3 upload.</p><p class="why">S3 doesn’t accept Cognito tokens. A user pool signs people in to your app; an identity pool is needed to turn that token into AWS credentials.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — domain join without moving AD</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Windows EC2 and FSx for Windows must apply existing on-premises Group Policy. Identity must stay in the on-premises forest — no second writable directory in AWS. Site-to-Site VPN exists. Directory is not how contractors enter the AWS console.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Cognito user pool; join Windows to Cognito.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Managed Microsoft AD; migrate all users this weekend; use it for domain join and console SSO.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> AD Connector so domain join and Windows auth proxy to existing AD. Identity Center separately if console SSO is needed later.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Identity pool unauthenticated role; skip Group Policy because IAM exists.</div>
-</div>
+<div class="case quiz" id="q-identity-federation-2" data-task="1.1"><div class="q-head"><h3>Question 2 · Okta users and 30 accounts</h3><a class="q-task" href="../practice/index.html?task=1.1" title="Task 1.1: Design secure access to AWS resources. Open every question for this task.">Task 1.1 · Secure</a></div>
+  <p class="stem">Employees sign in with Okta, which enforces MFA. The company has 30 AWS accounts in AWS Organizations. Developers need PowerUser access in sandbox accounts and read-only access in production accounts. The company doesn’t want IAM users in any account. Which solution meets these requirements with the LEAST operational overhead?</p>
+  <div class="opt lose"><p class="choice">Create an Amazon Cognito user pool with Okta as a SAML identity provider and use the hosted UI to open the AWS Management Console.</p><p class="why">Cognito signs customers in to your application. It doesn’t give employees access to AWS accounts.</p></div>
+  <div class="opt win"><p class="choice">Enable IAM Identity Center, connect Okta as an external identity provider, create PowerUser and ReadOnly permission sets, and assign Okta groups to the accounts.</p><p class="why">Identity Center is the workforce single sign-on service for many accounts. Permission sets become roles in each account, and MFA stays in Okta.</p></div>
+  <div class="opt lose"><p class="choice">Create a SAML identity provider and IAM roles in each of the 30 accounts, and add each role to Okta as an app.</p><p class="why">This works, but you’d build and maintain identity providers and roles in 30 accounts by hand. Identity Center does the same job centrally.</p></div>
+  <div class="opt lose"><p class="choice">Deploy AD Connector in each account and store an access key for each developer in AWS Secrets Manager.</p><p class="why">AD Connector proxies to an on-premises Active Directory, not to Okta, and stored access keys are the long-term credentials the company wants to avoid.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-identity-federation-3" data-task="1.1"><div class="q-head"><h3>Question 3 · domain join without a second directory</h3><a class="q-task" href="../practice/index.html?task=1.1" title="Task 1.1: Design secure access to AWS resources. Open every question for this task.">Task 1.1 · Secure</a></div>
+  <p class="stem">Windows EC2 instances must join the company’s existing on-premises Active Directory domain and apply its Group Policy. Identities must stay only in the on-premises directory; the company doesn’t want a second writable directory in AWS. A Site-to-Site VPN connects the VPC to the datacenter. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Create an Amazon Cognito user pool and join the Windows instances to it.</p><p class="why">Cognito is a user directory for applications. Windows can’t join it as a domain.</p></div>
+  <div class="opt lose"><p class="choice">Deploy AWS Managed Microsoft AD, migrate all users to it, and join the instances to the new domain.</p><p class="why">That creates the second writable directory the company doesn’t want, plus a migration nobody asked for.</p></div>
+  <div class="opt win"><p class="choice">Deploy AD Connector and use it to join the instances to the on-premises domain.</p><p class="why">AD Connector is a proxy: domain-join and sign-in requests travel over the VPN to the existing AD, and no directory data is stored in AWS.</p></div>
+  <div class="opt lose"><p class="choice">Use IAM Identity Center with the on-premises AD as its identity source, and join the instances through Identity Center.</p><p class="why">Identity Center gives people single sign-on to AWS accounts and apps. It doesn’t domain-join Windows servers or apply Group Policy.</p></div>
+  <div class="q-note"><p>If the stem added FSx for Windows File Server, AD Connector would be wrong for it: FSx joins AWS Managed Microsoft AD or the self-managed AD directly.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Cognito ≠ Identity Center.</strong> Customers vs employees.</p>
 <p><strong>User pool ≠ identity pool.</strong> JWT for your API vs temporary AWS credentials.</p>
 <p><strong>Managed AD ≠ AD Connector.</strong> Real directory in AWS vs proxy to on-premises.</p>
+<p><strong>AD Connector doesn’t cover everything.</strong> FSx for Windows and RDS for SQL Server can’t use it. Join them to AWS Managed Microsoft AD or straight to the self-managed AD.</p>
 <p><strong>SAML proves identity; IAM roles grant AWS power.</strong> Federation always ends in a role/session for AWS APIs.</p>
 <p><strong>Do not create an IAM user per customer or per daily employee login.</strong> Quotas, keys, and no self-service story.</p>
 
@@ -247,6 +247,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

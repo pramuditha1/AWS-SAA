@@ -172,6 +172,7 @@ NAV = [
     ("Exam", [
         ("index.html", "Service catalog"),
         ("exam/overview.html", "Exam overview"),
+        ("practice/index.html", "Practice questions"),
         ("exam/domain-1-secure.html", "Domain 1 · Secure 30%"),
         ("exam/domain-2-resilient.html", "Domain 2 · Resilient 26%"),
         ("exam/domain-3-performance.html", "Domain 3 · Performance 24%"),
@@ -278,6 +279,7 @@ def wrap(path: str, title: str, crumb: str, content: str) -> str:
   <script src="{prefix}assets/js/nav.js?v=2"></script>
   <script src="{prefix}assets/js/search.js"></script>
   <script src="{prefix}assets/js/catalog.js"></script>
+  <script src="{prefix}assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({{
@@ -392,12 +394,12 @@ SERVICES = [
     ("AWS Network Firewall", "Security, Identity, and Compliance", "should", "learn/networking-advanced.html", "Managed IPS/IDS at VPC perimeter.", "dpi"),
     ("AWS Firewall Manager", "Security, Identity, and Compliance", "should", "learn/security.html", "Org-wide WAF, Shield, and SG policies.", "central"),
     ("AWS RAM", "Security, Identity, and Compliance", "should", "learn/specialty-security.html", "Share subnets, TGW, and other resources.", "resource access manager"),
-    ("AWS CloudHSM", "Security, Identity, and Compliance", "should", "learn/specialty-security.html", "Dedicated HSM when you need FIPS single-tenant keys.", "hsm"),
+    ("AWS CloudHSM", "Security, Identity, and Compliance", "should", "learn/specialty-security.html", "Dedicated single-tenant HSMs in your VPC that you control.", "hsm"),
     ("AWS Elastic Beanstalk", "Compute", "should", "learn/containers.html", "PaaS: upload code, AWS runs the platform.", "paas"),
     ("AWS Batch", "Compute", "should", "learn/containers.html", "Managed batch jobs on EC2 or Fargate.", "queue jobs"),
     ("AWS Outposts", "Compute", "should", "learn/hybrid-edge.html", "AWS racks running in your datacenter.", "hybrid"),
     ("AWS Transfer Family", "Migration and Transfer", "should", "learn/migration.html", "SFTP/FTPS/FTP into S3 or EFS.", "sftp"),
-    ("AWS AppSync", "Application Integration", "should", "learn/integration-extras.html", "Managed GraphQL APIs.", "graphql"),
+    ("AWS AppSync", "Application Integration", "should", "learn/integration-extras.html", "Managed GraphQL APIs. Not on the official in-scope list, but still a common distractor.", "graphql"),
     ("Amazon MSK", "Analytics", "should", "learn/integration-extras.html", "Managed Apache Kafka.", "kafka"),
     ("AWS Glue", "Analytics", "should", "learn/analytics.html", "Serverless ETL and Data Catalog.", "crawler"),
     ("Amazon Athena", "Analytics", "should", "learn/analytics.html", "SQL over S3, pay per TB scanned.", "presto"),
@@ -405,7 +407,7 @@ SERVICES = [
     ("Amazon EMR", "Analytics", "should", "learn/analytics.html", "Managed Hadoop/Spark clusters.", "spark"),
     ("Amazon OpenSearch Service", "Analytics", "should", "learn/analytics.html", "Search and log analytics.", "elasticsearch"),
     ("AWS Lake Formation", "Analytics", "should", "learn/analytics.html", "Governed data lake permissions.", "lake"),
-    ("Amazon QuickSight", "Analytics", "should", "learn/analytics.html", "BI dashboards (Quick Suite on the exam).", "quicksight"),
+    ("Amazon Quick", "Analytics", "should", "learn/analytics.html", "BI dashboards and visualization (formerly QuickSight).", "quicksight quick sight bi dashboards"),
     ("Amazon Rekognition", "Machine Learning", "should", "learn/ml.html", "Images and video: faces, objects, moderation.", "vision"),
     ("Amazon Transcribe", "Machine Learning", "should", "learn/ml.html", "Speech to text.", "stt"),
     ("Amazon Polly", "Machine Learning", "should", "learn/ml.html", "Text to speech.", "tts"),
@@ -415,7 +417,7 @@ SERVICES = [
     ("Amazon Lex", "Machine Learning", "should", "learn/ml.html", "Chatbots (same tech as Alexa).", "bot"),
     ("Amazon SageMaker AI", "Machine Learning", "should", "learn/ml.html", "Build, train, and deploy ML models.", "notebook"),
     ("AWS X-Ray", "Developer Tools", "should", "learn/monitoring.html", "Trace distributed applications.", "trace"),
-    ("AWS Trusted Advisor", "Management and Governance", "should", "learn/governance.html", "Checks for cost, security, limits, performance.", "support"),
+    ("AWS Trusted Advisor", "Management and Governance", "should", "learn/governance.html", "Checks for cost, security, limits, performance. Not on the official in-scope list, but common in questions.", "support"),
     ("AWS Compute Optimizer", "Management and Governance", "should", "learn/cost.html", "Right-size EC2, EBS, Lambda, Auto Scaling.", "rightsizing"),
     ("Amazon MQ", "Application Integration", "should", "learn/messaging.html", "Managed ActiveMQ/RabbitMQ for legacy brokers.", "activemq"),
     ("Amazon ECR", "Containers", "should", "learn/containers.html", "Container image registry.", "docker"),
@@ -430,14 +432,13 @@ SERVICES = [
     ("Amazon DocumentDB", "Database", "name", "learn/specialty-databases.html", "MongoDB-compatible document database.", "mongodb"),
     ("Amazon Neptune", "Database", "name", "learn/specialty-databases.html", "Graph database for relationships.", "gremlin sparql"),
     ("Amazon Keyspaces", "Database", "name", "learn/specialty-databases.html", "Managed Apache Cassandra.", "cassandra"),
-    ("Amazon Kendra", "Machine Learning", "name", "learn/ml.html", "Enterprise search over documents.", "search"),
-    ("AWS Audit Manager", "Security, Identity, and Compliance", "name", "learn/specialty-security.html", "Collect evidence for audits.", "compliance"),
+    ("Amazon Kendra", "Machine Learning", "name", "learn/ml.html", "Enterprise search over documents. Not in scope; closed to new customers in 2026.", "search"),
+    ("AWS Audit Manager", "Security, Identity, and Compliance", "name", "learn/specialty-security.html", "Collect audit evidence. Not in scope; closed to new customers in 2026 (use Config conformance packs).", "compliance"),
     ("AWS Artifact", "Security, Identity, and Compliance", "name", "learn/specialty-security.html", "Download AWS compliance reports.", "soc iso"),
     ("Amazon Detective", "Security, Identity, and Compliance", "name", "learn/specialty-security.html", "Investigate findings with a graph of activity.", "investigation"),
     ("AWS License Manager", "Management and Governance", "name", "learn/governance.html", "Track software licenses.", "oracle sql server"),
     ("Amazon Managed Grafana", "Management and Governance", "name", "learn/monitoring.html", "Managed Grafana dashboards.", "grafana"),
     ("Amazon Managed Service for Prometheus", "Management and Governance", "name", "learn/monitoring.html", "Managed Prometheus metrics.", "amp"),
-    ("Amazon Elastic Transcoder", "Media Services", "name", "learn/ml.html", "Legacy video transcoding (know the name).", "video"),
     ("Amazon Kinesis Video Streams", "Media Services", "name", "learn/messaging.html", "Ingest video from devices.", "camera"),
     ("AWS Wavelength", "Compute", "name", "learn/hybrid-edge.html", "AWS compute inside 5G carrier networks.", "edge 5g"),
     ("VMware Cloud on AWS", "Compute", "name", "learn/hybrid-edge.html", "VMware SDDC running on AWS.", "vmware"),
@@ -454,6 +455,9 @@ SERVICES = [
     ("Amazon Aurora Serverless", "Database", "must", "learn/databases.html", "Aurora that scales to zero and charges per ACU.", "aurora v2"),
     ("Babelfish for Aurora PostgreSQL", "Database", "should", "learn/databases.html", "Run SQL Server T-SQL apps on Aurora PostgreSQL.", "sql server tsql t-sql tds"),
     ("Amazon RDS Custom", "Database", "should", "learn/databases.html", "Managed Oracle/SQL Server with OS access.", "rds custom os access"),
+    ("AWS Data Pipeline", "Analytics", "name", "learn/analytics.html", "Older scheduled data movement (closed to new customers); Glue or Step Functions today.", "pipeline etl"),
+    ("AWS Proton", "Management and Governance", "name", "learn/governance.html", "Templates platform teams publish so developers deploy apps the approved way.", "platform templates"),
+    ("AWS Application Discovery Service", "Migration and Transfer", "name", "learn/migration.html", "Inventory on-premises servers and dependencies before you migrate (closed to new customers since late 2025).", "ads discovery agent"),
 ]
 
 
@@ -497,7 +501,7 @@ def homepage() -> None:
     <section class="hero">
       <div class="pill domain">AWS Certified Solutions Architect – Associate</div>
       <h1>Learn the services SAA-C03 actually tests</h1>
-      <p class="lede">Official in-scope services, ranked by how often they appear. Every Learn chapter starts with beginner fundamentals (why / what / where / which), then use cases, diagrams aligned to AWS docs, and exam case studies. Start with <strong>Must</strong>. On the exam: meet every constraint first, then pick the cheapest option that still works.</p>
+      <p class="lede">Official in-scope services, ranked by how often they appear. Every Learn chapter starts with beginner fundamentals (why / what / where / which), then use cases, diagrams aligned to AWS docs, and interactive practice questions tagged with the exam task they test. Start with <strong>Must</strong>. On the exam: meet every constraint first, then pick the cheapest option that still works.</p>
       <div class="domain-bar" title="Domain weights"><span></span><span></span><span></span><span></span></div>
       <div class="stats">
         <div class="stat"><b>65</b><span>questions · 130 minutes</span></div>
@@ -555,8 +559,9 @@ flowchart TD
   ha --> pick
   cost --> pick
 ''')}
+    <div class="exam-tip"><strong class="label">Which guide this site follows</strong> SAA-C03 exam guide version 1.1 (October 29, 2026). AWS publishes guide updates about a month before they reach the exam. Version 1.1 changed only the service lists: see <a href="out-of-scope.html">out of scope</a>. Drill each task statement on the <a href="../practice/index.html">practice page</a>.</div>
     <h2>Format and scoring</h2>
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Item</th><th>Detail</th></tr></thead>
       <tbody>
         <tr><td>Questions</td><td>65 total: 50 scored + 15 unscored (unmarked)</td></tr>
@@ -566,10 +571,10 @@ flowchart TD
         <tr><td>Model</td><td>Compensatory: you need the overall pass, not every domain</td></tr>
         <tr><td>Guessing</td><td>Unanswered is wrong. There is no penalty for guessing</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <h2>Domain weights</h2>
     <div class="domain-bar"><span></span><span></span><span></span><span></span></div>
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Domain</th><th>Weight</th><th>What it really tests</th></tr></thead>
       <tbody>
         <tr><td><a href="domain-1-secure.html">1. Design Secure Architectures</a></td><td>30%</td><td>IAM, encryption, VPC isolation, threat services</td></tr>
@@ -577,7 +582,7 @@ flowchart TD
         <tr><td><a href="domain-3-performance.html">3. Design High-Performing Architectures</a></td><td>24%</td><td>Right storage/compute/DB/network for speed</td></tr>
         <tr><td><a href="domain-4-cost.html">4. Design Cost-Optimized Architectures</a></td><td>20%</td><td>Cheapest option that still meets the requirement</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <h2>Question language — decode the verb</h2>
     <div class="says-pick"><div class="if">If the question says</div><div class="then">most cost-effective</div><p>Spot, Savings Plans, S3 lifecycle, serverless, right-size. Drop over-provisioned or unused premium features.</p></div>
     <div class="says-pick"><div class="if">If the question says</div><div class="then">least operational overhead / operationally efficient</div><p>Managed and serverless: Fargate, Lambda, Aurora Serverless, RDS, S3. Drop self-managed EC2.</p></div>
@@ -598,73 +603,86 @@ def domain_pages() -> None:
     <h1>Domain 1 — Design Secure Architectures (30%)</h1>
     {pills([("must", "Highest weight"), ("domain", "Tasks 1.1–1.3")])}
     <p class="lede">Almost a third of scored questions. If time is short, this domain plus S3/VPC still moves the score most.</p>
-    <h2>Task 1.1 Secure access to AWS resources</h2>
+    <h2 id="task-1-1">Task 1.1 Design secure access to AWS resources</h2>
     <ul>
-      <li>IAM users, groups, roles, policies, permission boundaries, STS, MFA, root user hygiene</li>
-      <li>Cross-account roles, federation, IAM Identity Center, Directory Service</li>
-      <li>Organizations, OUs, SCPs, Control Tower</li>
-      <li>Resource policies (S3, SQS, Lambda, KMS, Secrets Manager)</li>
-      <li>Shared responsibility and global infrastructure (Regions, AZs)</li>
+      <li>Root user hygiene and MFA; IAM users, groups, roles, and policies; permissions boundaries</li>
+      <li>Role-based access: STS, role switching, cross-account roles</li>
+      <li>Federation: IAM Identity Center, SAML/OIDC, when to federate a directory (Directory Service) with IAM roles</li>
+      <li>Multi-account security: Organizations, OUs, SCPs, Control Tower</li>
+      <li>Resource policies (S3, SQS, SNS, Lambda, KMS, Secrets Manager) versus identity policies</li>
+      <li>Shared responsibility model and global infrastructure (Regions, AZs)</li>
     </ul>
-    <h2>Task 1.2 Secure workloads and applications</h2>
+    <h2 id="task-1-2">Task 1.2 Design secure workloads and applications</h2>
     <ul>
-      <li>VPC: public/private subnets, SG, NACL, NAT, route tables</li>
-      <li>VPC endpoints and PrivateLink instead of public AWS APIs</li>
-      <li>VPN and Direct Connect for on-premises</li>
-      <li>WAF, Shield, Cognito, GuardDuty, Macie, Secrets Manager, ACM</li>
-      <li>DDoS, SQL injection, and other external threat vectors</li>
+      <li>VPC security: public/private subnets, security groups, network ACLs, route tables, NAT gateways</li>
+      <li>Service endpoints: VPC gateway and interface endpoints, PrivateLink</li>
+      <li>Ports, protocols, and traffic control; secure external connections (Site-to-Site VPN, Direct Connect)</li>
+      <li>Application configuration and credentials: Secrets Manager, Systems Manager Parameter Store, roles instead of keys</li>
+      <li>Security services by use case: Cognito, GuardDuty, Macie, Shield, WAF, IAM Identity Center</li>
+      <li>Threats from outside AWS: DDoS, SQL injection, cross-site scripting</li>
     </ul>
-    <h2>Task 1.3 Data security controls</h2>
+    <h2 id="task-1-3">Task 1.3 Determine appropriate data security controls</h2>
     <ul>
-      <li>Encryption at rest with KMS; encryption in transit with TLS/ACM</li>
-      <li>Key policies, rotation, CloudHSM when dedicated HSM is required</li>
-      <li>Backups, replication, S3 Object Lock, lifecycle, classification (Macie)</li>
+      <li>Encryption at rest with KMS; key policies and grants; key rotation; CloudHSM when a dedicated HSM is required</li>
+      <li>Encryption in transit with TLS; certificates from ACM and their renewal</li>
+      <li>Data access, governance, retention, and classification: S3 Object Lock, lifecycle, Macie</li>
+      <li>Data recovery: backups (AWS Backup), replication, versioning</li>
+      <li>Compliance evidence: AWS Config rules, AWS Artifact, Audit Manager</li>
     </ul>
+    {task_table("1", "../")}
     {related("../", [("learn/iam.html", "IAM"), ("learn/security.html", "KMS / WAF"), ("learn/vpc.html", "VPC"), ("learn/s3.html", "S3 encryption")])}
     """
     d2 = f"""
     <h1>Domain 2 — Design Resilient Architectures (26%)</h1>
     {pills([("must", "Second highest"), ("domain", "Tasks 2.1–2.2")])}
-    <h2>Task 2.1 Scalable and loosely coupled</h2>
+    <h2 id="task-2-1">Task 2.1 Design scalable and loosely coupled architectures</h2>
     <ul>
-      <li>Multi-tier, microservices, stateless vs stateful</li>
-      <li>SQS, SNS, EventBridge, Step Functions, API Gateway</li>
-      <li>ALB, Auto Scaling, Lambda, Fargate, ECS, EKS</li>
-      <li>Caching, read replicas, edge (CloudFront)</li>
-      <li>Object vs file vs block storage</li>
+      <li>Multi-tier, microservice, and event-driven designs; stateless versus stateful workloads</li>
+      <li>Queues and pub/sub: SQS, SNS, EventBridge; workflow orchestration with Step Functions</li>
+      <li>API creation and management with API Gateway</li>
+      <li>Horizontal versus vertical scaling: ALB, Auto Scaling, Lambda, Fargate, ECS, EKS; moving apps into containers</li>
+      <li>Caching, read replicas, and edge acceleration (CloudFront)</li>
+      <li>Purpose-built managed services: Transfer Family, SQS, Secrets Manager</li>
+      <li>Object, file, and block storage characteristics</li>
     </ul>
-    <h2>Task 2.2 Highly available and fault-tolerant</h2>
+    <h2 id="task-2-2">Task 2.2 Design highly available and/or fault-tolerant architectures</h2>
     <ul>
-      <li>Multi-AZ vs Multi-Region, Route 53 failover</li>
-      <li>DR: backup/restore, pilot light, warm standby, active-active; RPO/RTO</li>
-      <li>RDS Proxy, immutable infrastructure, quotas/throttling</li>
-      <li>S3 durability, backups, X-Ray for visibility</li>
+      <li>Multi-AZ versus Multi-Region; Route 53 health checks and failover; route tables</li>
+      <li>DR strategies: backup and restore, pilot light, warm standby, active-active; RPO and RTO</li>
+      <li>Removing single points of failure; immutable infrastructure and automation (CloudFormation)</li>
+      <li>Proxies (RDS Proxy), load balancing, and service quotas/throttling in a standby Region</li>
+      <li>Data durability and replication (S3, EBS snapshots, AWS Backup); workload visibility with X-Ray</li>
+      <li>Making legacy apps more reliable when code cannot change; purpose-built AI services (Comprehend, Polly) instead of self-built ones</li>
     </ul>
+    {task_table("2", "../")}
     {related("../", [("compare/dr.html", "DR picker"), ("learn/messaging.html", "Decoupling"), ("learn/elb-asg.html", "ELB / ASG"), ("learn/migration.html", "Migration & DR")])}
     """
     d3 = f"""
     <h1>Domain 3 — Design High-Performing Architectures (24%)</h1>
     {pills([("should", "Right tool for the job"), ("domain", "Tasks 3.1–3.5")])}
     <ul>
-      <li><strong>3.1 Storage:</strong> S3 / EBS / EFS / FSx / hybrid (DataSync, Storage Gateway)</li>
-      <li><strong>3.2 Compute:</strong> instance families, Lambda memory, Fargate, Batch, EMR, Auto Scaling metrics</li>
-      <li><strong>3.3 Databases:</strong> Aurora vs DynamoDB vs ElastiCache, read replicas, DAX, RDS Proxy</li>
-      <li><strong>3.4 Network:</strong> CloudFront vs Global Accelerator, ALB vs NLB, VPN / DX / PrivateLink</li>
-      <li><strong>3.5 Ingestion:</strong> Kinesis, Firehose, Glue, Athena, Lake Formation, DataSync</li>
+      <li id="task-3-1"><strong>3.1 Storage:</strong> S3 / EBS / EFS / FSx, hybrid storage (Storage Gateway), configurations that meet performance demands and scale later</li>
+      <li id="task-3-2"><strong>3.2 Compute:</strong> EC2 instance types, Lambda memory size, Fargate, Batch, EMR, decoupling so tiers scale independently, Auto Scaling metrics and conditions</li>
+      <li id="task-3-3"><strong>3.3 Databases:</strong> Aurora vs DynamoDB vs ElastiCache, read- versus write-heavy access, read replicas, capacity planning (capacity units, instance types, Provisioned IOPS), RDS Proxy, engine choice (MySQL vs PostgreSQL)</li>
+      <li id="task-3-4"><strong>3.4 Network:</strong> CloudFront vs Global Accelerator, subnet tiers, routing and IP addressing, ALB vs NLB, VPN / Direct Connect / PrivateLink, global and hybrid topologies</li>
+      <li id="task-3-5"><strong>3.5 Ingestion and transformation:</strong> Kinesis and Firehose streaming, DataSync and Storage Gateway transfer, Glue (for example CSV to Parquet), EMR, Athena, Lake Formation for secure data lakes, Amazon Quick (QuickSight) for visualization</li>
     </ul>
+    {task_table("3", "../")}
     {related("../", [("compare/storage.html", "Storage"), ("compare/compute.html", "Compute"), ("compare/databases.html", "Databases"), ("compare/networking.html", "Networking")])}
     """
     d4 = f"""
     <h1>Domain 4 — Design Cost-Optimized Architectures (20%)</h1>
     {pills([("must", "Constraint on almost every question"), ("domain", "Tasks 4.1–4.4")])}
     <p>Cost is only 20% by weight, but “most cost-effective” appears across other domains. Never pick a cheaper option that breaks HA, security, or performance requirements.</p>
+    <p>Every cost task also lists the same tools: <strong>Cost Explorer</strong>, <strong>Budgets</strong>, the <strong>Cost and Usage Report</strong>, <strong>cost allocation tags</strong>, and <strong>multi-account (consolidated) billing</strong>.</p>
     <ul>
-      <li><strong>Storage:</strong> S3 classes and lifecycle, EBS gp3 vs io2, EFS IA, Glacier, Requester Pays</li>
-      <li><strong>Compute:</strong> Spot, Savings Plans, RI, right-size, Graviton, Lambda, Fargate, hibernate</li>
-      <li><strong>Database:</strong> Aurora Serverless, DynamoDB on-demand vs provisioned, RDS reserved, stop non-prod</li>
-      <li><strong>Network:</strong> NAT count per AZ vs shared NAT, VPC endpoints vs NAT to S3, CloudFront to cut data transfer, DX vs VPN</li>
+      <li id="task-4-1"><strong>4.1 Storage:</strong> S3 classes, lifecycle and cold tiering, Requester Pays, EBS SSD vs HDD types, EFS IA, backup and archive choice, lowest-cost transfer (DataSync, Transfer Family, Storage Gateway, Snow Family), batch versus individual uploads, right storage size</li>
+      <li id="task-4-2"><strong>4.2 Compute:</strong> Spot, Savings Plans, Reserved Instances, right-size and instance family, Graviton, Lambda, Fargate, hibernation, horizontal vs vertical scaling, ALB vs NLB vs GWLB, Outposts and edge processing, lower availability for non-production</li>
+      <li id="task-4-3"><strong>4.3 Database:</strong> DynamoDB vs RDS vs serverless, on-demand vs provisioned capacity, caching, backup and snapshot retention, time-series and columnar types, schema migration (DMS), RDS reserved instances, stop non-prod</li>
+      <li id="task-4-4"><strong>4.4 Network:</strong> NAT instance vs NAT gateway, one shared NAT vs one per AZ, VPC endpoints vs NAT to S3, Region-to-Region and AZ-to-AZ transfer, Transit Gateway vs peering, Direct Connect vs VPN vs internet, VPN count and DX speed, CloudFront to cut data transfer, API throttling</li>
     </ul>
     <div class="exam-tip"><strong class="label">Exam tip</strong> NAT Gateway is billed hourly plus per-GB. A VPC gateway endpoint to S3/DynamoDB is free and is often the cost answer for private-subnet access to those APIs.</div>
+    {task_table("4", "../")}
     {related("../", [("learn/cost.html", "Cost page"), ("compare/compute.html", "Compute picker"), ("learn/s3.html", "S3 classes")])}
     """
     write("exam/domain-1-secure.html", "Domain 1 Secure", "Exam / Domain 1", d1)
@@ -675,29 +693,28 @@ def domain_pages() -> None:
     oos = f"""
     <h1>Out of scope — do not study these</h1>
     {pills([("skip", "Official out-of-scope list")])}
-    <p class="lede">The official list is non-exhaustive. If a service is here, skip deep study even if a blog post mentions it. These pages mark them as skip so you spend time on in-scope architecture.</p>
+    <p class="lede">Matches the official list in exam guide v1.1 (October 2026). The list is non-exhaustive. If a service is here, skip deep study even if a blog post mentions it. These pages mark them as skip so you spend time on in-scope architecture.</p>
     <table>
       <thead><tr><th>Category</th><th>Out of scope</th></tr></thead>
       <tbody>
+        <tr><td>Application Integration</td><td>Amazon MWAA (Managed Workflows for Apache Airflow)</td></tr>
         <tr><td>Compute</td><td>Amazon Lightsail</td></tr>
-        <tr><td>Developer Tools</td><td>CDK, CloudShell, CodeArtifact, CodeBuild, CodeCommit, CodeDeploy, Corretto, FIS, Tools and SDKs</td></tr>
-        <tr><td>Application Integration</td><td>Amazon MWAA (Managed Airflow)</td></tr>
-        <tr><td>AR / VR</td><td>Amazon Sumerian</td></tr>
-        <tr><td>Blockchain</td><td>Amazon Managed Blockchain</td></tr>
         <tr><td>Database</td><td>Amazon RDS on VMware</td></tr>
-        <tr><td>Front-end</td><td>Amazon Location Service</td></tr>
+        <tr><td>Developer Tools</td><td>AWS CDK, CloudShell, CodeArtifact, CodeBuild, CodeCommit, CodeDeploy, Amazon Corretto, AWS Fault Injection Service (FIS), AWS Tools and SDKs</td></tr>
+        <tr><td>Front-End Web and Mobile</td><td>Amazon Location Service</td></tr>
         <tr><td>Game Tech</td><td>Amazon GameLift</td></tr>
-        <tr><td>IoT</td><td>All IoT services</td></tr>
-        <tr><td>Machine Learning</td><td>Personalize, SageMaker Canvas, SageMaker Ground Truth, A2I, DeepComposer, DLAMI, Deep Learning Containers, DevOps Guru, Elastic Inference, HealthLake, Inferentia, MXNet / PyTorch / TensorFlow on AWS</td></tr>
-        <tr><td>Management</td><td>Console Mobile App, Distro for OpenTelemetry</td></tr>
-        <tr><td>Media</td><td>Elemental appliances, MediaConnect/Convert/Live/Package/Tailor, Amazon IVS</td></tr>
-        <tr><td>Migration</td><td>Migration Evaluator</td></tr>
-        <tr><td>Networking</td><td>AWS Cloud Map</td></tr>
-        <tr><td>Quantum</td><td>Amazon Braket</td></tr>
+        <tr><td>Internet of Things</td><td>All IoT services</td></tr>
+        <tr><td>Machine Learning</td><td>Apache MXNet on AWS, Deep Learning AMIs (DLAMI), Deep Learning Containers, Amazon HealthLake, AWS Inferentia, Amazon Personalize, PyTorch on AWS, TensorFlow on AWS</td></tr>
+        <tr><td>Management and Governance</td><td>AWS Console Mobile Application, AWS Distro for OpenTelemetry</td></tr>
+        <tr><td>Media Services</td><td>AWS Elemental appliances and software, MediaConnect, MediaConvert, MediaLive, MediaPackage, MediaTailor, Amazon IVS</td></tr>
+        <tr><td>Migration and Transfer</td><td>Migration Evaluator</td></tr>
+        <tr><td>Networking and Content Delivery</td><td>AWS Cloud Map</td></tr>
+        <tr><td>Quantum Technologies</td><td>Amazon Braket</td></tr>
         <tr><td>Satellite</td><td>AWS Ground Station</td></tr>
       </tbody>
     </table>
     <div class="exam-skip"><strong class="label">Skip in CS21</strong> Amazon Personalize is officially out of scope. Forecast, Connect, and Fraud Detector are not on the in-scope list — treat as low value.</div>
+    <div class="exam-tip"><strong class="label">Exam guide v1.1 changes</strong> Amazon Elastic Transcoder left the in-scope list (AWS discontinued it on November 13, 2025; MediaConvert replaces it). Sumerian, Managed Blockchain, DeepComposer, DevOps Guru, and Elastic Inference left the out-of-scope list. Analytics now names <strong>Amazon Quick</strong>, the new name for QuickSight (its BI part is Quick Sight).</div>
     """
     write("exam/out-of-scope.html", "Out of scope", "Exam / Out of scope", oos)
 
@@ -734,6 +751,89 @@ CHAPTERS = [
 ]
 
 
+# Official SAA-C03 task statements (exam guide v1.1). Practice questions carry one in data-task.
+TASKS = {
+    "1.1": "Design secure access to AWS resources",
+    "1.2": "Design secure workloads and applications",
+    "1.3": "Determine appropriate data security controls",
+    "2.1": "Design scalable and loosely coupled architectures",
+    "2.2": "Design highly available and/or fault-tolerant architectures",
+    "3.1": "Determine high-performing and/or scalable storage solutions",
+    "3.2": "Design high-performing and elastic compute solutions",
+    "3.3": "Determine high-performing database solutions",
+    "3.4": "Determine high-performing and/or scalable network architectures",
+    "3.5": "Determine high-performing data ingestion and transformation solutions",
+    "4.1": "Design cost-optimized storage solutions",
+    "4.2": "Design cost-optimized compute solutions",
+    "4.3": "Design cost-optimized database solutions",
+    "4.4": "Design cost-optimized network architectures",
+}
+DOMAINS = {
+    "1": ("Secure", "Design Secure Architectures", 30, "exam/domain-1-secure.html"),
+    "2": ("Resilient", "Design Resilient Architectures", 26, "exam/domain-2-resilient.html"),
+    "3": ("Performance", "Design High-Performing Architectures", 24, "exam/domain-3-performance.html"),
+    "4": ("Cost", "Design Cost-Optimized Architectures", 20, "exam/domain-4-cost.html"),
+}
+
+QUIZ_RE = re.compile(
+    r'<div class="case quiz" id="(q-[a-z0-9-]+)" data-task="(\d\.\d)">\s*<h3>(.*?)</h3>(.*?)</div><!-- /quiz -->',
+    re.S,
+)
+
+
+def chapter_quizzes(src_name: str, html: str) -> list[dict]:
+    """Parse and sanity-check the practice questions in one chapter source."""
+    found = []
+    for m in QUIZ_RE.finditer(html):
+        qid, task, title, body = m.groups()
+        problems = []
+        if task not in TASKS:
+            problems.append(f"unknown task {task}")
+        opts = re.findall(r'<div class="opt (win|lose)">(.*?)</div>', body, re.S)
+        if len(opts) < 3:
+            problems.append("fewer than 3 options")
+        if not any(kind == "win" for kind, _ in opts):
+            problems.append("no correct option")
+        if any('class="choice"' not in o or 'class="why"' not in o for _, o in opts):
+            problems.append("every option needs a .choice and a .why")
+        if problems:
+            raise SystemExit(f"{src_name} {qid}: " + "; ".join(problems))
+        found.append({"id": qid, "task": task, "title": title, "html": m.group(0)})
+    if html.count('class="case quiz"') != len(found):
+        raise SystemExit(f"{src_name}: a quiz block is malformed (missing the <!-- /quiz --> end marker?)")
+    return found
+
+
+def quiz_chip(task: str, prefix: str) -> str:
+    domain = DOMAINS[task[0]][0]
+    return (
+        f'<a class="q-task" href="{prefix}practice/index.html?task={task}" '
+        f'title="Task {task}: {esc(TASKS[task])}. Open every question for this task.">Task {task} · {domain}</a>'
+    )
+
+
+def decorate_quizzes(html: str, prefix: str, from_link: str = "") -> str:
+    """Wrap each question title with its exam-task chip (and, on the practice page, a source link)."""
+
+    def sub(m: re.Match) -> str:
+        qid, task, title, body = m.groups()
+        attrs = f'id="{qid}" data-task="{task}"'
+        extra = ""
+        if from_link:
+            chapter = qid.split("-", 1)[1].rsplit("-", 1)[0]
+            attrs += f' data-chapter="{chapter}"'
+            extra = from_link.replace("{qid}", qid)
+        return (
+            f'<div class="case quiz" {attrs}><div class="q-head"><h3>{title}</h3>{quiz_chip(task, prefix)}</div>'
+            f"{extra}{body}</div><!-- /quiz -->"
+        )
+
+    return QUIZ_RE.sub(sub, html)
+
+
+ALL_QUIZZES: list[dict] = []
+
+
 def learn_chapters() -> None:
     missing = []
     for out, title, crumb, src in CHAPTERS:
@@ -741,9 +841,92 @@ def learn_chapters() -> None:
         if not path.exists():
             missing.append(str(path))
             continue
-        write(out, title, crumb, path.read_text(encoding="utf-8"))
+        html = path.read_text(encoding="utf-8")
+        for q in chapter_quizzes(src, html):
+            q.update(chapter=src.removesuffix(".html"), chapter_title=title, href=out)
+            ALL_QUIZZES.append(q)
+        write(out, title, crumb, decorate_quizzes(html, rel_prefix(out)))
     if missing:
         raise SystemExit("Missing chapters:\n" + "\n".join(missing))
+
+
+def check_quiz_ids() -> None:
+    ids = [q["id"] for q in ALL_QUIZZES]
+    dupes = sorted({i for i in ids if ids.count(i) > 1})
+    if dupes:
+        raise SystemExit("Duplicate question ids: " + ", ".join(dupes))
+
+
+def task_counts() -> dict[str, int]:
+    counts = {t: 0 for t in TASKS}
+    for q in ALL_QUIZZES:
+        counts[q["task"]] += 1
+    return counts
+
+
+def task_table(domain: str, prefix: str) -> str:
+    counts = task_counts()
+    rows = []
+    for task, statement in TASKS.items():
+        if task[0] != domain:
+            continue
+        n = counts[task]
+        link = f'<a href="{prefix}practice/index.html?task={task}">{n} question{"s" if n != 1 else ""}</a>' if n else "—"
+        rows.append(f"<tr><td>Task {task}</td><td>{esc(statement)}</td><td class=\"count\">{link}</td></tr>")
+    return (
+        "<h2>Practice by task statement</h2>"
+        "<p>Every practice question on this site is tagged with the exam-guide task it tests. Open a task to drill only those.</p>"
+        '<div class="table-wrap"><table class="task-table"><thead><tr><th>Task</th><th>Official task statement</th><th>Practice</th></tr></thead>'
+        f"<tbody>{''.join(rows)}</tbody></table></div>"
+    )
+
+
+def practice_page() -> None:
+    prefix = "../"
+    counts = task_counts()
+    groups = []
+    for d, (short, name, weight, _) in DOMAINS.items():
+        n = sum(c for t, c in counts.items() if t[0] == d)
+        opts = [f'<option value="{d}">Domain {d} · {short} ({weight}%) — {n}</option>']
+        for task, statement in TASKS.items():
+            if task[0] == d:
+                opts.append(f'<option value="{task}">&nbsp;&nbsp;Task {task} {esc(statement)} — {counts[task]}</option>')
+        groups.append(f'<optgroup label="Domain {d} · {esc(name)}">{"".join(opts)}</optgroup>')
+    chapters = []
+    seen = set()
+    for q in ALL_QUIZZES:
+        if q["chapter"] in seen:
+            continue
+        seen.add(q["chapter"])
+        n = sum(1 for x in ALL_QUIZZES if x["chapter"] == q["chapter"])
+        chapters.append(f'<option value="{q["chapter"]}">{esc(q["chapter_title"])} — {n}</option>')
+
+    blocks = []
+    for q in ALL_QUIZZES:
+        link = f'<p class="q-from">From <a href="{prefix}{q["href"]}#{{qid}}">{esc(q["chapter_title"])}</a> · revise the chapter if you miss it.</p>'
+        blocks.append(decorate_quizzes(q["html"], prefix, from_link=link))
+
+    content = f"""
+    <h1>Practice questions</h1>
+    {pills([("domain", "Exam guide v1.1 tasks"), ("must", f"{len(ALL_QUIZZES)} questions")])}
+    <p class="lede">Every exam-style question from the Learn chapters and Compare pages in one place. Each one is tagged with the official task statement it tests. The options shuffle every time, so you learn the reason, not the letter.</p>
+    <div class="practice-bar" id="practice-filters">
+      <div class="filters-row">
+        <label>Domain or task <select name="domain"><option value="all">All domains — {len(ALL_QUIZZES)}</option>{''.join(groups)}</select></label>
+        <label>Chapter <select name="chapter"><option value="all">All chapters</option>{''.join(chapters)}</select></label>
+        <label>Show <select name="status"><option value="all">All questions</option><option value="new">Not tried yet</option><option value="missed">Missed last time</option></select></label>
+        <button class="q-btn" id="practice-shuffle" type="button">Shuffle order</button>
+        <span id="practice-count"></span>
+      </div>
+      <div class="quiz-score" id="quiz-score"></div>
+    </div>
+    <p id="practice-empty" hidden>No questions match these filters. Choose another domain, chapter, or “All questions”.</p>
+    <div id="practice-list">
+    {''.join(blocks)}
+    </div>
+    <div class="exam-tip"><strong class="label">How to use this page</strong> Answer, then read every option’s explanation, including the ones you didn’t pick. Results stay in this browser only, so “Missed last time” works on this device.</div>
+    """
+    write("practice/index.html", "Practice questions", "Exam / Practice questions", content)
 
 
 COMPARE = [
@@ -764,7 +947,11 @@ def compare_pages() -> None:
         if not path.exists():
             missing.append(str(path))
             continue
-        write(out, title, crumb, path.read_text(encoding="utf-8"))
+        html = path.read_text(encoding="utf-8")
+        for q in chapter_quizzes(src, html):
+            q.update(chapter="compare-" + src.removesuffix(".html"), chapter_title=title, href=out)
+            ALL_QUIZZES.append(q)
+        write(out, title, crumb, decorate_quizzes(html, rel_prefix(out)))
     if missing:
         raise SystemExit("Missing compare pages:\n" + "\n".join(missing))
 
@@ -800,9 +987,11 @@ def main() -> None:
     generate_catalog_js()
     homepage()
     exam_overview()
-    domain_pages()
     learn_chapters()
     compare_pages()
+    check_quiz_ids()
+    practice_page()
+    domain_pages()
     sinhala()
     print(f"Wrote site into {SITE}")
 

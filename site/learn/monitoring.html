@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a class="active" href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -97,7 +97,7 @@ flowchart LR
     <tr><td>Insights</td><td>Unusual API activity patterns</td><td>Optional</td></tr>
   </tbody>
 </table></div>
-<p>Use a multi-Region trail (or organization trail) to S3 for long-term, immutable-ish storage. Turn on log file integrity validation when the stem cares about tampering. Query with Athena on the S3 files, or CloudTrail Lake.</p>
+<p>Use a multi-Region trail (or organization trail) to S3 for long-term, immutable-ish storage. Turn on log file integrity validation when the stem cares about tampering. Query the S3 files with Athena. (CloudTrail Lake did the same as a managed store, but AWS closed it to new customers on May 31, 2026.)</p>
 
 <h2>Near-real-time warnings on bad API calls (classic SAA pattern)</h2>
 <p>Weekly Athena reports on S3 CloudTrail files answer “what happened last week.” They do <strong>not</strong> warn you while an attack is still running. For <strong>near-real-time</strong> alerts on illegal or failed API calls, AWS’s simple documented path is:</p>
@@ -154,46 +154,41 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — who terminated?</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">An instance disappeared. Security asks which IAM principal called TerminateInstances yesterday.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> CloudWatch CPU graphs. They show load, not identity.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> CloudTrail event history (or the trail’s S3 logs / Athena).</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> VPC Flow Logs alone — they show IP traffic, not the AWS API caller.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Config recorder without CloudTrail — Config knows configuration state, not the full API “who.”</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — memory alarm</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Scale the ASG when memory exceeds 70%. Instances already have detailed monitoring enabled.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Alarm on the default MemoryUtilization metric — it does not exist by default.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Install CloudWatch Agent, publish memory metric, alarm → ASG.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> CloudTrail Insights on RunInstances.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Only enable Synthetics canaries.</div>
-</div>
+<div class="case quiz" id="q-monitoring-1" data-task="1.3"><div class="q-head"><h3>Question 1 · who terminated the instance</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
+  <p class="stem">An EC2 instance was terminated yesterday, and the security team needs to know which IAM principal called <code>TerminateInstances</code>. Which service provides this information?</p>
+  <div class="opt lose"><p class="choice">Amazon CloudWatch metrics for the instance.</p><p class="why">Metrics show values such as CPU over time, not who made an API call.</p></div>
+  <div class="opt win"><p class="choice">AWS CloudTrail event history, or the trail’s log files in S3.</p><p class="why">CloudTrail records every management API call with the caller’s identity, source IP address, and time. Event history keeps 90 days of management events.</p></div>
+  <div class="opt lose"><p class="choice">VPC Flow Logs for the instance’s subnet.</p><p class="why">Flow Logs record IP traffic metadata, not AWS API calls or who made them.</p></div>
+  <div class="opt lose"><p class="choice">AWS Config configuration history for the instance.</p><p class="why">Config records how a resource’s configuration changed. It links to CloudTrail for the “who”, but it isn’t the API audit log.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — long-term API logs</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Auditors need seven years of management API history across all Regions, queryable with SQL.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Rely on the console’s 90-day Event history only.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Multi-Region (or org) trail to S3, then Athena (or CloudTrail Lake).</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> CloudWatch metrics retention settings.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Enable only S3 data events and skip management events.</div>
-</div>
+<div class="case quiz" id="q-monitoring-2" data-task="3.2"><div class="q-head"><h3>Question 2 · scaling on memory</h3><a class="q-task" href="../practice/index.html?task=3.2" title="Task 3.2: Design high-performing and elastic compute solutions. Open every question for this task.">Task 3.2 · Performance</a></div>
+  <p class="stem">An Auto Scaling group must scale out when memory use on its EC2 instances goes above 70%. Detailed monitoring is already turned on. What should a solutions architect do?</p>
+  <div class="opt lose"><p class="choice">Create an alarm on the EC2 <code>MemoryUtilization</code> metric and attach it to a scaling policy.</p><p class="why">EC2 doesn’t publish a memory metric by default, so there’s nothing to alarm on.</p></div>
+  <div class="opt win"><p class="choice">Install the CloudWatch agent to publish memory use as a custom metric, and scale on that metric.</p><p class="why">The agent collects operating-system metrics such as memory and disk use, which the hypervisor can’t see.</p></div>
+  <div class="opt lose"><p class="choice">Turn on CloudTrail Insights to detect unusual <code>RunInstances</code> activity.</p><p class="why">CloudTrail Insights spots unusual API call volumes. It knows nothing about memory.</p></div>
+  <div class="opt lose"><p class="choice">Rely on detailed monitoring, which already includes memory metrics.</p><p class="why">Detailed monitoring sends the same default metrics every minute instead of every five, and memory isn’t one of them.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 4 — illegal API burst, near-real-time warning</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">While consolidating weekly logs, a team finds an unusually large number of illegal AWS API queries. No outage this time. Management wants an automated solution that triggers <strong>near-real-time warnings</strong> if it happens again.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Trusted Advisor Service Limits → CloudWatch alarm. That tracks <em>quota</em> exhaustion, not unauthorized/illegal API calls.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Athena on CloudTrail S3 + QuickSight dashboards. That is the weekly report style that already found the issue — not near-real-time alerts.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> CloudTrail → Kinesis, then alarm on <em>Kinesis stream-level metrics</em> → Lambda. Stream metrics do not count AccessDenied inside event JSON. The pipeline is also heavier than needed.</div>
-  <div class="opt win"><strong class="tag">D — correct</strong> CloudWatch metric filter on CloudTrail logs (match the error codes to track) → alarm on that metric’s rate → SNS to the team.</div>
-  <p>Decode the stem: source of truth = CloudTrail; requirement = near real time + warning = alarm + SNS; “illegal API” = filter on error fields, not on quota or on stream throughput.</p>
-</div>
+<div class="case quiz" id="q-monitoring-3" data-task="1.3"><div class="q-head"><h3>Question 3 · seven years of API history</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
+  <p class="stem">Auditors require seven years of management API history from every AWS Region, and they want to query it with SQL. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Rely on the CloudTrail event history in the console.</p><p class="why">Event history keeps only 90 days of events.</p></div>
+  <div class="opt win"><p class="choice">Create a multi-Region trail (or an organization trail) that delivers logs to an S3 bucket kept for seven years, and query the logs with Amazon Athena.</p><p class="why">A trail stores the logs in S3 for as long as you keep them, and Athena runs SQL directly on the log files.</p></div>
+  <div class="opt lose"><p class="choice">Configure CloudWatch to keep metrics for seven years.</p><p class="why">Metrics are numbers such as CPU, not API records, and CloudWatch keeps metrics for at most 15 months.</p></div>
+  <div class="opt lose"><p class="choice">Create a trail that records only S3 data events.</p><p class="why">Data events cover object-level actions such as GetObject. The auditors asked for management events.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-monitoring-4" data-task="1.2"><div class="q-head"><h3>Question 4 · warning on unauthorized API calls</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
+  <p class="stem">While reviewing weekly logs, a team finds a burst of unauthorized AWS API calls. There was no outage this time, but management wants an automated solution that sends near-real-time warnings if it happens again. Which solution meets this requirement with the LEAST effort?</p>
+  <div class="opt lose"><p class="choice">Use the Trusted Advisor service limits check with a CloudWatch alarm.</p><p class="why">That check tracks how close you are to service quotas, not unauthorized API calls.</p></div>
+  <div class="opt lose"><p class="choice">Query the CloudTrail logs in S3 with Amazon Athena and build Amazon Quick dashboards.</p><p class="why">That’s the weekly reporting that found the problem. It isn’t a near-real-time warning.</p></div>
+  <div class="opt lose"><p class="choice">Stream CloudTrail events to Kinesis Data Streams and alarm on the stream’s metrics with a Lambda function.</p><p class="why">Stream metrics measure the stream’s own throughput and don’t count AccessDenied errors inside the events. The pipeline is also heavier than needed.</p></div>
+  <div class="opt win"><p class="choice">Send CloudTrail to CloudWatch Logs, create a metric filter for the error codes to watch, alarm on that metric, and notify the team through Amazon SNS.</p><p class="why">The metric filter counts matching events as they arrive, the alarm fires on a spike, and SNS sends the warning, all with managed features and no code.</p></div>
+  <div class="q-note"><p>Decode the stem: the source of truth is CloudTrail, “near-real-time warning” means an alarm plus SNS, and “unauthorized calls” means filtering on error codes. See <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/send-cloudtrail-events-to-cloudwatch-logs.html" target="_blank" rel="noopener">Sending CloudTrail events to CloudWatch Logs</a>.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Detailed monitoring ≠ memory.</strong> It changes default metric frequency, not which OS metrics exist.</p>
@@ -228,6 +223,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

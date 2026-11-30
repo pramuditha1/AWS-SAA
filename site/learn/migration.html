@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a class="active" href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -105,7 +105,7 @@ flowchart LR
 
 <h2>Use case 3 — large filesystem migrate</h2>
 <p><strong>Need:</strong> 80 TB NAS → S3; network is too slow for the deadline.</p>
-<p><strong>Design:</strong> Snowball/Snowball Edge (or Snowmobile at extreme scale). Use DataSync when the pipe is good enough for online transfer.</p>
+<p><strong>Design:</strong> Snowball Edge, several devices in parallel for petabytes. Use DataSync when the pipe is good enough for online transfer. (Snowmobile is retired, and Snowball Edge is closed to new customers since November 2025; the exam guide still lists the Snow Family.)</p>
 
 <h2>How to choose</h2>
 <div class="table-wrap"><table>
@@ -122,35 +122,42 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — RTO minutes</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">RPO of seconds and RTO of a few minutes. Budget allows a small always-on copy in a second Region.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Backup and restore only — RTO is hours.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Pilot light with cold app tier and long AMI launch if the stem’s RTO is a few minutes and they already fund a running mini-stack.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Warm standby: functional scaled-down environment, scale out + Route 53 failover on disaster.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Multi-AZ in one Region only — does not cover Regional failure.</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — heterogeneous DB</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">SQL Server on-premises must become Aurora MySQL with almost no cutover window.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> DMS alone without schema conversion planning — engines differ.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> SCT to convert schema + DMS full load and CDC, then cut over.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> MGN for the database host only — still SQL Server, not Aurora MySQL.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Snowball with a weekend outage when they forbade downtime.</div>
-</div>
+<div class="case quiz" id="q-migration-1" data-task="2.2"><div class="q-head"><h3>Question 1 · DR with an RTO of minutes</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">A company needs disaster recovery in a second Region with an RPO of seconds and an RTO of a few minutes. The budget allows a small, always-running copy of the application in the second Region, but not a full-size copy. Which DR strategy meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Backup and restore.</p><p class="why">Restoring backups and building the stack takes hours, and the RPO is the time since the last backup.</p></div>
+  <div class="opt lose"><p class="choice">Pilot light, with only the database replicated and the application tier launched after a disaster.</p><p class="why">Launching and scaling the application tier from nothing usually takes longer than a few minutes.</p></div>
+  <div class="opt win"><p class="choice">Warm standby: a scaled-down but fully working copy that scales out, with Route 53 failover switching traffic during a disaster.</p><p class="why">The stack is already running, so failover is mostly scaling out and switching DNS, and continuous replication keeps the RPO in seconds.</p></div>
+  <div class="opt lose"><p class="choice">Multi-AZ deployments in the primary Region only.</p><p class="why">Multi-AZ protects against an AZ failure, not against losing the whole Region.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html" target="_blank" rel="noopener">Disaster recovery options in the cloud</a>.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — rehost servers</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Hundreds of VMs must move with minimal change; continuous block replication until cutover.</p>
-  <div class="opt win"><strong class="tag">A — correct</strong> AWS Application Migration Service (MGN).</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> DMS — databases, not general VMs.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Only AMI import once with weeks of freeze.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> AppFlow.</div>
-</div>
+<div class="case quiz" id="q-migration-2" data-task="4.3"><div class="q-head"><h3>Question 2 · changing database engines without downtime</h3><a class="q-task" href="../practice/index.html?task=4.3" title="Task 4.3: Design cost-optimized database solutions. Open every question for this task.">Task 4.3 · Cost</a></div>
+  <p class="stem">An on-premises SQL Server database must move to Aurora MySQL with almost no cutover window. Which approach meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Use AWS DMS alone for a full load, without converting the schema first.</p><p class="why">The engines differ, so tables, procedures, and data types must be converted before DMS loads data into them.</p></div>
+  <div class="opt win"><p class="choice">Convert the schema with AWS SCT (or DMS Schema Conversion), then run AWS DMS with a full load plus change data capture (CDC), and cut over when replication lag is near zero.</p><p class="why">SCT handles the engine change, and CDC keeps the target in sync while the source stays online, so the cutover window is tiny.</p></div>
+  <div class="opt lose"><p class="choice">Use AWS Application Migration Service to replicate the database server.</p><p class="why">That moves the server as it is, so it’s still SQL Server on EC2, not Aurora MySQL.</p></div>
+  <div class="opt lose"><p class="choice">Copy the database to a Snowball Edge device during a weekend outage and import it into Aurora.</p><p class="why">A weekend outage breaks the near-zero cutover requirement.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-migration-3" data-task="2.1"><div class="q-head"><h3>Question 3 · moving hundreds of servers as they are</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
+  <p class="stem">Hundreds of on-premises virtual machines must move to AWS with minimal changes. Their disks must replicate continuously until a short cutover. Which service meets these requirements?</p>
+  <div class="opt win"><p class="choice">AWS Application Migration Service (AWS MGN).</p><p class="why">MGN replicates servers at the block level continuously and launches them as EC2 instances at cutover. It’s the standard rehost (lift-and-shift) tool.</p></div>
+  <div class="opt lose"><p class="choice">AWS Database Migration Service (AWS DMS).</p><p class="why">DMS migrates databases, not whole servers.</p></div>
+  <div class="opt lose"><p class="choice">VM Import/Export, importing each VM once during a freeze of several weeks.</p><p class="why">A one-time import means a long freeze and no continuous replication.</p></div>
+  <div class="opt lose"><p class="choice">AWS DataSync.</p><p class="why">DataSync copies files and objects, not bootable server disks.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-migration-4" data-task="1.3"><div class="q-head"><h3>Question 4 · backups that ransomware can’t delete</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
+  <p class="stem">A company uses AWS Backup for EBS volumes and RDS databases. After a ransomware scare, it wants backups that nobody can delete before their retention ends, including administrators in the production account, plus a copy outside the production account. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Turn on S3 versioning for the bucket where AWS Backup stores data.</p><p class="why">AWS Backup keeps recovery points in backup vaults, not in a bucket you manage, and versioning doesn’t stop deletion by an administrator.</p></div>
+  <div class="opt win"><p class="choice">Apply AWS Backup Vault Lock in compliance mode, and copy recovery points to a vault in a separate backup account.</p><p class="why">Vault Lock in compliance mode stops anyone from deleting recovery points or shortening retention, and a cross-account copy survives a compromised production account.</p></div>
+  <div class="opt lose"><p class="choice">Use an IAM policy that denies <code>backup:DeleteRecoveryPoint</code> to all users.</p><p class="why">An administrator in the account can change or remove the policy.</p></div>
+  <div class="opt lose"><p class="choice">Take manual snapshots and tag them as protected.</p><p class="why">Tags don’t prevent deletion.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html" target="_blank" rel="noopener">AWS Backup Vault Lock</a>.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>HA ≠ DR.</strong> Multi-AZ protects against AZ failure. Regional DR needs another Region.</p>
@@ -182,6 +189,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

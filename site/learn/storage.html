@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a class="active" href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -117,11 +117,13 @@ flowchart LR
 <p><strong>EFS (Regional)</strong> is the Linux Multi-AZ shared folder. Mount from EC2, containers, or Lambda in the VPC. It is not a Windows file server and does not speak native SMB/AD the way FSx for Windows does. One Zone EFS is cheaper and dies with that AZ. Encryption at rest is KMS; TLS on the mount for in transit. EFS Replication to another Region is DR — Regional EFS itself is already HA inside the Region.</p>
 <p><strong>FSx for Windows File Server</strong> joins Active Directory, understands Windows ACLs, and serves SMB. Use it for Windows home directories and lift-and-shift Windows shares. Single-AZ or Multi-AZ.</p>
 <p><strong>FSx for Lustre</strong> is for HPC/ML scratch or persistent high throughput, often linked to an S3 data lake. Wrong for ordinary CMS home directories.</p>
+<p><strong>FSx for NetApp ONTAP</strong> serves the same data over NFS, SMB, and iSCSI, with NetApp snapshots, clones, and SnapMirror replication. Pick it when a company runs NetApp on premises or when Linux and Windows clients must share one dataset. <strong>FSx for OpenZFS</strong> is a managed ZFS file system over NFS for moving Linux ZFS or NFS servers that need very low latency and snapshots.</p>
 
 <h2>Hybrid: present, copy, or ship</h2>
 <p><strong>Storage Gateway</strong> presents NFS/SMB (File), iSCSI (Volume), or a virtual tape library (Tape) while data lives in AWS (or snapshots to AWS). Ongoing hybrid access — not a one-shot migration tool.</p>
 <p><strong>DataSync</strong> copies over the network with checksums and schedules. Online migration or sync to S3, EFS, or FSx. Not a user-facing file share.</p>
 <p><strong>Snow</strong> ships a device when the network cannot finish in time. Data lands in S3; use lifecycle if you wanted Glacier classes. There is no “Snow directly into Glacier” path on the exam story.</p>
+<div class="exam-tip"><strong class="label">Real world vs exam</strong> AWS closed Snowball Edge to new customers on November 7, 2025, and Snowcone and Snowmobile are retired. The exam guide still lists the Snow Family, so keep the pattern: <em>the network can’t finish in time → ship a device → data lands in S3</em>. For new real projects AWS points to DataSync, or Data Transfer Terminal for physical transfers. See <a href="https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html" target="_blank" rel="noopener">Snowball Edge availability change</a>.</div>
 
 <div class="doc-figure">
   <div class="mermaid">
@@ -161,6 +163,8 @@ flowchart LR
     <tr><td>Linux fleet, same files, two AZs</td><td>Regional EFS</td><td>EBS Multi-Attach</td></tr>
     <tr><td>Windows SMB + AD ACLs</td><td>FSx for Windows</td><td>EFS</td></tr>
     <tr><td>HPC/ML next to S3 lake</td><td>FSx for Lustre</td><td>Windows home-drive design</td></tr>
+    <tr><td>NetApp on premises; same data over NFS and SMB (and iSCSI)</td><td>FSx for NetApp ONTAP</td><td>Two separate file systems kept in sync</td></tr>
+    <tr><td>Move a Linux ZFS/NFS server as is</td><td>FSx for OpenZFS</td><td>FSx for Windows</td></tr>
     <tr><td>Encrypt existing unencrypted EBS</td><td>Snapshot → copy with KMS → new volume</td><td>In-place “tick encrypt”</td></tr>
     <tr><td>Highest IOPS, rebuildable data</td><td>Instance store (or Lustre scratch)</td><td>Paying io2 for throwaway shuffle</td></tr>
     <tr><td>Live hybrid NFS/SMB to S3</td><td>Storage Gateway File</td><td>DataSync alone as the mount</td></tr>
@@ -169,36 +173,50 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — shared files, two AZs, Linux</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A CMS runs on Amazon Linux Auto Scaling in two AZs. Every instance must read and write the same upload directory. Files must survive instance replace and one AZ loss. Windows is not in use. Reasonable cost.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> io2 Multi-Attach to all instances.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Instance store on each node plus cron rsync.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Regional EFS mounted over NFS; lifecycle toward IA for cold files.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> FSx for Windows Multi-AZ mounted with SMB on Linux.</div>
-  <p>Multi-Attach is same-AZ only and needs a cluster file system. Regional EFS is the documented Linux Multi-AZ share. See <a href="https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html" target="_blank" rel="noopener">What is Amazon EFS?</a>.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — encrypt EBS after the fact</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Postgres on one EC2 has an unencrypted 2 TB gp3 volume in <code>eu-west-1a</code>. Compliance needs a customer-managed KMS key. Peak is 12,000 IOPS (gp3 is fine). Short planned cut-over is OK. Keep incremental backups.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Enable default EBS encryption and reboot.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Detach the volume, tick encrypt, reattach.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Snapshot → copy with CMK encryption → new volume in the same AZ → swap; continue snapshot backups of the new volume.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Move the data directory to EFS for “free Multi-AZ.”</div>
-</div>
+<div class="case quiz" id="q-storage-1" data-task="3.1"><div class="q-head"><h3>Question 1 · shared files for a Linux fleet</h3><a class="q-task" href="../practice/index.html?task=3.1" title="Task 3.1: Determine high-performing and/or scalable storage solutions. Open every question for this task.">Task 3.1 · Performance</a></div>
+  <p class="stem">A content management system runs on Amazon Linux EC2 instances in an Auto Scaling group across two Availability Zones. Every instance must read and write the same upload directory, and the files must survive instance replacement and the loss of one AZ. Which storage solution meets these requirements MOST cost-effectively?</p>
+  <div class="opt lose"><p class="choice">An io2 EBS volume with Multi-Attach enabled, attached to every instance.</p><p class="why">Multi-Attach works only within one AZ, needs a cluster-aware file system, and is limited to 16 instances.</p></div>
+  <div class="opt lose"><p class="choice">Instance store volumes on each instance, kept in sync by a scheduled rsync job.</p><p class="why">Instance store data is lost when an instance stops or is replaced, and scheduled syncs leave instances out of date.</p></div>
+  <div class="opt win"><p class="choice">An Amazon EFS Regional file system mounted over NFS by every instance, with a lifecycle policy that moves cold files to EFS Infrequent Access.</p><p class="why">EFS is the managed shared Linux file system that spans AZs, and lifecycle tiering cuts the cost of files nobody opens.</p></div>
+  <div class="opt lose"><p class="choice">Amazon FSx for Windows File Server in Multi-AZ mode, mounted over SMB on the Linux instances.</p><p class="why">It’s a Windows file server built around SMB and Active Directory, and it costs more than EFS for a Linux-only fleet.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html" target="_blank" rel="noopener">What is Amazon EFS?</a></p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — present versus copy versus ship</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A factory has 120 TB on NFS. Engineers must keep the NFS mount for six months. AWS needs a durable copy for SageMaker. 1 Gbps Direct Connect exists (partly used). Filer lease ends in eight months.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Snowball this week, shut the filer, read from the S3 console.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> One DataSync run tonight, then mount S3 with a FUSE client.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> File Gateway (and/or scheduled DataSync) so NFS stays available while objects land in S3; Snow only if the network cannot finish.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Volume Gateway cached mode with iSCSI on the Linux workstations.</div>
-</div>
+<div class="case quiz" id="q-storage-2" data-task="1.3"><div class="q-head"><h3>Question 2 · encrypting an existing EBS volume</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
+  <p class="stem">A PostgreSQL database on one EC2 instance uses an unencrypted 2 TB gp3 EBS volume in eu-west-1a. Compliance now requires encryption with a customer managed KMS key. A short planned outage is acceptable. Which approach meets the requirement?</p>
+  <div class="opt lose"><p class="choice">Turn on EBS encryption by default for the account and Region, then reboot the instance.</p><p class="why">Encryption by default only applies to volumes created afterward. The existing volume stays unencrypted.</p></div>
+  <div class="opt lose"><p class="choice">Stop the instance, detach the volume, turn on encryption for the volume, and reattach it.</p><p class="why">EBS has no setting that encrypts an existing volume in place.</p></div>
+  <div class="opt win"><p class="choice">Create a snapshot, copy it with encryption under the customer managed key, create a new volume from the copy in eu-west-1a, and swap it in during the outage.</p><p class="why">This is the documented path. Copying a snapshot with encryption produces an encrypted snapshot, and every volume created from it is encrypted.</p></div>
+  <div class="opt lose"><p class="choice">Move the database data directory to an encrypted Amazon EFS file system.</p><p class="why">That redesigns the storage instead of encrypting the volume, and a shared network file system is a poor fit for one database’s data files.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-storage-3" data-task="3.5"><div class="q-head"><h3>Question 3 · keep NFS working while data moves to S3</h3><a class="q-task" href="../practice/index.html?task=3.5" title="Task 3.5: Determine high-performing data ingestion and transformation solutions. Open every question for this task.">Task 3.5 · Performance</a></div>
+  <p class="stem">A factory stores 120 TB on an on-premises NFS file server. Engineers need NFS access to the files for at least six more months, and the data must also be stored durably in Amazon S3 for machine learning. A 1 Gbps AWS Direct Connect link has spare capacity. The file server’s lease ends in eight months. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Order a Snowball Edge device, copy the data, and turn off the file server when the device ships.</p><p class="why">Engineers would lose their NFS share, and the network link can move 120 TB well before the deadline.</p></div>
+  <div class="opt lose"><p class="choice">Run AWS DataSync once to copy the data to S3, then have engineers mount the bucket with a FUSE client.</p><p class="why">A single copy misses later changes, and a FUSE mount over S3 isn’t a supported replacement for an NFS file server.</p></div>
+  <div class="opt win"><p class="choice">Use AWS DataSync to copy the existing files to S3, and deploy Amazon S3 File Gateway so engineers mount an NFS share whose files are stored as S3 objects.</p><p class="why">DataSync moves the data over the network with integrity checks. File Gateway keeps an NFS share for engineers, backed by S3, so the old server can retire before the lease ends.</p></div>
+  <div class="opt lose"><p class="choice">Deploy Volume Gateway in cached mode and connect the Linux workstations over iSCSI.</p><p class="why">Volume Gateway presents block volumes, not an NFS share, and the data isn’t stored as S3 objects that ML tools can read.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-storage-4" data-task="3.1"><div class="q-head"><h3>Question 4 · a very demanding database volume</h3><a class="q-task" href="../practice/index.html?task=3.1" title="Task 3.1: Determine high-performing and/or scalable storage solutions. Open every question for this task.">Task 3.1 · Performance</a></div>
+  <p class="stem">A self-managed database on Amazon EC2 needs very high sustained IOPS with consistent sub-millisecond latency. The volume must be designed for 99.999% durability and keep its data when the instance stops. Which storage meets these requirements?</p>
+  <div class="opt lose"><p class="choice">A gp3 volume with its IOPS raised to the maximum.</p><p class="why">gp3 is general purpose SSD designed for 99.8–99.9% durability, so it misses the five-nines requirement.</p></div>
+  <div class="opt win"><p class="choice">An io2 Block Express EBS volume.</p><p class="why">io2 Block Express is the EBS type for the most demanding databases: the highest IOPS per volume, sub-millisecond latency, and 99.999% durability.</p></div>
+  <div class="opt lose"><p class="choice">An st1 Throughput Optimized HDD volume.</p><p class="why">HDD volumes suit large sequential reads such as logs, not random database I/O.</p></div>
+  <div class="opt lose"><p class="choice">NVMe instance store volumes in RAID 0.</p><p class="why">Very fast, but the data is lost when the instance stops or the host fails.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html" target="_blank" rel="noopener">Amazon EBS volume types</a>.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-storage-5" data-task="3.1"><div class="q-head"><h3>Question 5 · HPC on a dataset in S3</h3><a class="q-task" href="../practice/index.html?task=3.1" title="Task 3.1: Determine high-performing and/or scalable storage solutions. Open every question for this task.">Task 3.1 · Performance</a></div>
+  <p class="stem">An HPC job on hundreds of EC2 instances must read a 200 TB dataset stored in Amazon S3 with very high parallel throughput and write its results back to S3. Which storage solution fits BEST?</p>
+  <div class="opt lose"><p class="choice">Amazon EFS mounted by every instance, with the dataset copied in first.</p><p class="why">EFS is a general-purpose shared file system. It has no built-in link to S3 and isn’t designed for this level of parallel HPC throughput.</p></div>
+  <div class="opt win"><p class="choice">Amazon FSx for Lustre linked to the S3 bucket.</p><p class="why">Lustre is a parallel file system built for HPC. Linked to S3, it loads objects as files when they’re first read and can export results back to the bucket.</p></div>
+  <div class="opt lose"><p class="choice">One io2 EBS volume with Multi-Attach shared by all the instances.</p><p class="why">Multi-Attach supports at most 16 instances in one AZ and needs a cluster-aware file system.</p></div>
+  <div class="opt lose"><p class="choice">Amazon FSx for Windows File Server.</p><p class="why">It serves Windows SMB shares, not a parallel file system for HPC on Linux.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>EBS is AZ-locked; snapshots are regional.</strong> Mobility always goes through a snapshot (and copy for another Region).</p>
@@ -239,6 +257,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

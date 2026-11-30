@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a class="active" href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -65,7 +65,7 @@
 
 <p><strong>Durability vs availability</strong> — Durability means “will the object still exist next year?” Multi-AZ classes are designed for <strong>11 nines</strong> of durability. Availability means “can I GET it right now?” An AZ network blip can hurt availability without destroying the object.</p>
 <p><strong>Storage class</strong> — a per-object setting that trades price, retrieval time, and AZ behavior. Standard for frequent access; Intelligent-Tiering when access is unknown; IA and Glacier classes when you read less often or can wait.</p>
-<p><strong>Multipart upload</strong> — required above 5 GB (max object is 5 TB). AWS also recommends it above ~100 MB so failed parts retry without restarting the whole upload.</p>
+<p><strong>Multipart upload</strong> — required above 5 GB, because a single PUT tops out at 5 GB. The maximum object size is 50 TB (raised from 5 TB in December 2025; older practice questions still say 5 TB). AWS also recommends it above ~100 MB so failed parts retry without restarting the whole upload.</p>
 
 <h2>How traffic reaches a bucket (from AWS docs)</h2>
 <p>Applications call the S3 API. From a private subnet you usually want traffic to stay on the AWS network. The cheap path for same-Region S3 is a <strong>gateway VPC endpoint</strong> — a route-table prefix list with no hourly charge.</p>
@@ -166,38 +166,41 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — class that survives the constraints</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Master videos cannot be recreated (~4 GB) and are read several times a week. Thumbnails can be regenerated. Masters must survive AZ failure. Finance wants the lowest storage cost that still meets those rules.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Masters and thumbnails in One Zone-IA.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Masters in Glacier Flexible Retrieval; thumbnails in Standard.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Masters in Standard (or Intelligent-Tiering if access varies); thumbnails in One Zone-IA. No Reduced Redundancy.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Both in Standard-IA because it is multi-AZ and cheaper than Standard.</div>
-  <p>A fails AZ loss on masters. B fails weekly editor reads (restore delay). D charges retrieval fees for frequent access. C meets every constraint first.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — private path without burning money</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">EC2 in private subnets in two AZs must GetObject and PutObject against a same-Region bucket. No internet gateway today. Security forbids the public internet. Lowest ongoing cost. No on-premises private-IP requirement.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Add IGW + NAT Gateway; send S3 through NAT.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Interface VPC endpoint for S3 in both AZs.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Gateway VPC endpoint for S3 on the private route tables; optional <code>aws:SourceVpce</code> on the bucket policy.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Transfer Acceleration from the instances.</div>
-  <p>A violates “no public internet” and costs hourly. B works but bills per AZ. D is for distant clients and still uses public endpoints. C is the free same-Region path.</p>
-</div>
+<div class="case quiz" id="q-s3-1" data-task="4.1"><div class="q-head"><h3>Question 1 · storage classes that meet every rule</h3><a class="q-task" href="../practice/index.html?task=4.1" title="Task 4.1: Design cost-optimized storage solutions. Open every question for this task.">Task 4.1 · Cost</a></div>
+  <p class="stem">A video company stores 4 GB master files that can’t be recreated; editors read them several times a week. It also stores thumbnails that are read rarely and can be regenerated at any time. The masters must survive the loss of an Availability Zone. Which storage plan has the LOWEST cost that meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Store the masters and the thumbnails in S3 One Zone-IA.</p><p class="why">One Zone-IA keeps data in a single AZ, so the irreplaceable masters could be lost with that AZ.</p></div>
+  <div class="opt lose"><p class="choice">Store the masters in S3 Glacier Flexible Retrieval and the thumbnails in S3 Standard.</p><p class="why">Every read of a master would need a restore that takes minutes to hours, which doesn’t fit weekly editing.</p></div>
+  <div class="opt win"><p class="choice">Store the masters in S3 Standard and the thumbnails in S3 One Zone-IA.</p><p class="why">Standard keeps the masters in at least three AZs with no retrieval fee for frequent reads. One Zone-IA is fine for rarely read data you can regenerate.</p></div>
+  <div class="opt lose"><p class="choice">Store the masters and the thumbnails in S3 Standard-IA.</p><p class="why">Standard-IA charges per GB retrieved. Reading 4 GB masters several times a week costs more in retrieval fees than it saves in storage.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — immutability root cannot undo</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A bank must keep trade records seven years. Objects must be impossible to delete or overwrite — including by administrators and root. E-discovery holds must persist after the seven-year date if a case is still open.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Versioning + MFA Delete; give root to compliance.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Object Lock Governance mode for seven years.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Object Lock Compliance mode for seven years, plus legal holds for e-discovery. Versioning comes with Object Lock.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> CRR to another account and deny DeleteObject in identity policies.</div>
-  <p>A still lets root delete with MFA. B is bypassable. D can be changed by an admin. C matches Compliance-mode WORM plus legal hold.</p>
-</div>
+<div class="case quiz" id="q-s3-2" data-task="1.2"><div class="q-head"><h3>Question 2 · browser uploads to a private bucket</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
+  <p class="stem">A web application lets customers upload files of up to 2 GB directly from their browsers to a private S3 bucket. The bucket must stay private, the browser must never hold long-term AWS credentials, and each upload permission must expire after 15 minutes. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Allow <code>s3:PutObject</code> for any principal in the bucket policy and keep the bucket name secret.</p><p class="why">Anyone who learns the name could upload, and the bucket is no longer private.</p></div>
+  <div class="opt lose"><p class="choice">Embed the access key of an IAM user that has <code>s3:PutObject</code> permission in the web application’s JavaScript.</p><p class="why">Anyone can read the key from the page source and keep using it indefinitely.</p></div>
+  <div class="opt win"><p class="choice">Have the backend, which runs with an IAM role, generate a presigned PUT URL that expires after 15 minutes, and have the browser upload to that URL.</p><p class="why">The URL is signed with the backend’s permissions and stops working when it expires, so the bucket stays private and no credentials reach the browser.</p></div>
+  <div class="opt lose"><p class="choice">Turn on S3 Transfer Acceleration and give the browser the accelerated endpoint.</p><p class="why">Transfer Acceleration speeds up long-distance uploads, but it doesn’t grant permission to upload.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-s3-3" data-task="1.3"><div class="q-head"><h3>Question 3 · records nobody can delete</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
+  <p class="stem">A bank must keep trade records in Amazon S3 for 7 years. During that time nobody, including administrators and the root user, may delete or overwrite them. If a legal case is still open when the 7 years end, the affected records must stay protected until the case closes. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Turn on versioning with MFA Delete and give the root user’s MFA device to the compliance team.</p><p class="why">The root user can still delete versions by using MFA, and nothing enforces the 7-year retention.</p></div>
+  <div class="opt lose"><p class="choice">Use S3 Object Lock in governance mode with a 7-year retention period.</p><p class="why">Users with the <code>s3:BypassGovernanceRetention</code> permission can delete objects in governance mode.</p></div>
+  <div class="opt win"><p class="choice">Use S3 Object Lock in compliance mode with a 7-year retention period, and place legal holds on records tied to open cases.</p><p class="why">In compliance mode nobody, not even root, can delete the object version or shorten its retention. A legal hold has no end date and stays until someone removes it.</p></div>
+  <div class="opt lose"><p class="choice">Replicate the bucket to another account with Cross-Region Replication, and deny <code>s3:DeleteObject</code> in IAM policies.</p><p class="why">An administrator can edit or remove those IAM policies, so nothing truly prevents deletion.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html" target="_blank" rel="noopener">S3 Object Lock</a>.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-s3-4" data-task="4.1"><div class="q-head"><h3>Question 4 · unpredictable access, lower cost</h3><a class="q-task" href="../practice/index.html?task=4.1" title="Task 4.1: Design cost-optimized storage solutions. Open every question for this task.">Task 4.1 · Cost</a></div>
+  <p class="stem">A company stores millions of S3 objects, most larger than 1 MB. Access is unpredictable: some objects are read daily, others go untouched for months. The company wants storage costs to drop automatically, with no retrieval fees and no lifecycle tuning. Which storage class should it use?</p>
+  <div class="opt lose"><p class="choice">S3 Standard-IA for all objects.</p><p class="why">Objects that turn out to be popular would pay a retrieval fee on every read.</p></div>
+  <div class="opt win"><p class="choice">S3 Intelligent-Tiering.</p><p class="why">It moves each object between access tiers based on that object’s own access, with no retrieval fees. A small monitoring fee applies per object, and objects under 128 KB aren’t moved.</p></div>
+  <div class="opt lose"><p class="choice">S3 One Zone-IA for all objects.</p><p class="why">It keeps data in one AZ and still charges retrieval fees on every read.</p></div>
+  <div class="opt lose"><p class="choice">A lifecycle rule that moves every object to S3 Glacier Flexible Retrieval after 30 days.</p><p class="why">Objects that are read daily would need a restore that takes minutes to hours, plus retrieval fees.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Meet every constraint, then optimize cost.</strong> Millisecond reads kill Deep Archive. AZ-failure tolerance kills One Zone-IA for the only copy. Region failure needs CRR — Multi-AZ is not DR.</p>
@@ -241,6 +244,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({

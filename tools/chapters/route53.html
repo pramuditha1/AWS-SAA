@@ -228,47 +228,47 @@ flowchart LR
 </div>
 <p>Start from <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html" target="_blank" rel="noopener">What is Route 53 Resolver?</a></p>
 
-<h2>Case study 1 — apex to CloudFront</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">You own <code>example.com</code> in a Route 53 public hosted zone. You want HTTPS for the apex and <code>www</code>, global caching, origin in S3. What works?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> CNAME at <code>example.com</code> to the CloudFront domain. CNAME is not allowed at the apex.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Alias A/AAAA for apex and <code>www</code> → CloudFront. ACM cert in <code>us-east-1</code> covering both names.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Paste CloudFront’s current IPs into apex A records. Those IPs change.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Weighted S3 website endpoints and skip CloudFront “because alias cannot target CloudFront.” Alias to CloudFront at the apex is the normal pattern.</div>
-  <p>Alias exists specifically so apex names can target AWS resources. See <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html" target="_blank" rel="noopener">alias vs non-alias</a>.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — latency vs failover vs geo</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">An API runs in Tokyo and Ireland. Users should hit the Region with better network latency. If that Region’s ALB has no healthy targets, use the other Region. No data-residency law in the stem.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Failover with Tokyo always primary. Irish users take a long path every day.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Geolocation without a default. Wrong tool (no residency requirement) and some countries get no answer.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Latency-based records in both Regions, alias to each ALB, evaluate target health (or health checks).</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Simple routing listing both ALB names. No latency logic, no health removal.</div>
-</div>
+<div class="case quiz" id="q-route53-1" data-task="3.4">
+  <h3>Question 1 · apex domain on CloudFront</h3>
+  <p class="stem">A company hosts <code>example.com</code> in a Route 53 public hosted zone. Both <code>example.com</code> and <code>www.example.com</code> must serve a static website from Amazon S3 over HTTPS, cached at edge locations worldwide. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Create a CloudFront distribution, then create a CNAME record for <code>example.com</code> that points to the distribution’s domain name.</p><p class="why">A CNAME can’t sit at the zone apex. The apex already holds the NS and SOA records, and a CNAME can’t share its name with any other record.</p></div>
+  <div class="opt win"><p class="choice">Create a CloudFront distribution with the S3 origin and an ACM certificate from us-east-1 for both names. Create alias A and AAAA records for both names that point to the distribution.</p><p class="why">Alias records work at the apex, are free to query for AWS targets, and follow CloudFront’s changing IP addresses. CloudFront only uses ACM certificates from us-east-1.</p></div>
+  <div class="opt lose"><p class="choice">Create a CloudFront distribution, look up its edge IP addresses, and create A records for both names that list those addresses.</p><p class="why">CloudFront’s IP addresses change and differ by location. Hard-coded A records break, and users skip their nearest edge.</p></div>
+  <div class="opt lose"><p class="choice">Create alias records for both names that point to the S3 static website endpoint, without CloudFront.</p><p class="why">An alias to an S3 website endpoint is allowed at the apex, but S3 website endpoints don’t support HTTPS and nothing is cached at the edge.</p></div>
+  <div class="q-note"><p>Alias exists so that apex names can point at AWS resources. See <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html" target="_blank" rel="noopener">Choosing between alias and non-alias records</a>.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — hybrid DNS</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">VPC apps resolve <code>payments.internal</code> to an internal ALB. On-premises hosts over Direct Connect need the same name. EC2 must resolve <code>legacy.corp.example</code> on Windows DNS in the datacenter.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> A “secret” public hosted zone. Still public DNS.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Edit every <code>hosts</code> file. Does not scale.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Private hosted zone + Resolver inbound for the datacenter + outbound forward for <code>corp.example</code>.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Geolocation public zone. Wrong problem.</div>
-</div>
+<div class="case quiz" id="q-route53-2" data-task="2.2">
+  <h3>Question 2 · two Regions, nearest healthy one</h3>
+  <p class="stem">An API runs behind an Application Load Balancer in ap-northeast-1 (Tokyo) and another in eu-west-1 (Ireland). Each user must reach the Region with the lowest network latency. If one Region’s ALB has no healthy targets, its traffic must go to the other Region. There is no data-residency requirement. Which Route 53 configuration meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Failover routing, with the Tokyo ALB as primary and the Ireland ALB as secondary.</p><p class="why">Failover is active-passive. Every user goes to Tokyo while it’s healthy, so European users get high latency every day.</p></div>
+  <div class="opt lose"><p class="choice">Geolocation routing that sends users in Asia to Tokyo and users in Europe to Ireland.</p><p class="why">Geolocation routes by where the user is, not by measured latency, and users outside the mapped locations get no answer unless there’s a default record. It’s for residency or localization rules.</p></div>
+  <div class="opt win"><p class="choice">Latency-based routing, with one alias record per Region that points to that Region’s ALB and has Evaluate target health turned on.</p><p class="why">Latency records answer with the Region that has the lowest measured latency for the user. Evaluate target health stops returning a Region whose ALB has no healthy targets.</p></div>
+  <div class="opt lose"><p class="choice">Multivalue answer routing, with one health-checked record for each Region.</p><p class="why">Multivalue answer returns up to eight healthy records at random, so users aren’t steered to the faster Region.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 4 — which record type?</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A company moves <code>example.com</code> to Route 53. The bare domain must reach an Application Load Balancer. <code>db.example.com</code> must reach an RDS endpoint. Email goes to a third-party mail service, and that service asks the company to prove it owns the domain. Which set of records is correct?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> CNAME <code>example.com</code> → ALB, alias <code>db</code> → RDS, MX for mail, TXT for verification. A CNAME can’t sit at the apex, and an alias can’t target RDS.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> A record <code>example.com</code> → the ALB’s current IP addresses, CNAME <code>db</code> → RDS, MX, TXT. ALB IPs change, so the site breaks.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Alias A <code>example.com</code> → ALB, CNAME <code>db.example.com</code> → RDS endpoint, MX for the mail servers, TXT for the ownership check.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Alias for everything, including MX and TXT. Alias only points at AWS resources and other records in the zone; mail and verification records hold values you type.</div>
-  <p>Match each name to its target: an AWS resource at the apex is an alias, a hostname on a subdomain is a CNAME, mail is MX, and proof of ownership is TXT. Source: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html" target="_blank" rel="noopener">Supported DNS record types</a>.</p>
-</div>
+<div class="case quiz" id="q-route53-3" data-task="3.4">
+  <h3>Question 3 · DNS between a VPC and a datacenter</h3>
+  <p class="stem">Applications in a VPC resolve <code>payments.internal.example</code> to an internal ALB. On-premises servers, connected over AWS Direct Connect, must resolve the same name. EC2 instances in the VPC must also resolve <code>legacy.corp.example</code>, which only exists on the company’s on-premises DNS servers. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Put the internal records in a public hosted zone and give them hard-to-guess names.</p><p class="why">A public hosted zone answers anyone on the internet. An obscure name isn’t access control.</p></div>
+  <div class="opt lose"><p class="choice">Maintain the hosts file on every on-premises server and every EC2 instance.</p><p class="why">Hand-edited hosts files don’t scale, drift out of date, and break when the ALB’s IP addresses change.</p></div>
+  <div class="opt win"><p class="choice">A private hosted zone associated with the VPC, a Route 53 Resolver inbound endpoint for queries from on premises, and an outbound endpoint with a forwarding rule for <code>corp.example</code>.</p><p class="why">The private hosted zone answers inside the VPC. The inbound endpoint gives on-premises DNS an address in the VPC to forward to. The outbound endpoint and rule send <code>corp.example</code> queries to the datacenter.</p></div>
+  <div class="opt lose"><p class="choice">A private hosted zone associated with the VPC, with on-premises DNS servers forwarding queries to the VPC’s .2 resolver address over Direct Connect.</p><p class="why">The VPC’s built-in resolver only answers queries from inside the VPC, so on-premises servers need an inbound endpoint. Nothing here lets EC2 resolve <code>corp.example</code> either.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html" target="_blank" rel="noopener">What is Route 53 Resolver?</a></p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-route53-4" data-task="3.4">
+  <h3>Question 4 · which record types</h3>
+  <p class="stem">A company moves DNS for <code>example.com</code> to Route 53. The bare domain must reach an Application Load Balancer. <code>db.example.com</code> must reach an Amazon RDS endpoint. Email goes to a third-party mail service, which asks the company to prove it owns the domain. Which set of records is correct?</p>
+  <div class="opt lose"><p class="choice">A CNAME for <code>example.com</code> to the ALB, an alias for <code>db.example.com</code> to the RDS endpoint, an MX record for mail, and a TXT record for the ownership check.</p><p class="why">A CNAME can’t sit at the zone apex, and an alias can’t target an RDS endpoint.</p></div>
+  <div class="opt lose"><p class="choice">An A record for <code>example.com</code> with the ALB’s current IP addresses, a CNAME for <code>db.example.com</code> to the RDS endpoint, an MX record, and a TXT record.</p><p class="why">An ALB’s IP addresses change over time, so a hard-coded A record eventually sends users nowhere.</p></div>
+  <div class="opt win"><p class="choice">An alias A record for <code>example.com</code> to the ALB, a CNAME for <code>db.example.com</code> to the RDS endpoint, an MX record for the mail servers, and a TXT record for the ownership check.</p><p class="why">Alias covers the apex and follows the ALB’s addresses. A CNAME on a subdomain suits the RDS endpoint name. Mail needs MX, and ownership proofs are TXT records.</p></div>
+  <div class="opt lose"><p class="choice">Alias records for every name, including the mail and ownership-check records.</p><p class="why">Alias records only point at AWS resources or other records in the same zone. Mail servers and verification strings are values you type into MX and TXT records.</p></div>
+  <div class="q-note"><p>Match each name to its target: an AWS resource at the apex is an alias, a hostname on a subdomain is a CNAME, mail is MX, and proof of ownership is TXT. Source: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html" target="_blank" rel="noopener">Supported DNS record types</a>.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>A CNAME can’t share its name with any other record.</strong> That is the real reason there’s no CNAME at the apex, and why you can’t add a CAA or MX record next to a CNAME of the same name.</p>

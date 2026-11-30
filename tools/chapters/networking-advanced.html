@@ -99,35 +99,36 @@ flowchart TD
   </tbody>
 </table></div>
 
-<h2>Case study 1 — VPN now, DX later</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A company must connect the datacenter to a VPC within days for encrypted traffic. Later they will add dedicated bandwidth. What first?</p>
-  <div class="opt win"><strong class="tag">A — correct</strong> Site-to-Site VPN now. Plan DX as the later primary path; keep VPN as backup.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Only Direct Connect — provisioning takes weeks.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Public internet with open security groups.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> VPC peering to the datacenter — peering is VPC-to-VPC, not to on-premises.</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — hub vs peering</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Twenty application VPCs must reach a shared services VPC and each other selectively. Peering mesh is unmanageable.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Full mesh peering and manual route updates forever.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Transit Gateway with separate route tables for isolation.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> One giant flat VPC for all teams.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> CloudFront between VPCs.</div>
-</div>
+<div class="case quiz" id="q-networking-advanced-1" data-task="1.2">
+  <h3>Question 1 · encrypted link this week, bandwidth later</h3>
+  <p class="stem">A company must connect its datacenter to a VPC within a few days, and the traffic must be encrypted. Next year it will need dedicated, consistent bandwidth. Which approach meets these requirements?</p>
+  <div class="opt win"><p class="choice">Set up AWS Site-to-Site VPN now. Order AWS Direct Connect for next year’s bandwidth, and keep the VPN as a backup path.</p><p class="why">A Site-to-Site VPN uses IPsec over the internet and can be ready in hours. Direct Connect takes weeks to provision, which suits the later need.</p></div>
+  <div class="opt lose"><p class="choice">Order AWS Direct Connect now and wait for it to be provisioned.</p><p class="why">Direct Connect usually takes weeks, which misses the deadline, and it isn’t encrypted by default.</p></div>
+  <div class="opt lose"><p class="choice">Connect over the public internet and allow the datacenter’s IP range in the security groups.</p><p class="why">Security groups filter traffic but don’t encrypt it.</p></div>
+  <div class="opt lose"><p class="choice">Create a VPC peering connection between the VPC and the datacenter network.</p><p class="why">VPC peering connects two VPCs. It can’t connect a VPC to an on-premises network.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — endpoints</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">EC2 in private subnets must use S3 and Secrets Manager. No internet gateway. Least cost for S3.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> NAT Gateway for everything — works but costs egress and is not “private AWS backbone only.”</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> S3 gateway endpoint + interface endpoint for Secrets Manager.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Interface endpoint for S3 only (possible, but gateway is the usual least-cost S3 answer).</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Public subnet with public IPs and a deny-list.</div>
-</div>
+<div class="case quiz" id="q-networking-advanced-2" data-task="3.4">
+  <h3>Question 2 · one Direct Connect link, many VPCs</h3>
+  <p class="stem">A company has one AWS Direct Connect connection from its datacenter. Over private IP addresses it must reach 15 VPCs spread across two AWS Regions, and more VPCs are planned. Which design scales with the LEAST operational overhead?</p>
+  <div class="opt lose"><p class="choice">Create a private virtual interface for each VPC on the Direct Connect connection.</p><p class="why">It works for a few VPCs, but every new VPC needs another virtual interface and BGP session, and a connection supports only a limited number of them.</p></div>
+  <div class="opt win"><p class="choice">Create a transit virtual interface to a Direct Connect gateway, and associate the gateway with a transit gateway in each Region, with the VPCs attached to those transit gateways.</p><p class="why">One transit virtual interface reaches transit gateways in several Regions through the Direct Connect gateway, and each new VPC only needs a transit gateway attachment.</p></div>
+  <div class="opt lose"><p class="choice">Create a public virtual interface and reach the VPCs through their public endpoints.</p><p class="why">A public virtual interface reaches AWS public service endpoints such as S3, not private IP addresses inside VPCs.</p></div>
+  <div class="opt lose"><p class="choice">Connect one VPC with a private virtual interface and peer it with every other VPC.</p><p class="why">Peering isn’t transitive, so datacenter traffic can’t pass through one VPC to reach the others.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-gateways-intro.html" target="_blank" rel="noopener">Direct Connect gateways</a>.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-networking-advanced-3" data-task="3.4">
+  <h3>Question 3 · private access to a SaaS API</h3>
+  <p class="stem">A SaaS provider runs an API behind a Network Load Balancer in its own VPC. Hundreds of customer VPCs in other AWS accounts must reach the API privately, without crossing the internet. Many customer VPCs use CIDR blocks that overlap with the provider’s VPC and with each other. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Peer the provider’s VPC with each customer VPC.</p><p class="why">Peering doesn’t work between overlapping CIDR blocks, and hundreds of peering connections are hard to manage.</p></div>
+  <div class="opt lose"><p class="choice">Attach every customer VPC to a shared transit gateway.</p><p class="why">A transit gateway routes by IP address, so overlapping CIDR blocks still conflict, and customers would gain network paths toward each other.</p></div>
+  <div class="opt win"><p class="choice">Create a VPC endpoint service (AWS PrivateLink) for the NLB, and have each customer create an interface VPC endpoint for it.</p><p class="why">PrivateLink puts an endpoint with a local IP address in each customer VPC, exposes only that one service, and works even when CIDR blocks overlap.</p></div>
+  <div class="opt lose"><p class="choice">Put the API behind a public ALB and allow only the customers’ NAT gateway IP addresses.</p><p class="why">The traffic still crosses the internet, which breaks the requirement.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>DX is not encrypted by default.</strong> Add IPsec (VPN) when the stem requires encryption.</p>

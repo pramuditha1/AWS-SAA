@@ -77,6 +77,7 @@ flowchart TD
 <h2>Internet path, NAT, and endpoints</h2>
 <p>An <strong>internet gateway</strong> is Regional and highly available. One IGW per VPC. You do not build two for HA.</p>
 <p>A <strong>NAT Gateway</strong> sits in a <em>public</em> subnet with an Elastic IP. Private subnets send default traffic to it for outbound IPv4 without inbound reachability. NAT is <strong>AZ-bound</strong>: for Multi-AZ outbound HA, place one NAT per AZ and point each private subnet at its local NAT. NAT Gateways have no security groups. Prefer NAT Gateway over a NAT instance unless the stem wants a security group on the NAT.</p>
+<div class="exam-tip"><strong class="label">Newer than the exam</strong> Since November 2025 a NAT gateway can also run in <em>regional</em> mode, where one gateway spreads across every AZ by itself (<a href="https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html" target="_blank" rel="noopener">regional NAT gateways</a>). The exam guide still asks you to compare “a single shared NAT gateway” with “NAT gateways for each Availability Zone”, so learn the zonal rule: one NAT per AZ for HA, one shared NAT when cost matters more.</div>
 <p><strong>Gateway endpoints</strong> (free) exist for <strong>S3 and DynamoDB only</strong>. They update route tables. <strong>Interface endpoints</strong> (PrivateLink) create ENIs, cost money, and cover most other AWS APIs — and optional S3 when on-premises needs a private IP.</p>
 <p>IPv6 outbound-only uses an <strong>egress-only internet gateway</strong>, not a NAT Gateway.</p>
 
@@ -135,38 +136,55 @@ flowchart TD
   <p class="caption">Decision view for SAA. Subnets: <a href="https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html" target="_blank" rel="noopener">Configure subnets</a>.</p>
 </div>
 
-<h2>Case study 1 — NAT placement is an HA question</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">App instances in private subnets in <code>us-east-1a</code> and <code>us-east-1b</code> must pull OS patches from the internet. Design must still patch if an AZ fails. S3 traffic in <code>us-east-1</code> must not traverse the internet and should minimize cost.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> One NAT in <code>us-east-1a</code> for both private route tables; S3 via that NAT.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> One NAT per AZ, plus an interface endpoint for S3 in both AZs.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> One NAT per AZ (each private subnet → local NAT) plus a gateway VPC endpoint for S3.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> No NAT; gateway endpoints for S3 and “for the internet.”</div>
-  <p>A fails AZ HA and bills S3 through NAT. B meets HA but pays for PrivateLink S3. D invents a gateway endpoint for the internet. C is Multi-AZ for patches and free for same-Region S3.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — the firewall that can say no</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Security wants one hostile /32 blocked at the subnet boundary for every instance, including future ENIs. Instances already allow only the ALB via security groups. After a contractor added a custom NACL allowing inbound 443, some legitimate clients stall during the handshake.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Add a deny for the /32 on the instances’ security group.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Move instances to a public subnet so they share one NACL with the ALB.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Low-numbered NACL DENY for that /32; keep SG allow-list from the ALB; add ephemeral port ALLOWs so the stateless NACL does not drop return traffic.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Enable Flow Logs and rely on GuardDuty to block the IP automatically.</div>
-  <p>Security groups cannot deny. D is detective, not preventive. C uses the only VPC deny primitive and fixes the forgotten ephemeral ports that caused handshake stalls.</p>
-</div>
+<div class="case quiz" id="q-vpc-1" data-task="4.4">
+  <h3>Question 1 · NAT gateways and S3 traffic</h3>
+  <p class="stem">EC2 instances in private subnets in us-east-1a and us-east-1b must download operating system patches from the internet, and patching must keep working if one Availability Zone fails. The instances also read from Amazon S3 in us-east-1; that traffic must not cross the internet and should cost as little as possible. Which design meets these requirements?</p>
+  <div class="opt lose"><p class="choice">One NAT gateway in us-east-1a used by both private route tables, with S3 traffic also going through it.</p><p class="why">If us-east-1a fails, instances in us-east-1b lose internet access, and S3 traffic pays NAT data processing charges.</p></div>
+  <div class="opt lose"><p class="choice">A NAT gateway in each AZ, plus an interface VPC endpoint for S3 in each AZ.</p><p class="why">Highly available, but interface endpoints charge per hour and per GB, while a gateway endpoint for S3 is free.</p></div>
+  <div class="opt win"><p class="choice">A NAT gateway in each AZ, with each private subnet routing to the NAT gateway in its own AZ, plus a gateway VPC endpoint for S3.</p><p class="why">Per-AZ NAT gateways keep patching alive when one AZ fails, and the free gateway endpoint keeps S3 traffic off the internet.</p></div>
+  <div class="opt lose"><p class="choice">No NAT gateway, and gateway VPC endpoints for S3 and for internet access.</p><p class="why">Gateway endpoints exist only for S3 and DynamoDB. There’s no gateway endpoint for the internet.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — peering is a pair, not a hub</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Three VPCs: Shared, AppA, AppB. AppA and AppB are each peered with Shared. Apps in AppA must open TCP to AppB. More app VPCs will arrive; the team does not want a full mesh.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Enable transitive peering on Shared so AppA hairpins to AppB.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Add routes in AppA/AppB for each other’s CIDR targeting the Shared peering.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Attach all three VPCs to a transit gateway and route spoke-to-spoke on TGW route tables.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> NAT Gateway in Shared and default-route AppA and AppB through it.</div>
-  <p>Transitive peering does not exist. Routes through Shared do not make Shared a router for third-party CIDRs. C is the documented hub-and-spoke that still works at the tenth VPC.</p>
-</div>
+<div class="case quiz" id="q-vpc-2" data-task="1.2">
+  <h3>Question 2 · blocking one address for a subnet</h3>
+  <p class="stem">EC2 instances in a public subnet accept HTTPS connections directly from clients on the internet. The security team wants one hostile IP address blocked for every instance in the subnet, including instances launched later. A contractor recently gave the subnet a custom network ACL that allows only inbound TCP 443 and outbound TCP 443, and since then clients can’t complete connections. Which change fixes both problems?</p>
+  <div class="opt lose"><p class="choice">Add a deny rule for the hostile address to the instances’ security group.</p><p class="why">Security groups only have allow rules, so they can’t deny an address, and the connection problem remains.</p></div>
+  <div class="opt lose"><p class="choice">Associate the subnet with the default network ACL again.</p><p class="why">The default network ACL allows all traffic. Connections work again, but the hostile address isn’t blocked.</p></div>
+  <div class="opt win"><p class="choice">In the custom network ACL, add a low-numbered inbound DENY rule for the hostile /32, and allow outbound traffic to ephemeral ports 1024–65535.</p><p class="why">Network ACLs are stateless and evaluated in rule-number order. The low-numbered deny blocks the address for the whole subnet, and the ephemeral-port rule lets responses reach clients.</p></div>
+  <div class="opt lose"><p class="choice">Turn on VPC Flow Logs and Amazon GuardDuty so the hostile address is blocked automatically.</p><p class="why">Flow Logs and GuardDuty detect and report. Neither one blocks traffic.</p></div>
+  <div class="q-note"><p>Behind a load balancer this changes: instances see the load balancer’s addresses, not the client’s, so you would block the client with AWS WAF on the ALB or with the network ACL of the load balancer’s subnets.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-vpc-3" data-task="3.4">
+  <h3>Question 3 · many VPCs talking to each other</h3>
+  <p class="stem">Three VPCs (Shared, AppA, and AppB) are in the same Region. AppA and AppB are each peered with Shared. Applications in AppA now need TCP connections to AppB, and more application VPCs will be added soon. The team doesn’t want to manage a full mesh of peering connections. Which solution meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Turn on transitive routing for the peering connections in the Shared VPC.</p><p class="why">VPC peering isn’t transitive, and no setting makes it transitive.</p></div>
+  <div class="opt lose"><p class="choice">In AppA and AppB, add routes for each other’s CIDR blocks that point at their peering connections with Shared.</p><p class="why">A peering connection only delivers traffic to the peer VPC itself. Shared won’t forward traffic between AppA and AppB.</p></div>
+  <div class="opt win"><p class="choice">Attach all the VPCs to a transit gateway and route between them with transit gateway route tables.</p><p class="why">A transit gateway is a Regional hub with transitive routing, so each new VPC needs one attachment instead of a peering connection to every other VPC.</p></div>
+  <div class="opt lose"><p class="choice">Add a NAT gateway in the Shared VPC and route AppA and AppB traffic for each other through it.</p><p class="why">Peering doesn’t support edge-to-edge routing: traffic that arrives over a peering connection can’t be forwarded through a NAT gateway to another peer.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html" target="_blank" rel="noopener">VPC peering basics</a>.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-vpc-4" data-task="4.4">
+  <h3>Question 4 · NAT costs in a development VPC</h3>
+  <p class="stem">A development VPC has private subnets in three Availability Zones, each with its own NAT gateway. Developers only need occasional outbound internet access for package downloads, and losing that access during an AZ outage is acceptable in development. Which change reduces NAT costs the MOST while keeping outbound access?</p>
+  <div class="opt win"><p class="choice">Keep one NAT gateway in one AZ and route all private subnets to it.</p><p class="why">Each NAT gateway is billed by the hour, so one shared gateway removes two-thirds of that cost. Losing outbound access if that AZ fails is acceptable here, and cross-AZ charges are small for occasional downloads.</p></div>
+  <div class="opt lose"><p class="choice">Point the private subnets’ default routes at the internet gateway instead.</p><p class="why">Instances without public IP addresses still can’t reach the internet that way, and the subnets would become public subnets.</p></div>
+  <div class="opt lose"><p class="choice">Keep the three NAT gateways and add a gateway VPC endpoint for internet traffic.</p><p class="why">Gateway endpoints exist only for S3 and DynamoDB. There’s no gateway endpoint for the internet.</p></div>
+  <div class="opt lose"><p class="choice">Add a second NAT gateway in each AZ for redundancy.</p><p class="why">That doubles the cost instead of reducing it.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-vpc-5" data-task="1.2">
+  <h3>Question 5 · locking down a three-tier app</h3>
+  <p class="stem">A three-tier application has an internet-facing ALB, application instances in an Auto Scaling group, and an RDS for MySQL database. The application instances must accept traffic only from the ALB, and the database must accept traffic only from the application instances. Instance IP addresses change as the group scales. Which configuration meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Allow the application subnet’s CIDR range on port 3306 in the database security group, and allow 0.0.0.0/0 on the application port in the application security group.</p><p class="why">Opening the application port to everyone lets traffic bypass the ALB.</p></div>
+  <div class="opt win"><p class="choice">Allow the ALB’s security group as the source in the application security group, and allow the application security group as the source on port 3306 in the database security group.</p><p class="why">Security group references follow the instances wherever they launch, so new instances are allowed automatically and nothing else is.</p></div>
+  <div class="opt lose"><p class="choice">Use network ACLs that allow each instance’s current IP address.</p><p class="why">IP addresses change as the group scales, so the rules would constantly go stale.</p></div>
+  <div class="opt lose"><p class="choice">Put all three tiers in public subnets and rely on AWS WAF.</p><p class="why">WAF filters HTTP at the ALB. It doesn’t restrict which hosts can reach the database.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>Public is a route, not a label.</strong> You need IGW attached, route to the IGW, and a public/Elastic IP on the ENI for inbound/outbound via the IGW. NAT is how private instances get outbound IPv4 without a public IP on the instance.</p>

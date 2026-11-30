@@ -48,32 +48,33 @@ flowchart TD
   </tbody>
 </table></div>
 
-<h2>Case study 1 — MongoDB migrate</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">On-premises MongoDB; minimal app change; managed on AWS.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> DynamoDB single-table rewrite.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Amazon DocumentDB (MongoDB compatible).</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> RDS PostgreSQL JSONB only.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Neptune.</div>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — fraud graph</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Analysts query multi-hop payment/device relationships with Gremlin at low latency.</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> RDS recursive CTEs as the named solution.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Amazon Neptune.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> DynamoDB adjacency lists while keeping Gremlin.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Redshift.</div>
-</div>
+<div class="case quiz" id="q-specialty-databases-1" data-task="3.3">
+  <h3>Question 1 · moving MongoDB with few code changes</h3>
+  <p class="stem">A company runs MongoDB on premises. It wants a managed database on AWS and as few changes as possible to the application, which uses MongoDB drivers and queries. Which service should it use?</p>
+  <div class="opt lose"><p class="choice">Amazon DynamoDB, with the data model redesigned into a single table.</p><p class="why">DynamoDB doesn’t speak the MongoDB API, so the application’s data-access code would need a rewrite.</p></div>
+  <div class="opt win"><p class="choice">Amazon DocumentDB (with MongoDB compatibility).</p><p class="why">DocumentDB is a managed document database that works with MongoDB drivers and tools, so the application mostly needs a new connection string.</p></div>
+  <div class="opt lose"><p class="choice">Amazon RDS for PostgreSQL, storing the documents in JSONB columns.</p><p class="why">PostgreSQL can store JSON, but the application would have to switch from MongoDB queries to SQL.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Keyspaces (for Apache Cassandra).</p><p class="why">Keyspaces is compatible with Cassandra’s CQL, not with MongoDB.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-specialty-databases-2" data-task="3.3">
+  <h3>Question 2 · following relationships for fraud</h3>
+  <p class="stem">Fraud analysts need to follow multi-hop relationships between payments, devices, and accounts with low latency, by using Gremlin queries they have already written. Which database meets these requirements?</p>
+  <div class="opt lose"><p class="choice">Amazon RDS for PostgreSQL with recursive SQL queries.</p><p class="why">Recursive SQL can walk relationships, but deep multi-hop queries get slow, and every Gremlin query would need rewriting.</p></div>
+  <div class="opt win"><p class="choice">Amazon Neptune.</p><p class="why">Neptune is a managed graph database built for highly connected data, and it runs Gremlin (as well as openCypher and SPARQL).</p></div>
+  <div class="opt lose"><p class="choice">Amazon DynamoDB with an adjacency-list design.</p><p class="why">DynamoDB can model simple graphs, but it can’t run Gremlin traversals.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Redshift.</p><p class="why">Redshift is a data warehouse for large analytic SQL queries, not for low-latency graph traversal.</p></div>
+</div><!-- /quiz -->
 
 <div class="exam-tip"><strong class="label">Exam habit</strong> Named third-party API → compatibility service. Named access pattern (key-value, graph, SQL) → AWS-native service.</div>
 
 <h2>Tricky points</h2>
 <p><strong>JSON in Postgres is not MongoDB.</strong> DocumentDB keeps MongoDB drivers working.</p>
 <p><strong>OpenSearch</strong> is search/logs, not on this specialty-DB page — see Analytics when the stem is full-text.</p>
-<p><strong>Timestream / QLDB / MemoryDB</strong> are name-level only if they appear; do not deep-dive.</p>
+<p><strong>Timestream and MemoryDB</strong> aren’t on the in-scope list; know the names only. <strong>QLDB</strong> (ledger database) was discontinued on July 31, 2025, so ignore older questions that pick it.</p>
 
 <h2>Official AWS docs</h2>
 <ul class="docs-list">

@@ -24,7 +24,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
+    <aside class="sidebar"><div class="nav-group"><h2>Exam</h2><a href="../index.html">Service catalog</a><a href="../exam/overview.html">Exam overview</a><a href="../practice/index.html">Practice questions</a><a href="../exam/domain-1-secure.html">Domain 1 · Secure 30%</a><a href="../exam/domain-2-resilient.html">Domain 2 · Resilient 26%</a><a href="../exam/domain-3-performance.html">Domain 3 · Performance 24%</a><a href="../exam/domain-4-cost.html">Domain 4 · Cost 20%</a><a href="../exam/out-of-scope.html">Out of scope</a></div>
 <div class="nav-group"><h2>Learn</h2><a class="active" href="../learn/foundations.html">Foundations</a><a href="../learn/well-architected.html">Well-Architected</a><a href="../learn/iam.html">IAM</a><a href="../learn/identity-federation.html">Cognito &amp; federation</a><a href="../learn/security.html">KMS, WAF, Shield</a><a href="../learn/specialty-security.html">Security extras</a><a href="../learn/s3.html">S3</a><a href="../learn/storage.html">EBS, EFS, FSx</a><a href="../learn/ec2.html">EC2</a><a href="../learn/elb-asg.html">Auto Scaling &amp; ELB</a><a href="../learn/vpc.html">VPC</a><a href="../learn/networking-advanced.html">Hybrid networking</a><a href="../learn/route53.html">Route 53</a><a href="../learn/cloudfront.html">CloudFront &amp; GA</a><a href="../learn/databases.html">RDS, Aurora, ElastiCache</a><a href="../learn/dynamodb.html">DynamoDB &amp; API Gateway</a><a href="../learn/specialty-databases.html">DocumentDB, Neptune</a><a href="../learn/messaging.html">SQS, SNS, Kinesis</a><a href="../learn/lambda.html">Lambda &amp; Step Functions</a><a href="../learn/integration-extras.html">AppSync, MSK, AppFlow</a><a href="../learn/monitoring.html">CloudWatch &amp; CloudTrail</a><a href="../learn/containers.html">ECS, EKS, Fargate</a><a href="../learn/migration.html">Migration &amp; DR</a><a href="../learn/analytics.html">Analytics</a><a href="../learn/governance.html">Organizations &amp; Config</a><a href="../learn/cost.html">Cost optimization</a><a href="../learn/hybrid-edge.html">Outposts &amp; Wavelength</a><a href="../learn/ml.html">Machine learning</a></div>
 <div class="nav-group"><h2>Compare</h2><a href="../compare/storage.html">Storage picker</a><a href="../compare/databases.html">Database picker</a><a href="../compare/messaging.html">Messaging picker</a><a href="../compare/apis.html">API picker</a><a href="../compare/compute.html">Compute picker</a><a href="../compare/networking.html">Networking picker</a><a href="../compare/dr.html">DR picker</a></div>
 <div class="nav-group"><h2>Sinhala</h2><a href="../sinhala/index.html">Sinhala notes</a></div></aside>
@@ -165,36 +165,33 @@ flowchart LR
   </tbody>
 </table></div>
 
-<h2>Case study 1 — who encrypts the managed database</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">A company moves PCI MySQL from EC2 to Amazon RDS. Compliance still needs encryption at rest, TLS, and private subnets. An architect says: “RDS is managed, so AWS owns encryption and network isolation.” Who is right?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Agree. Managed means AWS owns encryption and security groups.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Disagree. AWS patches the host and runs Multi-AZ storage. You still enable KMS, force TLS, and use private subnets with a tight security group.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Disagree only about TLS; encryption at rest is always on and cannot be configured.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Move to DynamoDB because NoSQL has no customer security work.</div>
-  <p>Managed infrastructure is not a transfer of data-classification duty. See the <a href="https://aws.amazon.com/compliance/shared-responsibility-model/" target="_blank" rel="noopener">shared responsibility model</a>.</p>
-</div>
+<h2 id="practice">Practice questions</h2>
+<p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
 
-<h2>Case study 2 — AZ outage versus Region outage</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">The app is in us-east-1: Auto Scaling in one subnet, single-AZ RDS. Leadership wants minutes of recovery if one data center fails, and a plan if the whole Region fails with an RTO of hours. What addresses both?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Enable RDS Multi-AZ only — AWS will fail the instance into another Region automatically.</div>
-  <div class="opt lose"><strong class="tag">B — wrong</strong> Add web servers in Europe; leave the only database in one AZ in us-east-1.</div>
-  <div class="opt win"><strong class="tag">C — correct</strong> Spread the ASG across two or more AZs behind an ALB and use RDS Multi-AZ for the data-center goal. For Region failure, use snapshot copy / cross-Region replica / AWS Backup and a restore plan.</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Put the database on RAID-0 EBS in one AZ so disks cannot fail.</div>
-</div>
+<div class="case quiz" id="q-foundations-1" data-task="1.1"><div class="q-head"><h3>Question 1 · who secures a managed database</h3><a class="q-task" href="../practice/index.html?task=1.1" title="Task 1.1: Design secure access to AWS resources. Open every question for this task.">Task 1.1 · Secure</a></div>
+  <p class="stem">A company moves a MySQL database that stores payment card data from Amazon EC2 to Amazon RDS. Compliance requires encryption at rest, encryption in transit, and no exposure to the internet. An architect says: “RDS is a managed service, so AWS now handles encryption and network isolation.” Which statement is correct?</p>
+  <div class="opt lose"><p class="choice">The architect is right. With a managed service, AWS chooses the encryption settings and the security groups.</p><p class="why">Managed means AWS runs the host, patches the engine, and operates the storage. Encryption choices, network rules, and who can connect stay with the customer.</p></div>
+  <div class="opt win"><p class="choice">The architect is wrong. AWS runs the host and the database software, but the company must turn on KMS encryption, require TLS, and use private subnets with a tight security group.</p><p class="why">This is the shared responsibility model: AWS secures the cloud itself, and the customer secures what they put in it (data, access, and network rules).</p></div>
+  <div class="opt lose"><p class="choice">The architect is wrong only about TLS. RDS always encrypts storage at rest, so only TLS needs work.</p><p class="why">Encryption at rest is a setting you choose (with a KMS key) when you create the instance. It’s the customer’s responsibility to turn it on.</p></div>
+  <div class="opt lose"><p class="choice">The architect is wrong because the company must now patch the operating system of the RDS host.</p><p class="why">AWS patches the RDS host operating system; the customer only picks the maintenance window. Encryption and network controls are what the customer still owns.</p></div>
+  <div class="q-note"><p>See the <a href="https://aws.amazon.com/compliance/shared-responsibility-model/" target="_blank" rel="noopener">shared responsibility model</a>.</p></div>
+</div><!-- /quiz -->
 
-<h2>Case study 3 — private path to S3 without NAT</h2>
-<div class="case">
-  <h3>Stem</h3>
-  <p class="stem">Private EC2 instances must read and write an S3 data-lake bucket in the same Region. They must not use the public internet. Security forbids a NAT Gateway for cost and path reasons. Lowest cost?</p>
-  <div class="opt lose"><strong class="tag">A — wrong</strong> Add a NAT Gateway and call the public S3 endpoint over TLS.</div>
-  <div class="opt win"><strong class="tag">B — correct</strong> Create a gateway VPC endpoint for S3, attach it to private route tables, and limit the bucket policy to that endpoint.</div>
-  <div class="opt lose"><strong class="tag">C — wrong</strong> Use an interface endpoint for S3 plus a NAT “for defense in depth.”</div>
-  <div class="opt lose"><strong class="tag">D — wrong</strong> Copy the lake onto EBS volumes on every instance.</div>
-</div>
+<div class="case quiz" id="q-foundations-2" data-task="2.2"><div class="q-head"><h3>Question 2 · AZ failure versus Region failure</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">An application in us-east-1 runs on an Auto Scaling group in one subnet and a Single-AZ Amazon RDS instance. Leadership wants recovery within minutes if one Availability Zone fails, and a recovery plan with an RTO of several hours if the whole Region fails. Which solution meets both requirements?</p>
+  <div class="opt lose"><p class="choice">Convert the database to RDS Multi-AZ, which fails over to another Region if us-east-1 fails.</p><p class="why">Multi-AZ keeps a standby in another AZ of the same Region. It doesn’t fail over across Regions.</p></div>
+  <div class="opt lose"><p class="choice">Add an Auto Scaling group in eu-west-1 and keep the single database in us-east-1.</p><p class="why">The database is still a single point of failure in one AZ, and the European servers have no database if us-east-1 fails.</p></div>
+  <div class="opt win"><p class="choice">Spread the Auto Scaling group across two or more AZs behind an ALB and turn on RDS Multi-AZ. Copy snapshots to a second Region and keep a tested restore plan.</p><p class="why">Multi-AZ meets the AZ goal. Copies in a second Region meet the Region goal, and an RTO of hours allows backup and restore.</p></div>
+  <div class="opt lose"><p class="choice">Move the database to an EC2 instance with RAID 0 EBS volumes so it recovers faster.</p><p class="why">RAID 0 adds speed, not redundancy: one failed volume loses the array, and everything still sits in one AZ.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-foundations-3" data-task="4.4"><div class="q-head"><h3>Question 3 · private access to S3</h3><a class="q-task" href="../practice/index.html?task=4.4" title="Task 4.4: Design cost-optimized network architectures. Open every question for this task.">Task 4.4 · Cost</a></div>
+  <p class="stem">EC2 instances in private subnets must read and write an S3 bucket in the same Region. The traffic must not cross the public internet, and the security team won’t allow a NAT gateway. Which solution is the MOST cost-effective?</p>
+  <div class="opt lose"><p class="choice">Add a NAT gateway and call the public S3 endpoint over TLS.</p><p class="why">Breaks the no-NAT rule, and a NAT gateway charges by the hour and for every GB it processes.</p></div>
+  <div class="opt win"><p class="choice">Create a gateway VPC endpoint for S3, add it to the private subnets’ route tables, and restrict the bucket policy to that endpoint.</p><p class="why">Gateway endpoints for S3 have no hourly or data charge and keep traffic on the AWS network. The <code>aws:SourceVpce</code> condition locks the bucket to that path.</p></div>
+  <div class="opt lose"><p class="choice">Create an interface VPC endpoint for S3 in each private subnet.</p><p class="why">This works and stays private, but interface endpoints are billed per hour in each AZ plus per GB. The gateway endpoint is free.</p></div>
+  <div class="opt lose"><p class="choice">Copy the data onto EBS volumes attached to each instance.</p><p class="why">The copies drift apart, cost extra storage, and don’t give read-and-write access to the shared bucket.</p></div>
+</div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
 <p><strong>“Managed” ≠ “no customer security.”</strong> You still own IAM, encryption toggles, and network rules on RDS, Lambda, and S3.</p>
@@ -227,6 +224,7 @@ flowchart LR
   <script src="../assets/js/nav.js?v=2"></script>
   <script src="../assets/js/search.js"></script>
   <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/quiz.js?v=1"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({
