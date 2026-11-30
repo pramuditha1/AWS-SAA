@@ -81,8 +81,25 @@ S3 Bucket Policy:
 ### Cache Invalidation
 - Remove objects from cache before TTL expires
 - Path-based: `/images/logo.png` or `/images/*`
-- **Costs money** (per invalidation path)
-- Alternative: Use **versioned file names** (app-v2.js) — instant, free
+- **Costs money** per path after the first **1,000 free paths each month**; a wildcard like `/images/*` counts as **one** path
+- Alternative: Use **versioned file names** (app-v2.js) — instant, free, easy rollback (AWS's recommendation for frequent updates)
+
+### Cache Key & TTL (what decides a cache hit)
+- **Cache key** = distribution domain + URL path by default. Query strings, headers, cookies are added only if you choose.
+- **Cache policy** = what goes into the cache key + min/default/max TTL. **Origin request policy** = extra values forwarded to the origin *without* splitting the cache.
+- Forwarding all headers/cookies → every request unique → **low cache hit ratio**, origin overloaded.
+- TTL: `Cache-Control: max-age` wins over `Expires`; CloudFront clamps it between your min and max TTL. No headers → **default TTL (24 h)**.
+
+### Origin Failover (Origin Groups)
+- Primary + secondary origin. On a **cache miss**, if the primary returns a chosen error (400, 403, 404, 416, 429, 500, 502, 503, 504) or times out, CloudFront retries the **same request** on the secondary.
+- Only for **GET, HEAD, OPTIONS** — POST/PUT are not retried (reads stay available, writes don't).
+- Classic design: S3 bucket + **Cross-Region Replication** copy, both in one origin group.
+
+### Regional Edge Caches & Origin Shield
+- Regional edge caches: larger second cache layer, on by default, free. Skipped by POST/PUT/PATCH/OPTIONS/DELETE, dynamic requests, and S3 origins in the same Region.
+- **Origin Shield**: optional paid central layer in front of the origin; collapses duplicate requests (often to one). Use for global audiences, small/on-prem origins, just-in-time packaging or image processing.
+
+> **Exam Tip**: OAC (and OAI) do **not** work with an **S3 website endpoint** — that must be a custom origin over HTTP. Private bucket behind CloudFront = REST endpoint + OAC.
 
 ---
 
@@ -131,7 +148,7 @@ S3 Bucket Policy:
 Pattern 1: CloudFront + S3 (HTTPS + custom domain)
 User → CloudFront (HTTPS, custom cert) → S3 Bucket (OAC, private)
 
-Pattern 2: S3 Website Hosting (HTTP only, no custom domain)  
+Pattern 2: S3 Website Hosting (HTTP only; custom domain only if the bucket name matches it)  
 User → S3 Website Endpoint (HTTP only)
 
 Exam Choice: Pattern 1 (HTTPS support, better performance, geo-restriction)

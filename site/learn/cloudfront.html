@@ -31,78 +31,200 @@
     <main id="main">
       <div class="crumb">Learn / Edge</div>
       <h1>CloudFront and Global Accelerator — make it closer (two different tools)</h1>
-<div class="meta-row"><span class="pill must">Must-know</span><span class="pill domain">Domain 3 · edge, cache, static IPs</span></div>
-<p class="lede">CloudFront is AWS’s CDN for HTTP and HTTPS. It caches content at edge locations so users download from a nearby POP. Global Accelerator is a different product: two static anycast IPs that pull TCP or UDP onto the AWS backbone. Both help “users around the world.” They answer different exam stems.</p>
+<div class="meta-row"><span class="pill must">Must-know</span><span class="pill domain">Tasks 1.2 · 3.4 · 4.4 · edge, cache, static IPs</span></div>
+<p class="lede">CloudFront is AWS’s CDN for HTTP and HTTPS. It caches content at edge locations so users download from somewhere nearby, and it is the front door where you hide origins, sign private content, and run edge code. Global Accelerator is a different product: two static anycast IPs that pull TCP or UDP onto the AWS backbone. Both help “users around the world”. They answer different exam stems.</p>
 
 <div class="fundamentals">
   <h2>Start here — the W questions</h2>
   <div class="w-grid">
     <div class="w-card">
       <h3>Why</h3>
-      <p>A single Region is far from half the planet. Fetching every image from that Region is slow and expensive. You also want a front door that can hide a private S3 bucket and stop some attacks before they reach your origin.</p>
+      <p>A single Region is far from half the planet. Fetching every image from that Region is slow and expensive, and every request lands on your servers. You also want a front door that can hide a private S3 bucket and stop some attacks before they reach your origin.</p>
     </div>
     <div class="w-card">
       <h3>What</h3>
-      <p><strong>CloudFront</strong> is a content delivery network: cacheable HTTP(S) at the edge, optional signed URLs, WAF, and edge code. <strong>Global Accelerator</strong> is a network accelerator: static anycast IPs, any TCP/UDP port you map, no HTTP cache.</p>
+      <p><strong>CloudFront</strong> is a content delivery network: cacheable HTTP(S) at the edge, private content with signed URLs or cookies, WAF, and edge code. <strong>Global Accelerator</strong> is a network accelerator: static anycast IPs, any TCP/UDP port you map, no HTTP cache.</p>
     </div>
     <div class="w-card">
       <h3>Where</h3>
-      <p>Both are <strong>global</strong> edge services. CloudFront POPs and Regional edge caches sit worldwide. Your origin (S3, ALB, custom HTTP) usually lives in a Region. Global Accelerator endpoints are Regional ALBs, NLBs, or Elastic IPs.</p>
+      <p>Both are <strong>global</strong> edge services. CloudFront has hundreds of edge locations plus a smaller set of regional edge caches. Your origin (S3, ALB, any HTTP server, even on premises) usually lives in one Region. Global Accelerator endpoints are Regional ALBs, NLBs, EC2 instances, or Elastic IPs.</p>
     </div>
     <div class="w-card">
       <h3>Which pieces matter</h3>
-      <p>Distribution · origin · cache behavior · OAC · signed URL/cookie · ACM in <code>us-east-1</code> · CloudFront Functions vs Lambda@Edge · Global Accelerator anycast IPs. Those cover almost every SAA edge question.</p>
+      <p>Distribution · origin · cache behavior · cache key and TTL · OAC · signed URL vs cookie · ACM in <code>us-east-1</code> · origin failover · CloudFront Functions vs Lambda@Edge · Global Accelerator anycast IPs.</p>
     </div>
   </div>
 </div>
 
 <h2>Core knowledge (beginner foundations)</h2>
 
-<div class="core-box">
-  <h3>Cache hit vs miss in one breath</h3>
-  <p>A viewer asks CloudFront for an object. If a nearby edge already has a fresh copy (<strong>cache hit</strong>), CloudFront returns it without touching your origin. If not (<strong>cache miss</strong>), CloudFront fetches from the origin, stores a copy (within TTL rules), and returns it. DNS does not do this — CloudFront does.</p>
-</div>
+<p><strong>Distribution</strong> — your CloudFront “site”: a domain name such as <code>d111111abcdef8.cloudfront.net</code> plus its settings (origins, behaviors, certificate, price class, WAF).</p>
+<p><strong>Origin</strong> — where CloudFront fetches content on a miss: S3, an ALB, EC2, API Gateway, MediaPackage, a Lambda function URL, or any HTTP server — including one in your own data center, which makes CloudFront the fastest fix when an on-premises site suddenly goes viral. A <strong>VPC origin</strong> lets CloudFront reach an ALB, NLB, or EC2 instance in a <em>private</em> subnet.</p>
+<p><strong>Cache behavior</strong> — a path rule inside the distribution. <code>/images/*</code> can go to S3 with long caching while <code>/api/*</code> goes to an ALB with no caching. The <code>*</code> default behavior catches everything else.</p>
+<p><strong>Edge location (POP)</strong> — where viewers connect and where most caching happens. <strong>Regional edge cache</strong> — a bigger, second cache layer between the edge locations and your origin.</p>
 
-<p><strong>Distribution</strong> — your CloudFront “site” configuration: origins, behaviors, certificates, and price class.</p>
-<p><strong>Origin</strong> — where CloudFront gets content on a miss: S3 (REST), ALB, EC2, API Gateway, MediaPackage, Lambda function URLs, or a custom HTTP server — including one in your own data center, which makes CloudFront the fastest fix when an on-premises site suddenly goes viral. A <strong>VPC origin</strong> lets CloudFront reach an ALB, NLB, or EC2 instance in a <em>private</em> subnet.</p>
-<p><strong>Cache behavior</strong> — path rules such as <code>/images/*</code> → S3 with a long TTL, <code>/api/*</code> → ALB with little or no cache.</p>
-<p><strong>TTL</strong> — how long an object may stay cached. Versioned filenames (<code>app.a1b2c3.js</code>) beat emergency invalidations for static assets.</p>
-
-<h2>How CloudFront serves a request (from AWS docs)</h2>
-<p>AWS describes viewer → edge → (on miss) origin → cache → viewer. The Mermaid below follows that story.</p>
-
+<h2>How CloudFront delivers content (official diagram)</h2>
 <div class="doc-figure">
-  <div class="mermaid">
-flowchart LR
-  viewer[Viewer] --> pop[CloudFront_edge]
-  pop -->|cache_hit| viewer
-  pop -->|cache_miss| origin[Origin_S3_or_ALB]
-  origin --> pop
-  </div>
-  <p class="caption">Follows the overview in <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html" target="_blank" rel="noopener">How CloudFront delivers content</a>. Open that page for AWS’s official diagram.</p>
+  <img class="aws-diagram" src="../assets/img/cloudfront-delivers-content.png" width="683" height="425" alt="A user requests an object from example.com. DNS sends the request to the nearest CloudFront edge location. If the edge location doesn’t have the object, it requests it from the origin (an S3 bucket or HTTP server), receives it, caches it, and returns it to the user.">
+  <ol class="diagram-steps">
+    <li>A <strong>user</strong> requests an object, such as an image or an HTML page, from your website.</li>
+    <li><strong>DNS</strong> sends the request to the CloudFront <strong>edge location</strong> that can serve it best, usually the nearest one by latency.</li>
+    <li>CloudFront checks its <strong>cache</strong>. On a <strong>hit</strong>, it returns the object straight away. On a <strong>miss</strong>:
+      <ol type="a">
+        <li>CloudFront matches the request to your distribution’s settings and forwards it to the <strong>origin</strong> (your S3 bucket or HTTP server).</li>
+        <li>The origin sends the object back to the edge location.</li>
+        <li>As soon as the first byte arrives, CloudFront starts streaming it to the user, and it <strong>stores a copy</strong> for the next viewer.</li>
+      </ol>
+    </li>
+  </ol>
+  <p class="caption">Diagram and steps: AWS documentation, <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html" target="_blank" rel="noopener">How CloudFront delivers content to your users</a>.</p>
 </div>
 
-<h2>OAC — keep the S3 bucket private</h2>
-<p><strong>Origin Access Control (OAC)</strong> lets CloudFront sign requests to S3. The bucket policy allows <code>s3:GetObject</code> only from that distribution. Block Public Access stays on. Guessing the S3 URL fails; using the distribution works (unless signed-URL checks fail).</p>
-<p><strong>Origin Access Identity (OAI)</strong> is the older pattern. Prefer OAC on new designs — it supports SSE-KMS objects and more Regions. Do not use a public S3 website endpoint and call it locked down; use the S3 REST origin + OAC.</p>
+<div class="concept">
+  <span class="concept-label">Core concept</span>
+  <h3>What decides a cache hit: the cache key</h3>
+  <p>Step 3 asks “do I already have <em>this</em> object?”. CloudFront answers with the <strong>cache key</strong>, the object’s ID in the cache. By default the cache key is only the <strong>distribution domain + URL path</strong>. Query strings, headers, and cookies are left out unless you add them.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Setting</th><th>What it controls</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Cache policy</strong></td><td>What goes <em>into the cache key</em>, plus the min/default/max TTL</td><td>Values that change the response, such as <code>?lang=fr</code> or a device-type header</td></tr>
+      <tr><td><strong>Origin request policy</strong></td><td>What is <em>forwarded to the origin</em> on a miss without being part of the key</td><td>Values the origin needs to see but that don’t change the object, such as a tracking ID</td></tr>
+    </tbody>
+  </table></div>
+  <p>Anything in the cache key is forwarded to the origin automatically. The reverse isn’t true, and that’s why there are two policies.</p>
+  <h3>Why it matters on the exam</h3>
+  <p>Every extra value in the key splits the cache. Forward <em>all</em> headers or cookies and almost every request becomes unique, so the hit ratio collapses and the origin takes the load. The fix is a cache policy with only the values that really change the response, and an origin request policy for the rest.</p>
+  <h3>Common mix-ups</h3>
+  <ul class="mixups">
+    <li><span class="wrong">Forward every header so nothing breaks</span><span class="right">Cache key holds only what changes the object; forward the rest with an origin request policy</span></li>
+    <li><span class="wrong">A cache miss means the origin is down</span><span class="right">A miss is normal: the first request, an expired object, or a new cache key</span></li>
+    <li><span class="wrong">DNS caches the website</span><span class="right">DNS only picks the edge location (step 2); CloudFront does the caching</span></li>
+  </ul>
+  <p class="example-note">Source: <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html" target="_blank" rel="noopener">Understand the cache key</a> and <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-origin-requests.html" target="_blank" rel="noopener">Control origin requests with a policy</a>.</p>
+</div>
 
-<div class="exam-tip"><strong class="label">Remember</strong> “Users must not open the bucket directly” → OAC + bucket policy + Block Public Access. “Only paying users may download” → CloudFront signed URLs or cookies, still with OAC.</div>
+<h2>Two cache layers: edge locations and regional edge caches</h2>
+<div class="doc-figure">
+  <img class="aws-diagram" src="../assets/img/cloudfront-regional-edge-caches.png" width="974" height="594" alt="Viewers connect to many edge locations. Each edge location connects to a regional edge cache, and the regional edge caches connect to the origin server.">
+  <p class="caption">Diagram: AWS documentation, <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html#CloudFrontRegionaledgecaches" target="_blank" rel="noopener">How CloudFront works with regional edge caches</a>.</p>
+</div>
+<p>Edge locations are small and drop less popular objects. A <strong>regional edge cache</strong> sits between them and your origin with a much larger cache, so an object evicted at the edge is usually still one hop away instead of back at the origin. It’s on by default and costs nothing extra.</p>
+<p>Three kinds of request skip the regional edge cache and go from the edge location straight to the origin:</p>
+<ul>
+  <li><strong>Proxy methods</strong>: <code>PUT</code>, <code>POST</code>, <code>PATCH</code>, <code>OPTIONS</code>, and <code>DELETE</code>.</li>
+  <li><strong>Dynamic requests</strong>, as CloudFront decides at request time.</li>
+  <li>Requests for an <strong>S3 origin in the same Region</strong> as the regional edge cache.</li>
+</ul>
 
-<h2>HTTPS certificates at the edge</h2>
-<p>For a custom domain on CloudFront, the ACM certificate must be in <strong><code>us-east-1</code></strong> (or imported there). Origin HTTPS to an ALB uses a certificate in the ALB’s Region. Route 53 <strong>alias</strong> records point the apex and <code>www</code> at the distribution.</p>
+<h3>Origin Shield — one more layer, in front of the origin</h3>
+<div class="doc-figure">
+  <img class="aws-diagram" src="../assets/img/cloudfront-origin-shield.png" width="1044" height="554" alt="Viewers connect to edge locations, which connect to regional edge caches. All regional edge caches, and one edge location, send their requests through a single Origin Shield, which is the only layer that contacts the origin, AWS Elemental MediaPackage.">
+  <p class="caption">Diagram: AWS documentation, <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html" target="_blank" rel="noopener">Use Amazon CloudFront Origin Shield</a>.</p>
+</div>
+<p><strong>Origin Shield</strong> is an optional, paid, central cache that every regional edge cache goes through. Without it, each regional edge cache may ask the origin for the same object. With it, simultaneous requests are collapsed, often down to <strong>one request</strong> reaching the origin. Turn it on in the Region closest to the origin when viewers are spread across the world, the origin is small or on premises, or the origin does expensive work per request (just-in-time video packaging, image resizing). It doesn’t help dynamic, uncacheable, or rarely requested content.</p>
 
-<h2>CloudFront Functions vs Lambda@Edge</h2>
+<h2>How long objects stay cached, and how to refresh them</h2>
+<p>The <strong>TTL</strong> (time to live) is how long an object stays fresh at the edge. Your cache policy sets a minimum, default, and maximum TTL. The origin can set its own time with headers, and CloudFront keeps it inside your minimum and maximum.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Origin sends</th><th>CloudFront caches for</th></tr></thead>
+  <tbody>
+    <tr><td><code>Cache-Control: max-age</code> (between min and max TTL)</td><td>max-age. If both <code>max-age</code> and <code>Expires</code> are present, max-age wins.</td></tr>
+    <tr><td>max-age below the minimum TTL, or above the maximum TTL</td><td>The minimum TTL, or the maximum TTL</td></tr>
+    <tr><td>No caching headers at all</td><td>The default TTL (24 hours unless you change it)</td></tr>
+    <tr><td><code>no-cache</code>, <code>no-store</code>, or <code>private</code></td><td>Not cached, unless your minimum TTL is above 0</td></tr>
+  </tbody>
+</table></div>
+<p><strong>Refreshing content.</strong> An <strong>invalidation</strong> removes objects from every edge before their TTL ends. The first 1,000 invalidation paths each month are free, and a wildcard such as <code>/images/*</code> counts as one path. For files that change often, AWS recommends <strong>versioned file names</strong> instead (<code>app.v42.js</code>): the new name is a new cache key, there’s nothing to invalidate, rollbacks are easy, and it costs less. See <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html" target="_blank" rel="noopener">Manage how long content stays in the cache</a>.</p>
+
+<h2>Locking down the origin</h2>
+<p>CloudFront only protects you if viewers can’t go around it. How you close the side door depends on the origin.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Origin</th><th>How to allow only CloudFront</th></tr></thead>
+  <tbody>
+    <tr><td>S3 bucket (REST endpoint)</td><td><strong>Origin access control (OAC)</strong>. CloudFront signs every request to S3; the bucket policy allows the <code>cloudfront.amazonaws.com</code> service principal only when <code>AWS:SourceArn</code> is your distribution. Block Public Access stays on.</td></tr>
+    <tr><td>S3 static <em>website</em> endpoint</td><td>It must be set up as a <strong>custom origin</strong>, so OAC (and OAI) can’t be used, and CloudFront can only reach it over HTTP. Prefer the REST endpoint with OAC.</td></tr>
+    <tr><td>ALB, NLB, or EC2 in a private subnet</td><td><strong>VPC origin</strong>: no public address at all.</td></tr>
+    <tr><td>Public ALB or HTTP server</td><td>Allow only the CloudFront managed prefix list in the security group, and require a secret custom header (checked by the app or AWS WAF).</td></tr>
+  </tbody>
+</table></div>
+<p><strong>OAC vs OAI.</strong> Origin access identity is the older version. OAC is the recommended one: it works with all S3 buckets in all Regions (including Regions launched after December 2022), with <strong>SSE-KMS</strong> objects (add <code>kms:Decrypt</code> for CloudFront to the key policy), and with <code>PUT</code> and <code>DELETE</code> uploads through CloudFront. See <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html" target="_blank" rel="noopener">Restrict access to an Amazon S3 origin</a>.</p>
+
+<h2>Private content: signed URLs or signed cookies</h2>
+<p>OAC stops people from bypassing CloudFront. <strong>Signed URLs and signed cookies</strong> decide which viewers CloudFront itself will serve. Your app signs with a private key, and CloudFront checks the signature with the matching public key in a <strong>trusted key group</strong>. AWS recommends key groups over the old root-user CloudFront key pairs.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Use signed URLs when…</th><th>Use signed cookies when…</th></tr></thead>
+  <tbody>
+    <tr><td>You restrict access to <strong>individual files</strong>, such as one installer download</td><td>You give access to <strong>many restricted files</strong>, such as all the segments of an HLS video or a subscribers’ area</td></tr>
+    <tr><td>The client doesn’t support cookies (for example a custom HTTP client)</td><td>You don’t want to change your current URLs</td></tr>
+  </tbody>
+</table></div>
+<p>A <em>custom policy</em> can also limit the viewer’s IP range and start time, and use wildcards. If a request has both, the signed URL wins. See <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html" target="_blank" rel="noopener">Decide to use signed URLs or signed cookies</a>.</p>
+
+<div class="exam-tip"><strong class="label">Remember</strong> “Users must not open the bucket directly” → OAC + bucket policy + Block Public Access. “Only paying users may download” → CloudFront signed URLs or cookies, still with OAC. An S3 <em>presigned</em> URL goes straight to S3 and skips CloudFront.</div>
+
+<h2>HTTPS at the edge</h2>
+<p>There are two connections, and each has its own setting:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Connection</th><th>Setting</th><th>Options</th></tr></thead>
+  <tbody>
+    <tr><td>Viewer → CloudFront</td><td>Viewer protocol policy</td><td>HTTP and HTTPS · <strong>Redirect HTTP to HTTPS</strong> (301 for GET/HEAD) · HTTPS only (HTTP gets 403)</td></tr>
+    <tr><td>CloudFront → origin</td><td>Origin protocol policy</td><td>HTTP only · HTTPS only · Match viewer</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>For a custom domain such as <code>www.example.com</code>, the certificate CloudFront shows to viewers must be in ACM in <strong><code>us-east-1</code></strong>. A certificate for an ALB origin lives in the ALB’s own Region.</li>
+  <li><strong>SNI</strong> is the default and free. A <strong>dedicated IP</strong> certificate is only for very old clients, costs extra every month, and its IPs aren’t static.</li>
+  <li>An S3 <em>website</em> endpoint origin speaks HTTP only, so “HTTPS end to end” rules it out.</li>
+</ul>
+
+<h3>Field-level encryption — protect a few form fields all the way</h3>
+<div class="doc-figure">
+  <img class="aws-diagram" src="../assets/img/cloudfront-field-level-encryption.png" width="1125" height="507" alt="Sensitive fields such as personal, health, payment, and credential data in a POST request from user agents are encrypted by the CloudFront distribution with a public key. They stay encrypted on the way to the custom origin, where only the holder of the private key can decrypt them.">
+  <p class="caption">Diagram: AWS documentation, <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/field-level-encryption.html" target="_blank" rel="noopener">Use field-level encryption to help protect sensitive data</a>.</p>
+</div>
+<p>HTTPS protects data only until it reaches your stack, where every service can read it. <strong>Field-level encryption</strong> encrypts up to 10 chosen fields of a <code>POST</code> (a card number, a passport ID) at the edge with your public key. The fields stay encrypted through load balancers, logs, and microservices, and only the component holding the private key can read them. It needs HTTPS on both connections.</p>
+
+<h2>Origin failover — origin groups</h2>
+<div class="doc-figure">
+  <img class="aws-diagram" src="../assets/img/cloudfront-origin-failover.png" width="1100" height="575" alt="On a cache miss, CloudFront sends the request to Origin A, the primary origin in an origin group. Origin A responds with an error status code, so CloudFront tries the same request with Origin B, which responds with an OK status code.">
+  <p class="caption">Diagram: AWS documentation, <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html" target="_blank" rel="noopener">Optimize high availability with CloudFront origin failover</a>.</p>
+</div>
+<p>An <strong>origin group</strong> holds a primary and a secondary origin. On a cache miss, CloudFront tries the primary. If it returns a status code you chose (400, 403, 404, 416, 429, 500, 502, 503, or 504), or the connection fails or times out, CloudFront sends the <strong>same request</strong> to the secondary. The classic exam design: two S3 buckets in different Regions kept in sync with Cross-Region Replication, behind one origin group.</p>
+<p><strong>Catch:</strong> failover only happens for <code>GET</code>, <code>HEAD</code>, and <code>OPTIONS</code>. A <code>POST</code> or <code>PUT</code> isn’t retried on the secondary, so origin groups make reads highly available, not writes.</p>
+
+<h2>Edge code: CloudFront Functions vs Lambda@Edge</h2>
+<div class="doc-figure">
+  <img class="aws-diagram" src="../assets/img/cloudfront-edge-function-events.png" width="545" height="194" alt="Four events around the CloudFront cache: viewer request from the end user, origin request to the origin server, origin response back from the origin, and viewer response back to the end user.">
+  <p class="caption">Diagram: AWS documentation, <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-cloudfront-trigger-events.html" target="_blank" rel="noopener">CloudFront events that can trigger a Lambda@Edge function</a>.</p>
+</div>
+<ul>
+  <li><strong>Viewer request</strong> runs on every request, before the cache is checked.</li>
+  <li><strong>Origin request</strong> runs only when CloudFront goes to the origin, so <strong>only on a cache miss</strong>.</li>
+  <li><strong>Origin response</strong> runs when the origin answers, before the object is cached.</li>
+  <li><strong>Viewer response</strong> runs on every response to the viewer, cached or not.</li>
+</ul>
 <div class="table-wrap"><table>
   <thead><tr><th></th><th>CloudFront Functions</th><th>Lambda@Edge</th></tr></thead>
   <tbody>
-    <tr><td>Where</td><td>Every POP, tiny and fast</td><td>Regional edge caches</td></tr>
-    <tr><td>Triggers</td><td>Viewer request / response</td><td>Viewer <em>and</em> origin request / response</td></tr>
-    <tr><td>Jobs</td><td>URL rewrite, header tweak, simple auth check</td><td>Call AWS APIs, pick an origin, heavier logic</td></tr>
+    <tr><td>Events</td><td>Viewer request and viewer response only</td><td>All four</td></tr>
+    <tr><td>Scale and speed</td><td>Millions of requests per second; sub-millisecond</td><td>Up to 10,000 requests per second per Region; up to 30 seconds</td></tr>
+    <tr><td>Language and size</td><td>JavaScript, 10 KB code, 2 MB memory</td><td>Node.js or Python, up to 50 MB code</td></tr>
+    <tr><td>Network, file system, request body</td><td>No body or file system; one call to an origin on the same distribution</td><td>Yes: call any service, read the body</td></tr>
+    <tr><td>Typical jobs</td><td>URL rewrites and redirects, header changes, cache-key normalisation, simple token checks</td><td>Calling DynamoDB or other APIs, picking an origin, image resizing, inspecting the body</td></tr>
   </tbody>
 </table></div>
+<p>Lambda@Edge functions are written in <code>us-east-1</code> and CloudFront copies them worldwide. See <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html" target="_blank" rel="noopener">Differences between CloudFront Functions and Lambda@Edge</a>.</p>
+
+<h2>Security, restrictions, and cost controls</h2>
+<ul>
+  <li><strong>AWS WAF</strong> on CloudFront inspects HTTP at the edge, before traffic reaches your Region. A web ACL for CloudFront is created with the global (CloudFront) scope in <code>us-east-1</code>. <strong>Shield Standard</strong> protects every distribution automatically; Shield Advanced can protect the distribution too.</li>
+  <li><strong>Geographic restrictions</strong>: an allow list or block list of countries for the whole distribution; blocked viewers get HTTP 403. For finer rules (a single file, a city), use a third-party geolocation service with signed URLs.</li>
+  <li><strong>Price classes</strong> trade reach for cost: <em>Price Class 100</em> uses the cheapest edge locations (North America, Europe, Israel), <em>Price Class 200</em> adds most of Asia, the Middle East, and Africa, and <em>All</em> uses every location. Viewers elsewhere are still served, just from farther away.</li>
+  <li><strong>Data transfer</strong> from AWS origins to CloudFront is free, so putting CloudFront in front of S3 or an ALB often cuts the transfer bill as well as latency.</li>
+</ul>
 
 <h2>Global Accelerator — static IPs, no cache</h2>
-<p>Global Accelerator gives you <strong>two static anycast IPv4 addresses</strong>. Clients keep those IPs even if you move backends between Regions. Packets enter a nearby edge and travel the AWS backbone to an endpoint group (ALB, NLB, EIP). It does <strong>not</strong> cache HTTP and does <strong>not</strong> replace CloudFront for websites.</p>
+<p>Global Accelerator gives you <strong>two static anycast IPv4 addresses</strong>. Clients keep those IPs even if you move backends between Regions. Packets enter a nearby edge location and travel the AWS backbone to an endpoint group (ALB, NLB, EC2, or Elastic IP), with health checks that shift traffic away from an unhealthy Region within seconds. It does <strong>not</strong> cache HTTP and does <strong>not</strong> replace CloudFront for websites.</p>
 
 <div class="doc-figure">
   <div class="mermaid">
@@ -111,7 +233,8 @@ flowchart TD
   q -->|cache_website_or_API_HTTP| cf[CloudFront]
   q -->|static_IP_plus_TCP_or_UDP| ga[Global_Accelerator]
   q -->|private_S3_via_CDN| oac[CloudFront_plus_OAC]
-  q -->|signed_downloads| signed[CloudFront_signed_URL]
+  q -->|signed_downloads| signed[CloudFront_signed_URL_or_cookie]
+  q -->|read_failover_between_Regions| og[CloudFront_origin_group]
   </div>
   <p class="caption">Decision view for SAA. Product overviews: <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html" target="_blank" rel="noopener">What is Amazon CloudFront?</a> and <a href="https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html" target="_blank" rel="noopener">What is AWS Global Accelerator?</a>.</p>
 </div>
@@ -119,16 +242,17 @@ flowchart TD
 <div class="table-wrap"><table>
   <thead><tr><th>Constraint</th><th>CloudFront</th><th>Global Accelerator</th></tr></thead>
   <tbody>
-    <tr><td>Protocol</td><td>HTTP/HTTPS (streaming over HTTP)</td><td>TCP and UDP</td></tr>
+    <tr><td>Protocol</td><td>HTTP/HTTPS (and WebSocket)</td><td>TCP and UDP</td></tr>
     <tr><td>Caching</td><td>Yes — that is the point</td><td>None</td></tr>
-    <tr><td>Addresses</td><td>DNS name; POP IPs change</td><td>Two static anycast IPs</td></tr>
-    <tr><td>Typical backend</td><td>S3, ALB, custom HTTP</td><td>NLB, ALB, EIP</td></tr>
+    <tr><td>Addresses</td><td>DNS name; edge IPs change</td><td>Two static anycast IPs</td></tr>
+    <tr><td>Typical backend</td><td>S3, ALB, any HTTP server</td><td>NLB, ALB, EC2, Elastic IP</td></tr>
+    <tr><td>Failover</td><td>Origin group, on a cache miss, GET/HEAD/OPTIONS only</td><td>Endpoint health checks, any traffic</td></tr>
   </tbody>
 </table></div>
 
 <h2>Use case 1 — static site with a private bucket</h2>
 <p><strong>Need:</strong> Global HTTPS site from S3; nobody opens the bucket URL directly.</p>
-<p><strong>Design:</strong> CloudFront + OAC + Block Public Access. ACM cert in <code>us-east-1</code>. Route 53 alias → distribution. Optional WAF on CloudFront.</p>
+<p><strong>Design:</strong> CloudFront with the S3 <em>REST</em> endpoint + OAC + Block Public Access. ACM certificate in <code>us-east-1</code>. Route 53 alias → distribution. Optional WAF on CloudFront.</p>
 <div class="mermaid">
 flowchart LR
   user[User] --> r53[Route53_alias]
@@ -141,9 +265,13 @@ flowchart LR
 <p><strong>Need:</strong> Only customers who paid may fetch large files; still use the CDN.</p>
 <p><strong>Design:</strong> CloudFront signed URLs (one object) or signed cookies (many objects / HLS). Keep OAC so a stolen S3 URL still fails.</p>
 
-<h2>Use case 3 — game server with firewall allowlists</h2>
+<h2>Use case 3 — static content that survives a Region outage</h2>
+<p><strong>Need:</strong> Images must keep loading if the primary bucket’s Region fails.</p>
+<p><strong>Design:</strong> S3 Cross-Region Replication to a second bucket, and an origin group with the primary bucket first and the replica second, both behind OAC.</p>
+
+<h2>Use case 4 — game server with firewall allowlists</h2>
 <p><strong>Need:</strong> Custom TCP, partners allowlist fixed IPs, failover between Regions.</p>
-<p><strong>Design:</strong> Global Accelerator → NLB/EIP endpoint groups with health checks. Not CloudFront.</p>
+<p><strong>Design:</strong> Global Accelerator → NLB endpoint groups with health checks. Not CloudFront.</p>
 
 <h2>How to choose</h2>
 <div class="table-wrap"><table>
@@ -151,10 +279,16 @@ flowchart LR
   <tbody>
     <tr><td>Cache images/HTML/API GET worldwide</td><td>CloudFront</td><td>Global Accelerator</td></tr>
     <tr><td>Static anycast IP + TCP/UDP + Multi-Region failover</td><td>Global Accelerator</td><td>CloudFront</td></tr>
-    <tr><td>Hide S3; only CDN may read</td><td>OAC + bucket policy</td><td>Public bucket “with a secret prefix”</td></tr>
+    <tr><td>Hide S3; only the CDN may read</td><td>OAC + bucket policy</td><td>S3 website endpoint; public bucket “with a secret prefix”</td></tr>
+    <tr><td>Paying users only, many files</td><td>Signed cookies</td><td>S3 presigned URLs; WAF IP rules</td></tr>
     <tr><td>Custom domain HTTPS on CloudFront</td><td>ACM in us-east-1</td><td>ACM only in the origin Region</td></tr>
+    <tr><td>Low cache hit ratio, origin overloaded</td><td>Cache policy with fewer key values; Origin Shield</td><td>Forwarding all headers and cookies</td></tr>
+    <tr><td>Card numbers readable only by the payment service</td><td>Field-level encryption</td><td>HTTPS alone</td></tr>
+    <tr><td>Static content survives a Region failure</td><td>Origin group + S3 CRR</td><td>Route 53 alone in front of S3 website endpoints</td></tr>
+    <tr><td>Block whole countries</td><td>Geographic restrictions (block list)</td><td>Security groups</td></tr>
     <tr><td>Simple header/URL rewrite at huge scale</td><td>CloudFront Functions</td><td>Regional Lambda as “edge”</td></tr>
     <tr><td>Edge code that calls DynamoDB / picks origin</td><td>Lambda@Edge</td><td>CloudFront Functions</td></tr>
+    <tr><td>Lower CloudFront cost, users mostly in US/Europe</td><td>Price Class 100</td><td>Fewer cache behaviors</td></tr>
   </tbody>
 </table></div>
 
@@ -211,20 +345,68 @@ flowchart LR
   <div class="opt lose"><p class="choice">Put an ElastiCache cluster in AWS in front of the website’s database.</p><p class="why">The bottleneck is serving large media files, and a cache in AWS doesn’t sit in front of on-premises web servers.</p></div>
 </div><!-- /quiz -->
 
-<h2>Tricky points (still explained simply)</h2>
-<p><strong>CloudFront is not Global Accelerator.</strong> Website/cache → CloudFront. Static IP + non-HTTP → Global Accelerator.</p>
-<p><strong>OAC ≠ ALB lock-down.</strong> For ALB origins, use security groups (the CloudFront managed prefix list), a custom header secret, and/or WAF so clients cannot bypass CloudFront. Newer and simpler: a CloudFront <strong>VPC origin</strong> keeps the ALB in a private subnet with no public address at all (<a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html" target="_blank" rel="noopener">VPC origins</a>).</p>
-<p><strong>S3 presigned URL ≠ CloudFront signed URL.</strong> With CloudFront in front of a private bucket, prefer CloudFront signed URLs/cookies so auth and cache stay at the edge.</p>
-<p><strong>WAF on CloudFront</strong> inspects HTTP at the POP — preferred for a global site. Shield Standard already covers CloudFront.</p>
+<div class="case quiz" id="q-cloudfront-7" data-task="3.4"><div class="q-head"><h3>Question 7 · a low cache hit ratio</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
+  <p class="stem">A news site serves articles through CloudFront. The cache behavior forwards all headers, cookies, and query strings to the origin “to be safe”. The cache hit ratio is below 10%, and the origin is overloaded. Only the <code>lang</code> query string changes the content of a page, and the origin needs a <code>session-id</code> cookie for analytics. What should a solutions architect do?</p>
+  <div class="opt win"><p class="choice">Use a cache policy whose cache key includes only the <code>lang</code> query string, and an origin request policy that forwards the <code>session-id</code> cookie.</p><p class="why">The cache key now holds only the value that changes the page, so most requests become hits, and the origin still receives the cookie it needs.</p></div>
+  <div class="opt lose"><p class="choice">Add more origin servers behind an Application Load Balancer.</p><p class="why">That absorbs the load but leaves the cache almost useless, so cost and latency stay high.</p></div>
+  <div class="opt lose"><p class="choice">Lower the default TTL to 60 seconds.</p><p class="why">A shorter TTL makes objects expire sooner, which lowers the hit ratio further.</p></div>
+  <div class="opt lose"><p class="choice">Put AWS Global Accelerator in front of the distribution.</p><p class="why">Global Accelerator doesn’t cache and can’t sit in front of a CloudFront distribution.</p></div>
+  <div class="q-note"><p>Every value in the cache key splits the cache. See <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html" target="_blank" rel="noopener">Understand the cache key</a>.</p></div>
+</div><!-- /quiz -->
 
-<div class="exam-skip"><strong class="label">Light touch on the exam</strong> Cache-policy JSON details, Function package size tables, MediaPackage internals, Global Accelerator port-override matrices.</div>
+<div class="case quiz" id="q-cloudfront-8" data-task="1.2"><div class="q-head"><h3>Question 8 · OAC with an S3 website endpoint</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
+  <p class="stem">A team serves a static site through CloudFront. The origin is the bucket’s S3 static <em>website</em> endpoint. They want the bucket to stop being public, so they add origin access control (OAC) and a bucket policy that allows only the distribution, but requests start failing. What should they do?</p>
+  <div class="opt lose"><p class="choice">Add the CloudFront IP address ranges to the bucket policy.</p><p class="why">The website endpoint is still a public HTTP site; IP rules don’t make the bucket private and the ranges change.</p></div>
+  <div class="opt win"><p class="choice">Change the origin to the bucket’s REST endpoint with OAC, set a default root object, and keep Block Public Access on.</p><p class="why">OAC only works with the S3 REST endpoint. A website endpoint must be a custom origin, so OAC can’t sign requests to it.</p></div>
+  <div class="opt lose"><p class="choice">Switch from OAC to an origin access identity (OAI).</p><p class="why">OAI has the same limit: neither works with a website endpoint.</p></div>
+  <div class="opt lose"><p class="choice">Turn on HTTPS between CloudFront and the website endpoint.</p><p class="why">S3 website endpoints don’t support HTTPS, and the real problem is the endpoint type.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-cloudfront-9" data-task="2.2"><div class="q-head"><h3>Question 9 · static content that survives a Region outage</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
+  <p class="stem">A media company serves images to users worldwide through CloudFront from an S3 bucket in us-east-1. The images must keep loading if S3 in us-east-1 becomes unavailable, with the least operational effort. Which solution meets this requirement?</p>
+  <div class="opt lose"><p class="choice">Increase the cache TTL to one year so the edge locations never need the origin.</p><p class="why">Objects not yet cached, or evicted from the edge, would still fail during the outage.</p></div>
+  <div class="opt win"><p class="choice">Replicate the bucket to a second Region with S3 Cross-Region Replication, and create a CloudFront origin group with the original bucket as primary and the replica as secondary.</p><p class="why">On a cache miss, CloudFront retries the same request on the secondary origin when the primary returns an error or times out, so reads keep working.</p></div>
+  <div class="opt lose"><p class="choice">Create a second distribution for the replica and switch DNS to it during an outage.</p><p class="why">That’s a manual failover with DNS caching delays, not automatic.</p></div>
+  <div class="opt lose"><p class="choice">Use Route 53 failover routing between the two buckets’ website endpoints, without CloudFront.</p><p class="why">It drops the CDN, website endpoints can’t use HTTPS, and DNS failover waits for TTLs to expire.</p></div>
+  <div class="q-note"><p>Origin failover only retries GET, HEAD, and OPTIONS requests. See <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html" target="_blank" rel="noopener">Origin failover</a>.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-cloudfront-10" data-task="1.3"><div class="q-head"><h3>Question 10 · card numbers only one service can read</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
+  <p class="stem">Customers submit a payment form over HTTPS to an application behind CloudFront. The request passes through a load balancer, a logging service, and several microservices. Compliance requires that only the payment microservice can ever read the card number. Which solution meets this requirement?</p>
+  <div class="opt lose"><p class="choice">Require HTTPS between viewers and CloudFront, and between CloudFront and the origin.</p><p class="why">HTTPS ends at each hop, so every service in the stack can still read the card number.</p></div>
+  <div class="opt win"><p class="choice">Turn on CloudFront field-level encryption for the card-number field, and give the private key only to the payment microservice.</p><p class="why">CloudFront encrypts that field at the edge with your public key, and it stays encrypted until the one service with the private key decrypts it.</p></div>
+  <div class="opt lose"><p class="choice">Encrypt the database that stores the card numbers with a KMS key.</p><p class="why">That protects stored data, but every service that handles the request still sees the plain card number.</p></div>
+  <div class="opt lose"><p class="choice">Add an AWS WAF rule that blocks requests containing card numbers.</p><p class="why">That would block the payments themselves.</p></div>
+</div><!-- /quiz -->
+
+<h2>Tricky points (still explained simply)</h2>
+<p><strong>CloudFront is not Global Accelerator.</strong> Website or cache → CloudFront. Static IP + non-HTTP → Global Accelerator.</p>
+<p><strong>OAC doesn’t work with an S3 website endpoint.</strong> A website endpoint is a custom origin, reachable only over HTTP. If the question wants a private bucket behind CloudFront, the origin is the bucket’s REST endpoint with OAC (use a default root object, or a CloudFront Function for <code>index.html</code> in subfolders).</p>
+<p><strong>OAC ≠ ALB lock-down.</strong> For ALB origins, use the CloudFront managed prefix list in the security group, a custom header secret, and/or WAF — or a <strong>VPC origin</strong> so the ALB has no public address at all (<a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html" target="_blank" rel="noopener">VPC origins</a>).</p>
+<p><strong>S3 presigned URL ≠ CloudFront signed URL.</strong> With CloudFront in front of a private bucket, use CloudFront signed URLs or cookies so access checks and caching stay at the edge.</p>
+<p><strong>Origin failover is for reads.</strong> It retries only <code>GET</code>, <code>HEAD</code>, and <code>OPTIONS</code>, and only on a cache miss.</p>
+<p><strong>Origin request and origin response functions only run on a cache miss.</strong> Code that must run for every viewer belongs on the viewer events.</p>
+<p><strong>max-age beats Expires</strong>, and your minimum and maximum TTL beat both.</p>
+<p><strong>Invalidation vs versioning.</strong> Invalidations are for mistakes (1,000 free paths a month; a wildcard is one path). For frequent releases, versioned file names are cheaper and roll back cleanly.</p>
+<p><strong>Certificates:</strong> the viewer-facing certificate is in <code>us-east-1</code>, the WAF web ACL for CloudFront is created in <code>us-east-1</code>, and Lambda@Edge functions are written in <code>us-east-1</code>. All three because CloudFront is global.</p>
+<p><strong>Regional edge caches are skipped</strong> by <code>POST</code>/<code>PUT</code>-style requests, dynamic requests, and S3 origins in the same Region. Origin Shield is the extra, paid layer when the origin needs more protection.</p>
+
+<div class="exam-skip"><strong class="label">Light touch on the exam</strong> Cache-policy JSON, function package limits, continuous deployment (staging distributions), real-time log field lists, MediaPackage internals, Global Accelerator port-override matrices.</div>
 
 <h2>Official AWS docs</h2>
 <ul class="docs-list">
   <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html" target="_blank" rel="noopener">What is Amazon CloudFront?</a></li>
-  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html" target="_blank" rel="noopener">How CloudFront delivers content</a></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html" target="_blank" rel="noopener">How CloudFront delivers content (and regional edge caches)</a></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html" target="_blank" rel="noopener">Understand the cache key</a></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html" target="_blank" rel="noopener">Manage how long content stays in the cache</a></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html" target="_blank" rel="noopener">Origin Shield</a></li>
   <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html" target="_blank" rel="noopener">Restrict access to an S3 origin (OAC)</a></li>
-  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PrivateContent.html" target="_blank" rel="noopener">Serving private content with signed URLs and cookies</a></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html" target="_blank" rel="noopener">Signed URLs vs signed cookies</a></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https.html" target="_blank" rel="noopener">Use HTTPS with CloudFront</a></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/field-level-encryption.html" target="_blank" rel="noopener">Field-level encryption</a></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html" target="_blank" rel="noopener">Origin failover</a></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html" target="_blank" rel="noopener">CloudFront Functions vs Lambda@Edge</a></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/georestrictions.html" target="_blank" rel="noopener">Geographic restrictions</a></li>
   <li><a href="https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html" target="_blank" rel="noopener">What is AWS Global Accelerator?</a></li>
 </ul>
 <h2>Related pages</h2>
