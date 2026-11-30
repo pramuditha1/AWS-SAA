@@ -385,6 +385,44 @@ p.explain { color: #c5d3e6; }
 .doc-figure ol.diagram-steps { margin: 0.8rem 0 0; padding-left: 1.4rem; }
 .doc-figure ol.diagram-steps li { margin: 0.25rem 0; }
 
+/* Core concept: a foundational idea that's easy to get wrong. Violet, so it stands apart from tips (blue) and skips (amber). */
+:root { --concept: #a78bfa; --concept-bg: #1b1633; }
+.concept {
+  background: var(--concept-bg);
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  border-radius: var(--radius);
+  padding: 14px 16px 16px;
+  margin: 1.2rem 0 1.4rem;
+}
+.concept-label {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1b1633;
+  background: var(--concept);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.concept h3 { margin: 0.9rem 0 0.35rem; font-size: 1.02rem; color: #ddd6fe; }
+.concept h3:first-of-type { margin-top: 0.6rem; }
+.concept p { margin: 0.35rem 0; }
+.concept .example-note { font-size: 0.85rem; color: var(--muted); }
+.concept .mixups { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 8px; }
+.concept .mixups li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(167, 139, 250, 0.08);
+}
+.concept .mixups .wrong { color: var(--muted); }
+.concept .mixups .wrong::before { content: "\2715  "; color: var(--danger); font-weight: 700; }
+.concept .mixups .right::before { content: "\2713  "; color: var(--ok); font-weight: 700; }
+@media (max-width: 640px) { .concept .mixups li { grid-template-columns: minmax(0, 1fr); } }
+
 .meta-row {
   display: flex;
   flex-wrap: wrap;

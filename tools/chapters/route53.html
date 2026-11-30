@@ -55,11 +55,39 @@
   <p class="caption">Diagram and steps: AWS documentation, <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/welcome-dns-service.html" target="_blank" rel="noopener">How Amazon Route 53 routes traffic for your domain</a>.</p>
 </div>
 
+<div class="concept">
+  <span class="concept-label">Core concept</span>
+  <h3>What’s actually stored for this diagram</h3>
+  <p>One public <strong>hosted zone</strong> named <code>example.com</code>, holding <strong>3 records</strong>:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Record name</th><th>Type</th><th>Value</th><th>Created by</th></tr></thead>
+    <tbody>
+      <tr><td><code>example.com</code></td><td><strong>NS</strong></td><td>4 name servers, one each under .com, .net, .org and .co.uk</td><td>Route 53, automatically</td></tr>
+      <tr><td><code>example.com</code></td><td><strong>SOA</strong></td><td>Zone admin details and timers</td><td>Route 53, automatically</td></tr>
+      <tr><td><code>www.example.com</code></td><td><strong>A</strong></td><td><code>192.0.2.44</code>, the answer in step 6</td><td><strong>You</strong></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Four name servers, one record</h3>
+  <p>The diagram draws a single “Amazon Route 53 name server” to keep it simple. The text on the same AWS page says the <code>.com</code> server returns the names of <strong>four</strong>. Route 53 hosts every zone on four servers in four different top-level domains, so DNS keeps answering if one can’t be reached. In step 5 the resolver picks any one of them.</p>
+  <p>All four are listed in <strong>one NS record</strong>. A record can hold several values, the same way an A record can list several IPs.</p>
+  <p class="example-note">Real names look like <code>ns-2048.awsdns-64.com</code> (AWS’s own example). Your zone gets its own four, shown in its NS record in the console.</p>
+
+  <h3>How steps 3–4 find Route 53</h3>
+  <p>The registrar publishes those four names in the <code>.com</code> TLD. This hand-off is called <strong>delegation</strong>. If you register the domain with Route 53, it’s done for you. If the domain is registered elsewhere, you copy the four NS values into that registrar.</p>
+
+  <h3>Common mix-ups</h3>
+  <ul class="mixups">
+    <li><span class="wrong">4 name servers means 4 records in the zone</span><span class="right">3 records; the one NS record holds 4 values</span></li>
+    <li><span class="wrong">The zone lives on one Route 53 server</span><span class="right">It lives on 4 servers, in 4 different TLDs</span></li>
+    <li><span class="wrong">A new hosted zone is empty</span><span class="right">NS and SOA exist from the moment it’s created</span></li>
+  </ul>
+</div>
+
 <div class="exam-tip"><strong class="label">What the exam takes from this picture</strong>
   <ul>
     <li><strong>Route 53 only answers step 6.</strong> Your content travels in steps 8–9, never through Route 53. DNS finds the door; it doesn’t carry the page.</li>
     <li><strong>Caching happens at the resolver</strong> (step 7) for the record’s <strong>TTL</strong>. That’s why DNS failover is never instant: users keep the old answer until the TTL runs out.</li>
-    <li><strong>Every hosted zone gets 4 name servers</strong> (the NS record). If the domain is registered elsewhere, you copy these 4 into that registrar so step 4 points to Route 53.</li>
   </ul>
 </div>
 

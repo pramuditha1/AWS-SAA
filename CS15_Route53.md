@@ -32,6 +32,27 @@
 - Resolvers cache answers for the **TTL**, so DNS failover is never instant. Lower the TTL before planned changes.
 - Every hosted zone gets **4 name servers** (NS record). Domain registered elsewhere → copy these 4 NS values into that registrar.
 
+> **CORE CONCEPT: what's actually stored for this diagram**
+>
+> One public hosted zone `example.com`, holding **3 records**:
+>
+> | Record name | Type | Value | Created by |
+> |-------------|------|-------|------------|
+> | `example.com` | **NS** | 4 name servers (one each under .com, .net, .org, .co.uk) | Route 53, automatically |
+> | `example.com` | **SOA** | Zone admin details and timers | Route 53, automatically |
+> | `www.example.com` | **A** | `192.0.2.44` (the answer in step 6) | **You** |
+>
+> - The diagram draws **one** Route 53 name server to keep it simple. The page text says the .com server returns **four**. Route 53 hosts every zone on 4 servers in 4 TLDs; the resolver picks any one.
+> - All four sit in **one NS record**: a record can hold several values.
+> - Steps 3–4 work because the registrar publishes those 4 names in the .com TLD (**delegation**). Route 53 does this if it's your registrar; otherwise you copy the 4 NS values yourself.
+> - Real names look like `ns-2048.awsdns-64.com` (AWS's example). Your zone gets its own four.
+>
+> | Common mix-up | Actually |
+> |---------------|----------|
+> | 4 name servers = 4 records | 3 records; the NS record holds 4 values |
+> | The zone lives on one server | It lives on 4 servers in 4 TLDs |
+> | A new hosted zone is empty | NS and SOA exist from the start |
+
 ### What's Inside a Record
 | Part | Meaning |
 |------|---------|
