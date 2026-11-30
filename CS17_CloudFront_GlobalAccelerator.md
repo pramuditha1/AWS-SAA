@@ -30,16 +30,18 @@ Origins:
 | Origin | Access Method | Use Case |
 |--------|--------------|----------|
 | **S3 Bucket** | OAC (Origin Access Control) | Static files, website hosting |
-| **ALB** | Must be public (SG allows CF IPs) | Dynamic content |
-| **EC2** | Must be public (SG allows CF IPs) | Custom applications |
+| **ALB** | Public (SG allows the CloudFront prefix list) or private via a **VPC origin** | Dynamic content |
+| **EC2** | Public (SG allows the CloudFront prefix list) or private via a **VPC origin** | Custom applications |
 | **Custom Origin** | Any HTTP endpoint | On-premises servers |
-| **MediaStore / MediaPackage** | Direct integration | Video streaming |
+| **MediaPackage** | Direct integration | Video streaming |
+
+> **VPC origins (Nov 2024)**: CloudFront can reach an ALB, NLB, or EC2 instance in a **private subnet**, so the origin has no public IP and users can't bypass CloudFront.
 
 ### Origin Access Control (OAC)
 - **Restricts S3 access to CloudFront only** (users can't bypass CF)
 - Replaces legacy OAI (Origin Access Identity)
 - S3 bucket policy grants access only to CloudFront distribution
-- Supports: S3, Lambda Function URLs, MediaStore
+- Supports: S3, Lambda Function URLs, MediaPackage
 - **Supports SSE-KMS** encryption (OAI didn't)
 
 ```

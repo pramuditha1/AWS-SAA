@@ -172,7 +172,7 @@ Publisher → SNS Topic → Subscribers (multiple)
 | **Message Filtering** | JSON policy to filter which messages reach which subscriber |
 | **Fan-out** | One message to many SQS queues via topic |
 | **FIFO Topics** | Ordered delivery (pairs with SQS FIFO) |
-| **Message Archiving** | Standard: archive via Kinesis Data Firehose. FIFO: native archive + replay |
+| **Message Archiving** | Standard: archive via Amazon Data Firehose (renamed from Kinesis Data Firehose in 2024). FIFO: native archive + replay |
 | **Encryption** | KMS encryption at rest |
 | **Access Policies** | Resource-based policy for cross-account |
 | **Subscription DLQ** | SQS queue per subscription for messages SNS gives up on (redrive policy) |

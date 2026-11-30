@@ -91,7 +91,7 @@
 
 ### Shield Advanced ($3,000/month)
 - Enhanced DDoS protection for: EC2, ELB, CloudFront, Global Accelerator, Route 53
-- **24/7 DDoS Response Team (DRT)** access
+- **24/7 Shield Response Team (SRT, formerly DRT)** access
 - **Cost protection**: Refund for scaling costs during DDoS
 - **Near real-time visibility** into attacks
 - **Automatic application layer (L7) mitigation** with WAF

@@ -222,7 +222,9 @@ DynamoDB Streams → Lambda → OpenSearch (search over DynamoDB data)
 
 ---
 
-## Amazon QuickSight
+## Amazon QuickSight (now Amazon Quick)
+
+> The SAA-C03 guide v1.1 lists this service as **Amazon Quick**; its BI dashboards are called Quick Sight. Older questions say QuickSight.
 
 ### Key Concepts
 - **Serverless BI visualization** service

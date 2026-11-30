@@ -90,7 +90,7 @@
 | **priceCapacityOptimized** | Balance of price and capacity (recommended) |
 
 ### Handling Spot Interruption
-- **2-minute warning** via instance metadata + CloudWatch Events
+- **2-minute warning** via instance metadata + EventBridge (formerly CloudWatch Events)
 - Best practices:
   - Checkpointing (save state frequently)
   - Use SQS for job queues (retry interrupted work)
@@ -151,7 +151,7 @@
 ## AWS Cost Management Tools
 
 ### AWS Cost Explorer
-- Visualize spending over time (up to 12 months forecast)
+- Visualize spending over time and forecast future spend
 - Filter by service, region, account, tag
 - **Rightsizing recommendations** for EC2
 - Monthly/daily/hourly granularity

@@ -205,7 +205,7 @@ DynamoDB Table → DynamoDB Stream → Lambda → [Process change]
 | **Canary Deployments** | Route % of traffic to new version |
 
 ### API Gateway Timeout
-- **29 seconds maximum** integration timeout
+- **29 seconds** default integration timeout (HTTP APIs: 30 seconds max). Regional and private REST APIs can request a longer timeout since June 2024, at the cost of throttle quota.
 - If Lambda takes > 29 sec → API Gateway returns 504 Gateway Timeout
 - For longer: Use async pattern (API GW → Lambda → S3/SQS, poll for result)
 

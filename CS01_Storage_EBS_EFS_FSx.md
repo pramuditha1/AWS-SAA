@@ -15,7 +15,7 @@
 
 | Type | Category | Max IOPS | Max Throughput | Use Case |
 |------|----------|----------|----------------|----------|
-| **gp3** | General SSD | 16,000 | 1,000 MB/s | Most workloads, boot volumes |
+| **gp3** | General SSD | 80,000 (was 16,000 before Sept 2025) | 2,000 MiB/s (was 1,000) | Most workloads, boot volumes; up to 64 TiB |
 | **gp2** | General SSD | 16,000 | 250 MB/s | Legacy general purpose |
 | **io2/io2 Block Express** | Provisioned IOPS SSD | 256,000 | 4,000 MB/s | Databases, critical apps needing sustained IOPS |
 | **io1** | Provisioned IOPS SSD | 64,000 | 1,000 MB/s | High-performance databases |
@@ -137,7 +137,7 @@
 | Type | Protocol | Backed By | Use Case |
 |------|----------|-----------|----------|
 | **S3 File Gateway** | NFS/SMB | S3 (all classes) | File shares backed by S3, data lake |
-| **FSx File Gateway** | SMB | FSx for Windows | Low-latency access to FSx from on-premises |
+| **FSx File Gateway** | SMB | FSx for Windows | Low-latency access to FSx from on-premises (closed to new customers since Oct 2024) |
 | **Volume Gateway - Cached** | iSCSI | S3 + EBS snapshots | Frequently accessed data cached locally, full dataset in S3 |
 | **Volume Gateway - Stored** | iSCSI | S3 (backup) | Full dataset on-premises, async backup to S3 |
 | **Tape Gateway** | iSCSI (VTL) | S3 Glacier | Backup/archive, replace physical tape |
@@ -156,10 +156,12 @@
 
 | Device | Storage | Use Case | Compute |
 |--------|---------|----------|---------|
-| **Snowcone** | 8 TB HDD / 14 TB SSD | Small data transfers, edge computing | 2 vCPUs, 4 GB RAM |
+| **Snowcone** (discontinued Nov 2024) | 8 TB HDD / 14 TB SSD | Small data transfers, edge computing | 2 vCPUs, 4 GB RAM |
 | **Snowball Edge Storage Optimized** | 80 TB | Large data migration | 40 vCPUs, 80 GB RAM |
 | **Snowball Edge Compute Optimized** | 42 TB | Edge computing + storage | 104 vCPUs, 416 GB RAM, optional GPU |
-| **Snowmobile** | 100 PB | Exabyte-scale migration | N/A (truck!) |
+| **Snowmobile** (retired 2024) | 100 PB | Exabyte-scale migration | N/A (truck!) |
+
+> **Status (2026)**: AWS closed Snowball Edge to new customers on **November 7, 2025** and points new projects to DataSync or AWS Data Transfer Terminal. The SAA-C03 guide still lists the Snow Family, so keep the pattern: *network too slow for the deadline → ship a device → data lands in S3*.
 
 ### Key Points
 - Solves: "Large data transfer over network takes too long"

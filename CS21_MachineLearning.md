@@ -206,6 +206,8 @@ Phone Call → Amazon Connect → Lex (chatbot) → Lambda (logic) → DynamoDB 
 
 ## Amazon Forecast
 
+> **Status**: not on the SAA-C03 in-scope list, and closed to new customers since July 2024 (AWS points to SageMaker AI). Know the name for older questions only.
+
 ### What It Does
 - **Time-series forecasting** using ML
 - Predict future values (demand, revenue, inventory)
@@ -221,6 +223,8 @@ Phone Call → Amazon Connect → Lex (chatbot) → Lambda (logic) → DynamoDB 
 ---
 
 ## Amazon Kendra
+
+> **Status**: not on the SAA-C03 in-scope list, and closed to new customers in 2026. Know the name only.
 
 ### What It Does
 - **Intelligent search** service powered by ML
@@ -238,6 +242,8 @@ Phone Call → Amazon Connect → Lex (chatbot) → Lambda (logic) → DynamoDB 
 
 ## Amazon Personalize
 
+> **Status**: officially **out of scope** for SAA-C03. Skip.
+
 ### What It Does
 - **Real-time personalized recommendations**
 - Same technology as Amazon.com recommendations
@@ -253,6 +259,8 @@ Phone Call → Amazon Connect → Lex (chatbot) → Lambda (logic) → DynamoDB 
 ---
 
 ## Amazon Fraud Detector
+
+> **Status**: not on the SAA-C03 in-scope list, and closed to new customers since late 2025. Know the name only.
 
 ### What It Does
 - **Detect potentially fraudulent activity** using ML

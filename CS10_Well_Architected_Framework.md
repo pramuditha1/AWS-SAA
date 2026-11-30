@@ -198,7 +198,7 @@
 | In-memory caching | ElastiCache |
 | Graph data | Neptune |
 | Time series | Timestream |
-| Ledger/immutable | QLDB |
+| Ledger/immutable | QLDB (discontinued July 2025; older questions only) |
 | Document (MongoDB compatible) | DocumentDB |
 | Data warehouse (analytics) | Redshift |
 | Wide column | Keyspaces (Cassandra) |
@@ -290,7 +290,7 @@
 | SQS message size | 1 MiB (was 256 KB, still the number in most exam questions). Extended Client Library for larger |
 | SQS retention | 1 min - 14 days (default 4 days) |
 | SQS visibility timeout | 0 sec - 12 hours (default 30 sec) |
-| SNS message size | 256 KB |
+| SNS message size | 256 KB default; a topic can be raised to 1 MiB (2026) |
 | API Gateway timeout | 29 seconds |
 | CloudFormation limit | 500 resources per stack |
 | Security Groups per ENI | 5 (can increase) |

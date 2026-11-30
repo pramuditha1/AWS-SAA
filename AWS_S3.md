@@ -7,7 +7,7 @@
 - **Amazon S3**: Scalable, serverless object storage designed for industry-leading durability and availability.
   - **Durability**: 11 9's (99.999999999%) — replicates data across a minimum of 3 Availability Zones.
   - **Availability**: 99.99% for S3 Standard.
-  - **Max Object Size**: 5 TB. Objects > 5 GB **must** use Multipart Upload.
+  - **Max Object Size**: 50 TB (raised from 5 TB in December 2025; older questions still say 5 TB). Objects > 5 GB **must** use Multipart Upload.
   - **Namespace**: Bucket names are **globally unique** but buckets are **region-scoped**.
 - **Consistency Model**: S3 provides **strong read-after-write consistency** for all operations (PUTs, DELETEs) — no eventual consistency lag (updated Dec 2020).
 
@@ -114,6 +114,7 @@ Trigger actions automatically when objects are created, deleted, or restored.
 - Reduces data transfer cost and speeds up analytics.
 - Supports CSV, JSON, Parquet formats (server-side filtering).
 - **Glacier Select**: Same concept applied to archived objects in Glacier.
+- **Status**: AWS closed S3 Select and Glacier Select to new customers in July 2024. New designs query S3 with **Athena** (or Redshift Spectrum). Older exam questions may still pick S3 Select.
 
 ---
 
@@ -121,6 +122,7 @@ Trigger actions automatically when objects are created, deleted, or restored.
 - Attach a **Lambda function** to an S3 GET request to **transform data on-the-fly** before returning it to the caller.
 - **Use Cases**: Redact PII, convert data formats, enrich data dynamically.
 - No need to store multiple copies of transformed data.
+- **Status**: closed to new customers since November 2025. Know the name for older questions; new designs transform in the app, in Lambda behind CloudFront, or with Glue.
 
 ---
 

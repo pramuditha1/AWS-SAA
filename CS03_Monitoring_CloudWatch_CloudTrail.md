@@ -100,7 +100,7 @@
 - **Organization trail**: Capture all events across all accounts in Organization
 - **Log file integrity validation**: Detect if logs were tampered with (SHA-256 hash)
 - **Integration**: CloudTrail → S3 → Athena (for SQL analysis of logs)
-- **CloudTrail Lake**: Managed data lake for CloudTrail events (SQL queries without Athena setup)
+- **CloudTrail Lake**: Managed data lake for CloudTrail events (SQL queries without Athena setup). Closed to new customers since May 31, 2026, so prefer trail → S3 → Athena.
 
 ### CloudTrail vs CloudWatch
 
@@ -117,7 +117,7 @@
 > - "Track all API calls for compliance" = CloudTrail
 > - "Detect unusual API activity" = CloudTrail Insights
 > - "Long-term audit log storage" = CloudTrail → S3
-> - "Query audit logs with SQL" = CloudTrail → S3 → Athena (or CloudTrail Lake)
+> - "Query audit logs with SQL" = CloudTrail → S3 → Athena (CloudTrail Lake in older questions)
 
 ---
 
