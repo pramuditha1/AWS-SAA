@@ -279,7 +279,7 @@ def wrap(path: str, title: str, crumb: str, content: str) -> str:
   <script src="{prefix}assets/js/nav.js?v=2"></script>
   <script src="{prefix}assets/js/search.js"></script>
   <script src="{prefix}assets/js/catalog.js"></script>
-  <script src="{prefix}assets/js/quiz.js?v=1"></script>
+  <script src="{prefix}assets/js/quiz.js?v=2"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
     mermaid.initialize({{
@@ -914,7 +914,7 @@ def practice_page() -> None:
       <div class="filters-row">
         <label>Domain or task <select name="domain"><option value="all">All domains — {len(ALL_QUIZZES)}</option>{''.join(groups)}</select></label>
         <label>Chapter <select name="chapter"><option value="all">All chapters</option>{''.join(chapters)}</select></label>
-        <label>Show <select name="status"><option value="all">All questions</option><option value="new">Not tried yet</option><option value="missed">Missed last time</option></select></label>
+        <label>Show <select name="status"><option value="all">All questions</option><option value="new">Not tried yet</option><option value="missed">Missed last time</option><option value="slow">Over 2 minutes last time</option></select></label>
         <button class="q-btn" id="practice-shuffle" type="button">Shuffle order</button>
         <span id="practice-count"></span>
       </div>
@@ -924,7 +924,7 @@ def practice_page() -> None:
     <div id="practice-list">
     {''.join(blocks)}
     </div>
-    <div class="exam-tip"><strong class="label">How to use this page</strong> Answer, then read every option’s explanation, including the ones you didn’t pick. Results stay in this browser only, so “Missed last time” works on this device.</div>
+    <div class="exam-tip"><strong class="label">How to use this page</strong> Answer, then read every option’s explanation, including the ones you didn’t pick. Keep the 2-minute timer on: the exam gives 130 minutes for 65 questions. If a question passes 2 minutes, pick your best guess and move on, because a blank answer always scores zero. Results stay in this browser only, so “Missed last time” and “Over 2 minutes” work on this device.</div>
     """
     write("practice/index.html", "Practice questions", "Exam / Practice questions", content)
 

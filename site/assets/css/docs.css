@@ -423,6 +423,23 @@ a.q-task:hover { color: var(--text); text-decoration: none; border-color: var(--
 .practice-bar .quiz-score { margin: 10px 0 0; padding: 8px 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
 #practice-count { font-size: 13px; color: var(--faint); }
 #practice-empty { color: var(--muted); padding: 1rem 0; }
+
+/* Exam-pace timer (2 minutes per question) */
+.q-timer {
+  font: 600 12px var(--mono);
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.q-timer[hidden] { display: none; }
+.q-timer.run { color: var(--accent-2); border-color: rgba(76, 201, 240, .5); }
+.q-timer.warn { color: var(--warn); border-color: rgba(251, 191, 36, .6); }
+.q-timer.over { color: var(--danger); border-color: rgba(248, 113, 113, .6); }
+.q-timer.final.ok { color: var(--ok); border-color: rgba(52, 211, 153, .45); }
+.q-pace-row { margin: -0.4rem 0 1rem; }
+.q-pace[aria-pressed="false"] { color: var(--muted); }
 .practice-bar label { max-width: 100%; min-width: 0; }
 .practice-bar select { min-width: 0; }
 @media (min-width: 720px) {
