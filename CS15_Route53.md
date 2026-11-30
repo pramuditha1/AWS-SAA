@@ -11,34 +11,75 @@
 - **100% SLA** — the only AWS service with this guarantee
 - Also a **Domain Registrar** (buy domain names)
 
+### How Route 53 Routes a Request (official AWS diagram)
+
+![How Amazon Route 53 routes traffic for your domain](site/assets/img/route53-how-it-routes-traffic.png)
+
+*Source: [How Amazon Route 53 routes traffic for your domain](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/welcome-dns-service.html)*
+
+```
+1  User types www.example.com
+2  → DNS resolver (ISP or corporate network)
+3  → Root name server:    "ask .com"
+4  → .com TLD server:     "ask these 4 Route 53 name servers"  (cached ~2 days)
+5  → Route 53 name server
+6  ← Route 53 reads the record in the hosted zone: 192.0.2.44
+7  ← Resolver returns the IP to the browser and caches it for the TTL
+8  → Browser connects straight to 192.0.2.44 (EC2, ALB, S3 website…)
+9  ← Web server returns the page
+```
+- Route 53 only answers step 6. The content never passes through Route 53.
+- Resolvers cache answers for the **TTL**, so DNS failover is never instant. Lower the TTL before planned changes.
+- Every hosted zone gets **4 name servers** (NS record). Domain registered elsewhere → copy these 4 NS values into that registrar.
+
+### What's Inside a Record
+| Part | Meaning |
+|------|---------|
+| **Name** | Domain or subdomain; must end with the zone name (`www.example.com` in `example.com`, never `www.example.ca`) |
+| **Type** | A, AAAA, CNAME, MX… decides what the value looks like |
+| **Value** | The answer (an IP, a hostname, mail servers…) |
+| **TTL** | Seconds resolvers may cache the answer |
+| **Routing policy** | How Route 53 chooses when one name has several records |
+
+- Records are **free**; you pay per hosted zone and per query (alias queries to AWS resources are free).
+- New hosted zones come with **NS** and **SOA** records already created.
+
 ### DNS Record Types
 | Record | Maps | Example |
 |--------|------|---------|
 | **A** | Domain → IPv4 | example.com → 1.2.3.4 |
 | **AAAA** | Domain → IPv6 | example.com → 2001:db8::1 |
-| **CNAME** | Domain → another domain | app.example.com → elb-123.amazonaws.com |
-| **Alias** | Domain → AWS resource | example.com → d1234.cloudfront.net |
+| **CNAME** | Domain → another domain | db.example.com → mydb.abc123.us-east-1.rds.amazonaws.com |
+| **Alias** | Domain → AWS resource (Route 53 only) | example.com → d1234.cloudfront.net |
 | **NS** | Nameservers for zone | example.com → ns-1.awsdns.com |
-| **MX** | Mail servers | example.com → mail.example.com |
-| **TXT** | Text data (verification) | example.com → "v=spf1..." |
-| **SOA** | Zone authority info | Start of Authority record |
+| **MX** | Mail servers + priority | example.com → 10 mail.example.com |
+| **TXT** | Text data (verification, SPF/DKIM) | example.com → "v=spf1..." |
+| **SOA** | Zone authority info | Created automatically |
+| **CAA** | Which CAs may issue certificates | example.com → 0 issue "amazon.com" (allows ACM) |
+| **PTR** | IP → name (reverse lookup) | Name-level only |
+| **SRV** | Service host + port | Name-level only |
+
+> **Hook**: **A** = Address (IPv4). **AAAA** = four times longer (IPv6). **C**NAME = **C**opy-of another name. **M**X = **M**ail. **N**S = **N**ame servers. **CAA** = **C**ontrols **A**uthorities.
 
 ### CNAME vs Alias
 
 | Feature | CNAME | Alias |
 |---------|-------|-------|
 | Zone apex (naked domain) | ❌ Cannot use | ✅ Can use |
-| Cost | Charged per query | **Free** for AWS resources |
-| Target | Any hostname | AWS resources only (ELB, CloudFront, S3, etc.) |
-| Example | www.example.com → elb.aws | example.com → elb.aws |
-| Health checks | ❌ | ✅ (free) |
+| Cost | Charged per query (double if it points at another Route 53 record) | **Free** for AWS resources |
+| Target | Any hostname | Selected AWS resources, or another record in the same zone |
+| TTL | You set it | Can't set it; uses the target's TTL |
+| Example | db.example.com → RDS endpoint | example.com → ALB |
+| Health | Needs its own health check | "Evaluate target health" |
 
 > **Key Rule**: Use **Alias** for AWS resources (it's free and works at zone apex). Use CNAME only for non-AWS targets.
+> **Why no CNAME at the apex?** A CNAME can't share its name with any other record, and the apex already has NS and SOA records.
 
 ### Alias Targets (What Alias Can Point To)
-- ELB, CloudFront, API Gateway, S3 Website, VPC Interface Endpoint
-- Global Accelerator, Route 53 record in same hosted zone
-- **Cannot** alias to EC2 DNS name
+- ELB (ALB, NLB, CLB), CloudFront, API Gateway, S3 bucket configured as a website, VPC interface endpoint
+- Global Accelerator, Elastic Beanstalk, App Runner, AppSync, OpenSearch Service
+- Another Route 53 record of the same type in the same hosted zone
+- **Cannot** alias to an EC2 instance's DNS name or an RDS endpoint → use an A record (Elastic IP) or a CNAME on a subdomain
 
 ---
 
@@ -103,7 +144,7 @@ DNS Query → Health Check on Primary
 - Uses **bias** to expand or shrink routing region
 - Positive bias (+) = attract more traffic
 - Negative bias (-) = send traffic away
-- Requires **Route 53 Traffic Flow** (visual editor)
+- Can be created as normal records (Traffic Flow is no longer required)
 - Use Case: Shift traffic between regions without moving resources
 
 ### Multi-Value Routing
@@ -117,6 +158,9 @@ DNS Query → Health Check on Primary
 - Route based on **client's IP address** (CIDR blocks)
 - Define CIDR-to-endpoint mappings
 - Use Case: Route specific ISPs/offices to specific endpoints, optimize costs
+
+### AZ-Affinity Routing (name only)
+- Newer than SAA-C03: keeps traffic in the caller's Availability Zone, with fallback to the Region
 
 ---
 

@@ -372,6 +372,18 @@ p.explain { color: #c5d3e6; }
   color: var(--muted);
 }
 .doc-figure a { font-weight: 600; }
+/* Official AWS diagrams: white panel so they stay readable in dark mode. */
+.doc-figure img.aws-diagram {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px;
+}
+.doc-figure ol.diagram-steps { margin: 0.8rem 0 0; padding-left: 1.4rem; }
+.doc-figure ol.diagram-steps li { margin: 0.25rem 0; }
 
 .meta-row {
   display: flex;

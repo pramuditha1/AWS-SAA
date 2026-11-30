@@ -36,21 +36,31 @@
 <p><strong>Record</strong> — one answer for one name. Example: “for <code>www.example.com</code>, send people to this load balancer.”</p>
 <p><strong>TTL (time to live)</strong> — how long resolvers may cache the answer. A high TTL means failover can feel slow, because some users keep the old answer. A low TTL updates faster but means more DNS queries (and cost).</p>
 
-<h2>How DNS traffic reaches your app (from AWS docs)</h2>
-<p>AWS walks through this as a numbered story: browser → ISP resolver → root → <code>.com</code> → Route 53 name server → your record → IP → your server. The Mermaid below follows that official flow.</p>
+<h2>How Route 53 routes traffic for your domain (official AWS diagram)</h2>
+<p>This all happens in a few milliseconds, before your server sees a single byte. Follow the numbers on the diagram.</p>
 
 <div class="doc-figure">
-  <div class="mermaid">
-flowchart LR
-  browser[User_browser] --> resolver[DNS_resolver_ISP]
-  resolver --> root[Root_DNS]
-  root --> tld[TLD_com]
-  tld --> ns[Route53_name_server]
-  ns --> zone[Hosted_zone_record]
-  zone --> ip[Returns_IP_or_alias_target]
-  ip --> app[ALB_S3_CloudFront_or_EC2]
-  </div>
-  <p class="caption">Follows <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/welcome-dns-service.html" target="_blank" rel="noopener">How Amazon Route 53 routes traffic for your domain</a>. Open that page for AWS’s official diagram and the full step list.</p>
+  <img class="aws-diagram" src="../assets/img/route53-how-it-routes-traffic.png" width="582" height="445" alt="A browser asks a DNS resolver for www.example.com. The resolver asks a root name server, then the .com name server, then a Route 53 name server, which returns 192.0.2.44. The browser then requests the page from the web server at that address.">
+  <ol class="diagram-steps">
+    <li><strong>User</strong> types <code>www.example.com</code> in the browser.</li>
+    <li>The request goes to a <strong>DNS resolver</strong>, usually run by the ISP or the company network.</li>
+    <li>The resolver asks a <strong>root name server</strong>, which answers: “ask the <code>.com</code> name servers.”</li>
+    <li>The resolver asks a <strong><code>.com</code> TLD name server</strong>, which answers with the <strong>four Route 53 name servers</strong> for <code>example.com</code>. The resolver caches them (typically for two days), so next time it skips steps 3 and 4.</li>
+    <li>The resolver asks one of the <strong>Route 53 name servers</strong>.</li>
+    <li>Route 53 looks up the <code>www.example.com</code> <strong>record in the hosted zone</strong> and returns its value: <code>192.0.2.44</code>.</li>
+    <li>The resolver returns the IP to the browser and <strong>caches it for the record’s TTL</strong>.</li>
+    <li>The browser sends the HTTP request <strong>straight to that IP</strong> (EC2, a load balancer, an S3 website…).</li>
+    <li>The web server returns the page.</li>
+  </ol>
+  <p class="caption">Diagram and steps: AWS documentation, <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/welcome-dns-service.html" target="_blank" rel="noopener">How Amazon Route 53 routes traffic for your domain</a>.</p>
+</div>
+
+<div class="exam-tip"><strong class="label">What the exam takes from this picture</strong>
+  <ul>
+    <li><strong>Route 53 only answers step 6.</strong> Your content travels in steps 8–9, never through Route 53. DNS finds the door; it doesn’t carry the page.</li>
+    <li><strong>Caching happens at the resolver</strong> (step 7) for the record’s <strong>TTL</strong>. That’s why DNS failover is never instant: users keep the old answer until the TTL runs out.</li>
+    <li><strong>Every hosted zone gets 4 name servers</strong> (the NS record). If the domain is registered elsewhere, you copy these 4 into that registrar so step 4 points to Route 53.</li>
+  </ul>
 </div>
 
 <p>Route 53’s three main functions, as AWS lists them:</p>
@@ -61,11 +71,65 @@ flowchart LR
 </ol>
 <p>See <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html" target="_blank" rel="noopener">What is Amazon Route 53?</a></p>
 
-<h2>Alias vs CNAME (the first big “gotcha,” explained simply)</h2>
-<p>A normal <strong>CNAME</strong> record says “this name is another name.” Internet DNS rules say you <strong>cannot</strong> put a CNAME on the bare domain (the <strong>apex</strong>, like <code>example.com</code>), because that name already needs SOA and NS records.</p>
-<p>An <strong>alias</strong> record is AWS’s solution. It looks like an A/AAAA record, can sit on the apex, and can point at AWS targets such as an ALB, CloudFront, S3 website endpoint, API Gateway, or another record in the same zone. Route 53 follows the target’s changing IPs for you. You never hard-code an ALB IP.</p>
+<h2>What’s inside a record</h2>
+<p>After you create a hosted zone, you add <strong>records</strong> (AWS also calls them <em>resource record sets</em>) to tell DNS where each name should go. Every record has the same few parts:</p>
 
-<div class="exam-tip"><strong class="label">Remember</strong> Apex (<code>example.com</code>) → ALB / CloudFront / S3 website = <strong>alias</strong>. Never “CNAME the apex.” Subdomains to a non-AWS hostname often use a normal CNAME.</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Part</th><th>Meaning</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td>The domain or subdomain this record answers for. It must end with the hosted zone’s name.</td><td><code>www.example.com</code> in the <code>example.com</code> zone</td></tr>
+    <tr><td><strong>Type</strong></td><td>What kind of answer this is. The type decides what the value must look like.</td><td><code>A</code>, <code>MX</code>, <code>CNAME</code>…</td></tr>
+    <tr><td><strong>Value</strong></td><td>The answer itself.</td><td><code>192.0.2.44</code> for an A record</td></tr>
+    <tr><td><strong>TTL</strong></td><td>How many seconds resolvers may cache the answer.</td><td><code>300</code></td></tr>
+    <tr><td><strong>Routing policy</strong></td><td>How Route 53 picks an answer when one name has several records.</td><td>Simple, weighted, failover…</td></tr>
+  </tbody>
+</table></div>
+
+<p><strong>Name rule:</strong> the <code>example.com</code> zone can hold <code>www.example.com</code> or <code>accounting.tokyo.example.com</code>, but never <code>www.example.ca</code>. A different domain needs its own hosted zone.</p>
+<p><strong>Cost:</strong> records are free. You pay per hosted zone (about $0.50 a month) and per query, except alias queries to AWS resources, which are free.</p>
+<p><strong>Created for you:</strong> each new hosted zone starts with an <strong>NS</strong> record (its 4 name servers) and an <strong>SOA</strong> record. You rarely edit either.</p>
+
+<h2>Record types you must know</h2>
+<p>Route 53 supports 17 record types, but the exam only tests a handful. Learn the first group cold; the second group is name-level only.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Type</th><th>Answers with</th><th>Exam example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A</strong></td><td>An IPv4 address</td><td><code>app.example.com → 192.0.2.44</code> (an EC2 Elastic IP)</td></tr>
+    <tr><td><strong>AAAA</strong></td><td>An IPv6 address</td><td>The same, for IPv6 clients</td></tr>
+    <tr><td><strong>CNAME</strong></td><td>Another domain name</td><td><code>db.example.com → mydb.abc123.us-east-1.rds.amazonaws.com</code></td></tr>
+    <tr><td><strong>Alias</strong> (Route 53 only)</td><td>An AWS resource; looks like A/AAAA to clients</td><td><code>example.com → my-alb-123.elb.amazonaws.com</code></td></tr>
+    <tr><td><strong>MX</strong></td><td>Mail servers, each with a priority</td><td><code>10 mail.example.com</code></td></tr>
+    <tr><td><strong>TXT</strong></td><td>Free text</td><td>Domain ownership checks, SPF/DKIM email settings</td></tr>
+    <tr><td><strong>NS</strong></td><td>The zone’s name servers</td><td>The 4 <code>awsdns</code> servers you give your registrar</td></tr>
+    <tr><td><strong>SOA</strong></td><td>Who is in charge of the zone, and its timers</td><td>Created automatically; rarely changed</td></tr>
+    <tr><td><strong>CAA</strong></td><td>Which certificate authorities may issue certificates</td><td><code>0 issue "amazon.com"</code> lets ACM issue certs</td></tr>
+  </tbody>
+</table></div>
+
+<p><strong>Name-level only:</strong> <strong>PTR</strong> (IP → name, reverse lookup), <strong>SRV</strong> (service host and port), plus DS, HTTPS, NAPTR, SPF (old; use TXT), SSHFP, SVCB and TLSA.</p>
+
+<div class="exam-tip"><strong class="label">Hook</strong> <strong>A</strong> for Address (IPv4), <strong>AAAA</strong> is four times longer (IPv6), <strong>C</strong>NAME is a <strong>C</strong>opy-of another name, <strong>M</strong>X is for <strong>M</strong>ail, <strong>N</strong>S <strong>N</strong>ames the servers, <strong>CAA</strong> <strong>C</strong>ontrols <strong>A</strong>uthorities.</div>
+
+<h2>Alias vs CNAME (the first big “gotcha,” explained simply)</h2>
+<p>A <strong>CNAME</strong> says “this name is really that other name.” DNS rules forbid a CNAME on the bare domain, called the <strong>zone apex</strong> (<code>example.com</code>), because the apex already holds the NS and SOA records, and a CNAME can’t share its name with any other record.</p>
+<p>An <strong>alias</strong> is Route 53’s own extension to DNS. It answers like an A/AAAA record, so it <strong>can</strong> sit on the apex, and it points at an AWS resource instead of a fixed IP. When the resource’s IPs change (a load balancer scaling, for example), Route 53 follows them automatically.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>Alias</th><th>CNAME</th></tr></thead>
+  <tbody>
+    <tr><td>Zone apex (<code>example.com</code>)</td><td><strong>Yes</strong></td><td>No</td></tr>
+    <tr><td>Can point to</td><td>Selected AWS resources, or another record in the same zone</td><td>Any domain name, anywhere</td></tr>
+    <tr><td>Query cost</td><td><strong>Free</strong> to AWS resources</td><td>Charged; double if it points at another Route 53 record</td></tr>
+    <tr><td>TTL</td><td>You can’t set it; Route 53 uses the target’s</td><td>You set it</td></tr>
+    <tr><td>Health</td><td>“Evaluate target health” on the alias</td><td>Needs its own health check</td></tr>
+  </tbody>
+</table></div>
+
+<p><strong>What an alias can target:</strong> Elastic Load Balancing (ALB, NLB, CLB), CloudFront, an S3 bucket set up as a website, API Gateway, a VPC interface endpoint, Global Accelerator, Elastic Beanstalk, App Runner, AppSync, OpenSearch Service, and another record of the same type in the same hosted zone.</p>
+<p><strong>What it can’t target:</strong> an EC2 instance’s public DNS name or an RDS endpoint. For those, use an A record (Elastic IP) or a CNAME on a subdomain.</p>
+
+<div class="exam-tip"><strong class="label">Remember</strong> Apex (<code>example.com</code>) → ALB / CloudFront / S3 website = <strong>alias</strong>. Never “CNAME the apex.” RDS endpoint or a non-AWS hostname on a subdomain = <strong>CNAME</strong>. Hard-coding a load balancer’s IP in an A record is always wrong: those IPs change.</div>
 
 <h2>Routing policies — which answer should DNS give?</h2>
 <p>A routing policy is simply the rule Route 53 uses when more than one answer is possible. Read the stem; pick the policy that matches the sentence.</p>
@@ -79,9 +143,11 @@ flowchart LR
     <tr><td>Latency</td><td>Send to the AWS Region that is “closer” for this resolver</td><td>Best performance across Regions</td></tr>
     <tr><td>Geolocation</td><td>Send by country/continent (plus a default)</td><td>Laws, licensing, language sites</td></tr>
     <tr><td>Geoproximity</td><td>Bias traffic toward a place; you can shift a slider</td><td>Fine-tune between nearby stacks</td></tr>
-    <tr><td>Multivalue</td><td>Return several healthy IPs (simple DNS load sharing)</td><td>A few servers, no load balancer yet</td></tr>
+    <tr><td>Multivalue</td><td>Return up to 8 healthy records at random (simple DNS load sharing)</td><td>A few servers, no load balancer yet</td></tr>
+    <tr><td>IP-based</td><td>Route by the client’s IP range (CIDR blocks you list)</td><td>Send one ISP’s or office’s users to a specific endpoint</td></tr>
   </tbody>
 </table></div>
+<p>AWS has since added a ninth policy, <strong>AZ-affinity</strong>, which keeps traffic in the caller’s Availability Zone with fallback. It is newer than SAA-C03, so know the name only.</p>
 
 <div class="doc-figure">
   <div class="mermaid">
@@ -165,7 +231,21 @@ flowchart LR
   <div class="opt lose"><strong class="tag">D — wrong</strong> Geolocation public zone. Wrong problem.</div>
 </div>
 
+<h2>Case study 4 — which record type?</h2>
+<div class="case">
+  <h3>Stem</h3>
+  <p class="stem">A company moves <code>example.com</code> to Route 53. The bare domain must reach an Application Load Balancer. <code>db.example.com</code> must reach an RDS endpoint. Email goes to a third-party mail service, and that service asks the company to prove it owns the domain. Which set of records is correct?</p>
+  <div class="opt lose"><strong class="tag">A — wrong</strong> CNAME <code>example.com</code> → ALB, alias <code>db</code> → RDS, MX for mail, TXT for verification. A CNAME can’t sit at the apex, and an alias can’t target RDS.</div>
+  <div class="opt lose"><strong class="tag">B — wrong</strong> A record <code>example.com</code> → the ALB’s current IP addresses, CNAME <code>db</code> → RDS, MX, TXT. ALB IPs change, so the site breaks.</div>
+  <div class="opt win"><strong class="tag">C — correct</strong> Alias A <code>example.com</code> → ALB, CNAME <code>db.example.com</code> → RDS endpoint, MX for the mail servers, TXT for the ownership check.</div>
+  <div class="opt lose"><strong class="tag">D — wrong</strong> Alias for everything, including MX and TXT. Alias only points at AWS resources and other records in the zone; mail and verification records hold values you type.</div>
+  <p>Match each name to its target: an AWS resource at the apex is an alias, a hostname on a subdomain is a CNAME, mail is MX, and proof of ownership is TXT. Source: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html" target="_blank" rel="noopener">Supported DNS record types</a>.</p>
+</div>
+
 <h2>Tricky points (still explained simply)</h2>
+<p><strong>A CNAME can’t share its name with any other record.</strong> That is the real reason there’s no CNAME at the apex, and why you can’t add a CAA or MX record next to a CNAME of the same name.</p>
+<p><strong>Alias TTL isn’t yours to set.</strong> An alias to an AWS resource uses that resource’s TTL. An alias to another record in the zone uses that record’s TTL.</p>
+<p><strong>Domain bought elsewhere?</strong> You can still use Route 53 for DNS: create the hosted zone, then copy its 4 NS values into the registrar. Registration and DNS hosting are separate jobs.</p>
 <p><strong>Alias ≠ generic internet feature.</strong> Other DNS hosts may not have “alias.” On Route 53, use it for AWS targets and apex.</p>
 <p><strong>Health checks from the internet</strong> cannot reach a private IP. For private ALBs, prefer alias + evaluate target health, or a CloudWatch-based check.</p>
 <p><strong>DNS failover is not instant.</strong> TTL caching remains. For minutes-scale RTO, lower TTL and have the secondary stack ready (pilot light / warm standby).</p>
@@ -178,6 +258,8 @@ flowchart LR
   <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html" target="_blank" rel="noopener">What is Amazon Route 53?</a></li>
   <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/welcome-dns-service.html" target="_blank" rel="noopener">How Route 53 routes traffic (official flow)</a></li>
   <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/route-53-concepts.html" target="_blank" rel="noopener">Route 53 concepts</a></li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/rrsets-working-with.html" target="_blank" rel="noopener">Working with records</a></li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html" target="_blank" rel="noopener">Supported DNS record types</a></li>
   <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html" target="_blank" rel="noopener">Alias vs non-alias records</a></li>
   <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html" target="_blank" rel="noopener">Choosing a routing policy</a></li>
   <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html" target="_blank" rel="noopener">DNS failover</a></li>
