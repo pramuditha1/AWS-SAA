@@ -163,6 +163,7 @@ flowchart LR
   <div class="opt win"><p class="choice">AWS CloudTrail event history, or the trail’s log files in S3.</p><p class="why">CloudTrail records every management API call with the caller’s identity, source IP address, and time. Event history keeps 90 days of management events.</p></div>
   <div class="opt lose"><p class="choice">VPC Flow Logs for the instance’s subnet.</p><p class="why">Flow Logs record IP traffic metadata, not AWS API calls or who made them.</p></div>
   <div class="opt lose"><p class="choice">AWS Config configuration history for the instance.</p><p class="why">Config records how a resource’s configuration changed. It links to CloudTrail for the “who”, but it isn’t the API audit log.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html" target="_blank" rel="noopener">Working with CloudTrail event history</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-monitoring-2" data-task="3.2"><div class="q-head"><h3>Question 2 · scaling on memory</h3><a class="q-task" href="../practice/index.html?task=3.2" title="Task 3.2: Design high-performing and elastic compute solutions. Open every question for this task.">Task 3.2 · Performance</a></div>
@@ -171,6 +172,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Install the CloudWatch agent to publish memory use as a custom metric, and scale on that metric.</p><p class="why">The agent collects operating-system metrics such as memory and disk use, which the hypervisor can’t see.</p></div>
   <div class="opt lose"><p class="choice">Turn on CloudTrail Insights to detect unusual <code>RunInstances</code> activity.</p><p class="why">CloudTrail Insights spots unusual API call volumes. It knows nothing about memory.</p></div>
   <div class="opt lose"><p class="choice">Rely on detailed monitoring, which already includes memory metrics.</p><p class="why">Detailed monitoring sends the same default metrics every minute instead of every five, and memory isn’t one of them.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/metrics-collected-by-CloudWatch-agent.html" target="_blank" rel="noopener">Metrics collected by the CloudWatch agent</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-monitoring-3" data-task="1.3"><div class="q-head"><h3>Question 3 · seven years of API history</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
@@ -179,15 +181,16 @@ flowchart LR
   <div class="opt win"><p class="choice">Create a multi-Region trail (or an organization trail) that delivers logs to an S3 bucket kept for seven years, and query the logs with Amazon Athena.</p><p class="why">A trail stores the logs in S3 for as long as you keep them, and Athena runs SQL directly on the log files.</p></div>
   <div class="opt lose"><p class="choice">Configure CloudWatch to keep metrics for seven years.</p><p class="why">Metrics are numbers such as CPU, not API records, and CloudWatch keeps metrics for at most 15 months.</p></div>
   <div class="opt lose"><p class="choice">Create a trail that records only S3 data events.</p><p class="why">Data events cover object-level actions such as GetObject. The auditors asked for management events.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/athena/latest/ug/cloudtrail-logs.html" target="_blank" rel="noopener">Query AWS CloudTrail logs</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-monitoring-4" data-task="1.2"><div class="q-head"><h3>Question 4 · warning on unauthorized API calls</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
   <p class="stem">While reviewing weekly logs, a team finds a burst of unauthorized AWS API calls. There was no outage this time, but management wants an automated solution that sends near-real-time warnings if it happens again. Which solution meets this requirement with the LEAST effort?</p>
   <div class="opt lose"><p class="choice">Use the Trusted Advisor service limits check with a CloudWatch alarm.</p><p class="why">That check tracks how close you are to service quotas, not unauthorized API calls.</p></div>
-  <div class="opt lose"><p class="choice">Query the CloudTrail logs in S3 with Amazon Athena and build Amazon Quick dashboards.</p><p class="why">That’s the weekly reporting that found the problem. It isn’t a near-real-time warning.</p></div>
+  <div class="opt lose"><p class="choice">Query the CloudTrail logs in S3 with Amazon Athena and build Quick Sight (QuickSight) dashboards.</p><p class="why">That’s the weekly reporting that found the problem. It isn’t a near-real-time warning.</p></div>
   <div class="opt lose"><p class="choice">Stream CloudTrail events to Kinesis Data Streams and alarm on the stream’s metrics with a Lambda function.</p><p class="why">Stream metrics measure the stream’s own throughput and don’t count AccessDenied errors inside the events. The pipeline is also heavier than needed.</p></div>
   <div class="opt win"><p class="choice">Send CloudTrail to CloudWatch Logs, create a metric filter for the error codes to watch, alarm on that metric, and notify the team through Amazon SNS.</p><p class="why">The metric filter counts matching events as they arrive, the alarm fires on a spike, and SNS sends the warning, all with managed features and no code.</p></div>
-  <div class="q-note"><p>Decode the stem: the source of truth is CloudTrail, “near-real-time warning” means an alarm plus SNS, and “unauthorized calls” means filtering on error codes. See <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/send-cloudtrail-events-to-cloudwatch-logs.html" target="_blank" rel="noopener">Sending CloudTrail events to CloudWatch Logs</a>.</p></div>
+  <div class="q-note"><p>Decode the stem: the source of truth is CloudTrail, “near-real-time warning” means an alarm plus SNS, and “unauthorized calls” means filtering on error codes. See <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/send-cloudtrail-events-to-cloudwatch-logs.html" target="_blank" rel="noopener">Sending CloudTrail events to CloudWatch Logs</a>. Source: <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudwatch-alarms-for-cloudtrail.html" target="_blank" rel="noopener">Creating CloudWatch alarms for CloudTrail events: examples</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

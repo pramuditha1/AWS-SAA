@@ -94,15 +94,17 @@ flowchart TD
   <div class="opt win"><p class="choice">Pilot light: a cross-Region RDS read replica, S3 Cross-Region Replication, AMIs copied to the second Region, application Auto Scaling groups at zero, and Route 53 failover.</p><p class="why">The data is already replicated, so 30 minutes is enough to start and scale the compute.</p></div>
   <div class="opt lose"><p class="choice">A full-size standby running in the second Region.</p><p class="why">It meets the RTO but breaks the budget and the no-full-fleet rule.</p></div>
   <div class="opt lose"><p class="choice">RDS Multi-AZ only.</p><p class="why">Multi-AZ protects against an AZ failure, not a Region failure.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html" target="_blank" rel="noopener">Disaster recovery options in the cloud</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-dr-2" data-task="2.2">
   <h3>Question 2 · one AZ failed, the Region was fine</h3>
-  <p class="stem">An e-commerce site runs EC2 instances behind an ALB and an RDS database, all in a single Availability Zone. Last month that AZ lost power and the site was down for two hours. Leadership wants the next AZ failure to be almost invisible, but surviving a full Region outage isn’t required this year. Which solution meets these requirements?</p>
+  <p class="stem">An e-commerce site runs EC2 instances behind an ALB, but the instances and the RDS database are all in a single Availability Zone. Last month that AZ lost power and the site was down for two hours. Leadership wants the next AZ failure to be almost invisible, but surviving a full Region outage isn’t required this year. Which solution meets these requirements?</p>
   <div class="opt win"><p class="choice">An Auto Scaling group across at least two AZs behind the ALB, and RDS Multi-AZ.</p><p class="why">It addresses the failure that actually happened, inside one Region, at the lowest cost.</p></div>
   <div class="opt lose"><p class="choice">Active-active in two Regions with DynamoDB global tables.</p><p class="why">That solves a bigger problem with a likely rewrite, and spends DR money on an HA requirement.</p></div>
   <div class="opt lose"><p class="choice">Backup and restore to another Region.</p><p class="why">Hours of recovery is what they already suffered.</p></div>
   <div class="opt lose"><p class="choice">One read replica in the same AZ.</p><p class="why">It shares the same AZ, replicates asynchronously, and isn’t highly available for writes.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html" target="_blank" rel="noopener">Multi-AZ DB instance deployments for Amazon RDS</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-dr-3" data-task="2.2">
@@ -112,6 +114,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Multi-site active-active: DynamoDB global tables, application stacks in both Regions, and Route 53 latency routing with health checks.</p><p class="why">Both Regions take reads and writes all the time, and health checks move users away from a failed Region almost immediately.</p></div>
   <div class="opt lose"><p class="choice">RDS Multi-AZ in one Region.</p><p class="why">Wrong failure domain, and a relational engine for a key-value need.</p></div>
   <div class="opt lose"><p class="choice">S3 Cross-Region Replication with compute in one Region.</p><p class="why">The objects are safe, but the application still runs in one Region.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html" target="_blank" rel="noopener">Global tables - multi-active, multi-Region replication</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points</h2>

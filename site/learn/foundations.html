@@ -174,7 +174,7 @@ flowchart LR
   <div class="opt win"><p class="choice">The architect is wrong. AWS runs the host and the database software, but the company must turn on KMS encryption, require TLS, and use private subnets with a tight security group.</p><p class="why">This is the shared responsibility model: AWS secures the cloud itself, and the customer secures what they put in it (data, access, and network rules).</p></div>
   <div class="opt lose"><p class="choice">The architect is wrong only about TLS. RDS always encrypts storage at rest, so only TLS needs work.</p><p class="why">Encryption at rest is a setting you choose (with a KMS key) when you create the instance. It’s the customer’s responsibility to turn it on.</p></div>
   <div class="opt lose"><p class="choice">The architect is wrong because the company must now patch the operating system of the RDS host.</p><p class="why">AWS patches the RDS host operating system; the customer only picks the maintenance window. Encryption and network controls are what the customer still owns.</p></div>
-  <div class="q-note"><p>See the <a href="https://aws.amazon.com/compliance/shared-responsibility-model/" target="_blank" rel="noopener">shared responsibility model</a>.</p></div>
+  <div class="q-note"><p>See the <a href="https://aws.amazon.com/compliance/shared-responsibility-model/" target="_blank" rel="noopener">shared responsibility model</a>. Source: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.html" target="_blank" rel="noopener">Security in Amazon RDS</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-foundations-2" data-task="2.2"><div class="q-head"><h3>Question 2 · AZ failure versus Region failure</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
@@ -183,6 +183,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Add an Auto Scaling group in eu-west-1 and keep the single database in us-east-1.</p><p class="why">The database is still a single point of failure in one AZ, and the European servers have no database if us-east-1 fails.</p></div>
   <div class="opt win"><p class="choice">Spread the Auto Scaling group across two or more AZs behind an ALB and turn on RDS Multi-AZ. Copy snapshots to a second Region and keep a tested restore plan.</p><p class="why">Multi-AZ meets the AZ goal. Copies in a second Region meet the Region goal, and an RTO of hours allows backup and restore.</p></div>
   <div class="opt lose"><p class="choice">Move the database to an EC2 instance with RAID 0 EBS volumes so it recovers faster.</p><p class="why">RAID 0 adds speed, not redundancy: one failed volume loses the array, and everything still sits in one AZ.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html" target="_blank" rel="noopener">Disaster recovery options in the cloud</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-foundations-3" data-task="4.4"><div class="q-head"><h3>Question 3 · private access to S3</h3><a class="q-task" href="../practice/index.html?task=4.4" title="Task 4.4: Design cost-optimized network architectures. Open every question for this task.">Task 4.4 · Cost</a></div>
@@ -191,6 +192,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Create a gateway VPC endpoint for S3, add it to the private subnets’ route tables, and restrict the bucket policy to that endpoint.</p><p class="why">Gateway endpoints for S3 have no hourly or data charge and keep traffic on the AWS network. The <code>aws:SourceVpce</code> condition locks the bucket to that path.</p></div>
   <div class="opt lose"><p class="choice">Create an interface VPC endpoint for S3 in each private subnet.</p><p class="why">This works and stays private, but interface endpoints are billed per hour in each AZ plus per GB. The gateway endpoint is free.</p></div>
   <div class="opt lose"><p class="choice">Copy the data onto EBS volumes attached to each instance.</p><p class="why">The copies drift apart, cost extra storage, and don’t give read-and-write access to the shared bucket.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html" target="_blank" rel="noopener">Gateway endpoints for Amazon S3</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

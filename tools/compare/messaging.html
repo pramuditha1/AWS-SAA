@@ -94,6 +94,7 @@ flowchart LR
   <div class="opt win"><p class="choice">An SNS topic with subscriptions for the Lambda function, the email address, and an SQS queue that the workers read from.</p><p class="why">SNS gives every subscriber its own copy, and the SQS queue holds messages safely until the workers catch up.</p></div>
   <div class="opt lose"><p class="choice">An EventBridge rule that targets only the Lambda function and the email notification.</p><p class="why">Routing is fine, but without a queue there’s nothing to hold messages while the workers are down.</p></div>
   <div class="opt lose"><p class="choice">Kinesis Data Streams read by all three consumers.</p><p class="why">Streams suit replay and many readers of the same shards. Email isn’t a stream consumer, and the stem didn’t ask for replay.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html" target="_blank" rel="noopener">Fanout Amazon SNS notifications to Amazon SQS queues for asynchronous processing</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-messaging-2" data-task="3.5">
@@ -101,9 +102,9 @@ flowchart LR
   <p class="stem">A website emits millions of click events per hour, which a fraud application consumes today. Next quarter a data science team must replay the last seven days of events into a new model without the website sending them again. Per-user ordering is preferred. Which service meets these requirements?</p>
   <div class="opt lose"><p class="choice">SQS Standard queues.</p><p class="why">Once the fraud application deletes a message, it’s gone, so a new consumer can’t replay last week.</p></div>
   <div class="opt win"><p class="choice">Kinesis Data Streams with retention of at least seven days and the user ID as the partition key.</p><p class="why">Independent consumers read the same shards at their own pace and can replay within the retention period, and the partition key keeps each user’s events in order.</p></div>
-  <div class="opt lose"><p class="choice">Amazon SNS.</p><p class="why">SNS pushes each message once and keeps no log to replay.</p></div>
+  <div class="opt lose"><p class="choice">Amazon SNS.</p><p class="why">Standard topics keep no copy to replay. FIFO topics can archive and replay messages, but their lower throughput limits make Kinesis the better fit for a high-volume clickstream.</p></div>
   <div class="opt lose"><p class="choice">Amazon MQ.</p><p class="why">You’d run a message broker to imitate a stream, and it doesn’t keep a week of replayable history.</p></div>
-  <div class="q-note"><p>If the company already runs Kafka and can’t change, the answer becomes Amazon MSK.</p></div>
+  <div class="q-note"><p>If the company already runs Kafka and can’t change, the answer becomes Amazon MSK. Source: <a href="https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html" target="_blank" rel="noopener">Change the data retention period</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-messaging-3" data-task="2.1">
@@ -113,6 +114,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">An SQS Standard queue, with the workers sorting messages in memory.</p><p class="why">Standard queues deliver at least once with best-effort order, so duplicates and reordering still happen.</p></div>
   <div class="opt lose"><p class="choice">A Kinesis data stream with a single shard for the whole system.</p><p class="why">Order holds, but one shard caps throughput, and you’d still handle duplicates yourself.</p></div>
   <div class="opt lose"><p class="choice">An SNS Standard topic.</p><p class="why">Standard topics don’t guarantee order and don’t buffer work for competing workers.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html" target="_blank" rel="noopener">Amazon SQS FIFO queues</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points</h2>

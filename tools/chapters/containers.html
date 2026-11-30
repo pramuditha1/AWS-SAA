@@ -104,6 +104,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Amazon ECS on AWS Fargate behind an ALB, with images in Amazon ECR and Service Auto Scaling on CPU.</p><p class="why">Fargate removes host management, ECR stores private images, and Service Auto Scaling changes the task count based on CPU.</p></div>
   <div class="opt lose"><p class="choice">EC2 Spot Instances running Docker, started by a cron script, with no orchestrator.</p><p class="why">Without an orchestrator nothing restarts failed containers or spreads traffic, and Spot interruptions stop containers.</p></div>
   <div class="opt lose"><p class="choice">Package the web server as a Lambda container image and invoke it for every request.</p><p class="why">A long-running web server doesn’t fit Lambda’s per-request model without being rewritten as handlers.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html" target="_blank" rel="noopener">Architect for AWS Fargate for Amazon ECS</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-containers-2" data-task="1.1">
@@ -113,6 +114,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Assign an IAM task role that allows <code>s3:GetObject</code> on that bucket.</p><p class="why">The task role gives the application’s containers temporary credentials scoped to exactly what they need.</p></div>
   <div class="opt lose"><p class="choice">Add <code>s3:GetObject</code> to the task execution role.</p><p class="why">The execution role is used by the ECS agent to pull images from ECR and send logs. The application’s code doesn’t receive those credentials.</p></div>
   <div class="opt lose"><p class="choice">Make the bucket public so that the tasks don’t need credentials.</p><p class="why">Anyone on the internet could then read the data.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html" target="_blank" rel="noopener">Amazon ECS task IAM role</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-containers-3" data-task="2.1">
@@ -122,6 +124,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Amazon EKS, with Fargate profiles or managed node groups for compute.</p><p class="why">EKS runs a managed Kubernetes control plane, so existing Helm charts and kubectl workflows keep working.</p></div>
   <div class="opt lose"><p class="choice">AWS Elastic Beanstalk with the Docker platform.</p><p class="why">Beanstalk runs Docker apps as platform-managed environments. It doesn’t run Kubernetes or Helm charts.</p></div>
   <div class="opt lose"><p class="choice">AWS App Runner.</p><p class="why">App Runner runs simple web apps from source code or an image. It doesn’t offer the Kubernetes API.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html" target="_blank" rel="noopener">What is Amazon EKS?</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

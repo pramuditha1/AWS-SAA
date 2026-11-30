@@ -244,7 +244,7 @@ flowchart TD
   <tbody>
     <tr><td>Protocol</td><td>HTTP/HTTPS (and WebSocket)</td><td>TCP and UDP</td></tr>
     <tr><td>Caching</td><td>Yes — that is the point</td><td>None</td></tr>
-    <tr><td>Addresses</td><td>DNS name; edge IPs change</td><td>Two static anycast IPs</td></tr>
+    <tr><td>Addresses</td><td>DNS name; edge IPs change (Anycast static IPs can be requested for allowlisting)</td><td>Two static anycast IPs</td></tr>
     <tr><td>Typical backend</td><td>S3, ALB, any HTTP server</td><td>NLB, ALB, EC2, Elastic IP</td></tr>
     <tr><td>Failover</td><td>Origin group, on a cache miss, GET/HEAD/OPTIONS only</td><td>Endpoint health checks, any traffic</td></tr>
   </tbody>
@@ -301,15 +301,16 @@ flowchart LR
   <div class="opt lose"><p class="choice">Have the application generate S3 presigned URLs for each video and give them to paying customers.</p><p class="why">Presigned S3 URLs send viewers straight to the bucket, bypassing CloudFront, and need one URL per video.</p></div>
   <div class="opt win"><p class="choice">Keep the bucket private with origin access control (OAC), and have the application issue CloudFront signed cookies to paying customers.</p><p class="why">OAC means only CloudFront can read the bucket. Signed cookies grant access to many files, such as every video in a course, without signing each URL.</p></div>
   <div class="opt lose"><p class="choice">Keep the bucket private with OAC, and add an AWS WAF rule that allows only the IP addresses of paying customers.</p><p class="why">Customer IP addresses change and are often shared, so IP rules can’t reliably tell who paid.</p></div>
-  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PrivateContent.html" target="_blank" rel="noopener">Serving private content with signed URLs and signed cookies</a>.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PrivateContent.html" target="_blank" rel="noopener">Serving private content with signed URLs and signed cookies</a>. Source: <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html" target="_blank" rel="noopener">Decide to use signed URLs or signed cookies</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-cloudfront-2" data-task="3.4"><div class="q-head"><h3>Question 2 · fixed IP addresses for UDP</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
   <p class="stem">VoIP appliances at customer sites must connect to fixed IP addresses that customers allowlist in their firewalls. The traffic is UDP. The backend runs behind Network Load Balancers in two Regions, and an unhealthy Region must stop receiving traffic automatically. Which solution meets these requirements?</p>
-  <div class="opt lose"><p class="choice">Amazon CloudFront with both NLBs as origins.</p><p class="why">CloudFront serves HTTP and HTTPS. It doesn’t carry UDP traffic or give clients fixed IP addresses.</p></div>
-  <div class="opt win"><p class="choice">AWS Global Accelerator with an endpoint group for each Region’s NLB and health checks turned on.</p><p class="why">Global Accelerator provides two static anycast IP addresses, carries UDP, and shifts traffic away from an unhealthy endpoint group within seconds.</p></div>
+  <div class="opt lose"><p class="choice">Amazon CloudFront with both NLBs as origins.</p><p class="why">CloudFront serves HTTP and HTTPS. It can provide Anycast static IPs on request, but it doesn’t carry this UDP traffic.</p></div>
+  <div class="opt win"><p class="choice">AWS Global Accelerator with an endpoint group for each Region’s NLB and health checks turned on.</p><p class="why">Global Accelerator provides two static anycast IP addresses, carries UDP, and takes an unhealthy endpoint out of service in less than a minute, without waiting on DNS caches.</p></div>
   <div class="opt lose"><p class="choice">Route 53 latency-based routing between the two NLBs.</p><p class="why">Failover then depends on DNS caching and TTLs, and customers would have to allowlist every NLB address in both Regions.</p></div>
   <div class="opt lose"><p class="choice">A single Network Load Balancer in one Region with cross-zone load balancing turned on.</p><p class="why">One Region can’t fail over to the other.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/global-accelerator/latest/dg/introduction-how-it-works.html" target="_blank" rel="noopener">How AWS Global Accelerator works</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-cloudfront-3" data-task="3.2"><div class="q-head"><h3>Question 3 · a URL rewrite at the edge</h3><a class="q-task" href="../practice/index.html?task=3.2" title="Task 3.2: Design high-performing and elastic compute solutions. Open every question for this task.">Task 3.2 · Performance</a></div>
@@ -327,6 +328,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Put an Amazon CloudFront distribution in front of the ALB and cache the downloads at edge locations.</p><p class="why">Cached files are served from edge locations near users, transfer from AWS origins to CloudFront is free, and CloudFront’s transfer-out rates are generally lower than serving directly from EC2.</p></div>
   <div class="opt lose"><p class="choice">Put AWS Global Accelerator in front of the ALB.</p><p class="why">It improves the network path but caches nothing, so every download still comes from the Region, and Global Accelerator adds its own charges.</p></div>
   <div class="opt lose"><p class="choice">Move the files to S3 and turn on S3 Transfer Acceleration.</p><p class="why">Transfer Acceleration speeds up long-distance transfers for an extra fee per GB. It doesn’t cache, so the bill goes up, not down.</p></div>
+  <div class="q-note"><p>Source: <a href="https://aws.amazon.com/cloudfront/pricing/" target="_blank" rel="noopener">CDN Pricing, Plans &amp; Free Tier - Amazon CloudFront - AWS</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-cloudfront-5" data-task="3.4"><div class="q-head"><h3>Question 5 · UDP users on another continent</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
@@ -335,6 +337,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">A CloudFront distribution with the voice servers as the origin.</p><p class="why">CloudFront serves HTTP and HTTPS content. It doesn’t carry UDP voice traffic.</p></div>
   <div class="opt lose"><p class="choice">A copy of the stack in eu-west-1, with Route 53 latency-based routing.</p><p class="why">It would help, but running a second Region costs far more, and the stem rules it out.</p></div>
   <div class="opt lose"><p class="choice">Route 53 latency-based routing to the existing Sydney endpoint.</p><p class="why">With one Region there’s nothing to choose between, and DNS doesn’t change the network path.</p></div>
+  <div class="q-note"><p>Source: <a href="https://aws.amazon.com/global-accelerator/faqs/" target="_blank" rel="noopener">AWS Global Accelerator FAQs - Amazon Web Services</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-cloudfront-6" data-task="2.1"><div class="q-head"><h3>Question 6 · an on-premises site goes viral</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
@@ -343,6 +346,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Migrate the site to EC2 instances in an Auto Scaling group behind an ALB.</p><p class="why">A migration can’t be finished within hours.</p></div>
   <div class="opt lose"><p class="choice">Add Route 53 failover routing to a static error page in S3.</p><p class="why">Users stop seeing errors, but they can’t read the story.</p></div>
   <div class="opt lose"><p class="choice">Put an ElastiCache cluster in AWS in front of the website’s database.</p><p class="why">The bottleneck is serving large media files, and a cache in AWS doesn’t sit in front of on-premises web servers.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistS3AndCustomOrigins.html" target="_blank" rel="noopener">Use various origins with CloudFront distributions</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-cloudfront-7" data-task="3.4"><div class="q-head"><h3>Question 7 · a low cache hit ratio</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
@@ -360,6 +364,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Change the origin to the bucket’s REST endpoint with OAC, set a default root object, and keep Block Public Access on.</p><p class="why">OAC only works with the S3 REST endpoint. A website endpoint must be a custom origin, so OAC can’t sign requests to it.</p></div>
   <div class="opt lose"><p class="choice">Switch from OAC to an origin access identity (OAI).</p><p class="why">OAI has the same limit: neither works with a website endpoint.</p></div>
   <div class="opt lose"><p class="choice">Turn on HTTPS between CloudFront and the website endpoint.</p><p class="why">S3 website endpoints don’t support HTTPS, and the real problem is the endpoint type.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html" target="_blank" rel="noopener">Restrict access to an Amazon S3 origin</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-cloudfront-9" data-task="2.2"><div class="q-head"><h3>Question 9 · static content that survives a Region outage</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
@@ -377,6 +382,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Turn on CloudFront field-level encryption for the card-number field, and give the private key only to the payment microservice.</p><p class="why">CloudFront encrypts that field at the edge with your public key, and it stays encrypted until the one service with the private key decrypts it.</p></div>
   <div class="opt lose"><p class="choice">Encrypt the database that stores the card numbers with a KMS key.</p><p class="why">That protects stored data, but every service that handles the request still sees the plain card number.</p></div>
   <div class="opt lose"><p class="choice">Add an AWS WAF rule that blocks requests containing card numbers.</p><p class="why">That would block the payments themselves.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/field-level-encryption.html" target="_blank" rel="noopener">Use field-level encryption to help protect sensitive data</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

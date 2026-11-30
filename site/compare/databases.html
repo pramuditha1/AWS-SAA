@@ -130,7 +130,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">A single read replica in a second AZ.</p><p class="why">Replication is asynchronous and failover means a manual promotion, so recent writes can be lost.</p></div>
   <div class="opt lose"><p class="choice">Amazon DynamoDB.</p><p class="why">A different database with a different API would force a rewrite.</p></div>
   <div class="opt lose"><p class="choice">Amazon ElastiCache for Redis in front of the database.</p><p class="why">A cache speeds up reads. It isn’t the system of record and doesn’t make the database highly available.</p></div>
-  <div class="q-note"><p>Aurora PostgreSQL also works and wins if the stem adds faster failover or auto-growing storage across three AZs. With these constraints, RDS Multi-AZ is enough.</p></div>
+  <div class="q-note"><p>Aurora PostgreSQL also works and wins if the stem adds faster failover or auto-growing storage across three AZs. With these constraints, RDS Multi-AZ is enough. Source: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html" target="_blank" rel="noopener">Multi-AZ DB instance deployments for Amazon RDS</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-databases-2" data-task="3.3"><div class="q-head"><h3>Question 2 · session state for millions of players</h3><a class="q-task" href="../practice/index.html?task=3.3" title="Task 3.3: Determine high-performing database solutions. Open every question for this task.">Task 3.3 · Performance</a></div>
@@ -139,6 +139,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Amazon DynamoDB with on-demand capacity.</p><p class="why">DynamoDB is serverless key-value storage with single-digit-millisecond latency at any scale, and on-demand billing follows spiky traffic.</p></div>
   <div class="opt lose"><p class="choice">Amazon Redshift.</p><p class="why">Redshift is a data warehouse for analytic queries, not a low-latency session store.</p></div>
   <div class="opt lose"><p class="choice">Amazon ElastiCache only, with no durable store.</p><p class="why">Sessions would be lost if a node failed, and the stem didn’t say that was acceptable.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/on-demand-capacity-mode.html" target="_blank" rel="noopener">DynamoDB on-demand capacity mode</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-databases-3" data-task="3.3"><div class="q-head"><h3>Question 3 · Lambda against an existing RDS database</h3><a class="q-task" href="../practice/index.html?task=3.3" title="Task 3.3: Determine high-performing database solutions. Open every question for this task.">Task 3.3 · Performance</a></div>
@@ -147,6 +148,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Put Amazon RDS Proxy between Lambda and the database.</p><p class="why">RDS Proxy pools and reuses connections, and it keeps client connections open during a failover while it reconnects to the new primary.</p></div>
   <div class="opt lose"><p class="choice">Put an SQS queue in front of the database so that Lambda never connects to it directly.</p><p class="why">That forces an asynchronous redesign of a synchronous API, which the stem didn’t ask for.</p></div>
   <div class="opt lose"><p class="choice">Migrate to DynamoDB immediately.</p><p class="why">The schema can’t move this quarter.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.howitworks.html" target="_blank" rel="noopener">RDS Proxy concepts and terminology</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points</h2>

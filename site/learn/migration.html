@@ -74,7 +74,7 @@
 </table></div>
 
 <p><strong>DMS (Database Migration Service)</strong> — continuous replication with full load + CDC; source stays up. <strong>SCT</strong> converts schemas for heterogeneous moves (Oracle → PostgreSQL). <strong>DMS Schema Conversion</strong> is the same conversion, managed inside the DMS console. <strong>Babelfish for Aurora PostgreSQL</strong> lets a SQL Server app keep its T-SQL after the move, so the app needs few code changes (see <a href="../learn/databases.html">RDS and Aurora</a>).</p>
-<p><strong>MGN (Application Migration Service)</strong> — block-level replication of servers for lift-and-shift (rehost).</p>
+<p><strong>MGN (Application Migration Service)</strong> — block-level replication of servers for lift-and-shift (rehost). Renamed <strong>AWS Transform MGN</strong> in June 2026; the service and APIs didn’t change, and exam questions use the older name.</p>
 <p><strong>DataSync</strong> — online file sync/migrate to S3/EFS/FSx. <strong>Snow</strong> — ship petabytes offline. <strong>Storage Gateway</strong> — ongoing hybrid access (not one-shot migrate).</p>
 
 <h2>How DR failover is often wired</h2>
@@ -140,14 +140,16 @@ flowchart LR
   <div class="opt win"><p class="choice">Convert the schema with AWS SCT (or DMS Schema Conversion), then run AWS DMS with a full load plus change data capture (CDC), and cut over when replication lag is near zero.</p><p class="why">SCT handles the engine change, and CDC keeps the target in sync while the source stays online, so the cutover window is tiny.</p></div>
   <div class="opt lose"><p class="choice">Use AWS Application Migration Service to replicate the database server.</p><p class="why">That moves the server as it is, so it’s still SQL Server on EC2, not Aurora MySQL.</p></div>
   <div class="opt lose"><p class="choice">Copy the database to a Snowball Edge device during a weekend outage and import it into Aurora.</p><p class="why">A weekend outage breaks the near-zero cutover requirement.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html" target="_blank" rel="noopener">What is AWS Database Migration Service?</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-migration-3" data-task="2.1"><div class="q-head"><h3>Question 3 · moving hundreds of servers as they are</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
   <p class="stem">Hundreds of on-premises virtual machines must move to AWS with minimal changes. Their disks must replicate continuously until a short cutover. Which service meets these requirements?</p>
-  <div class="opt win"><p class="choice">AWS Application Migration Service (AWS MGN).</p><p class="why">MGN replicates servers at the block level continuously and launches them as EC2 instances at cutover. It’s the standard rehost (lift-and-shift) tool.</p></div>
+  <div class="opt win"><p class="choice">AWS Application Migration Service (AWS MGN).</p><p class="why">MGN (renamed AWS Transform MGN in June 2026) replicates servers at the block level continuously and launches them as EC2 instances at cutover. It’s the standard rehost (lift-and-shift) tool.</p></div>
   <div class="opt lose"><p class="choice">AWS Database Migration Service (AWS DMS).</p><p class="why">DMS migrates databases, not whole servers.</p></div>
   <div class="opt lose"><p class="choice">VM Import/Export, importing each VM once during a freeze of several weeks.</p><p class="why">A one-time import means a long freeze and no continuous replication.</p></div>
   <div class="opt lose"><p class="choice">AWS DataSync.</p><p class="why">DataSync copies files and objects, not bootable server disks.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html" target="_blank" rel="noopener">What Is AWS Transform MGN?</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-migration-4" data-task="1.3"><div class="q-head"><h3>Question 4 · backups that ransomware can’t delete</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>

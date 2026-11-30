@@ -60,7 +60,8 @@ flowchart TD
   <div class="opt lose"><p class="choice">Connect the factory to an AWS Region with AWS Direct Connect and process the data on EC2 there.</p><p class="why">The data and compute would leave the site, which breaks residency, and the round trip to a Region adds latency.</p></div>
   <div class="opt win"><p class="choice">Install AWS Outposts racks in the factory.</p><p class="why">Outposts brings AWS infrastructure, APIs, EC2, and EBS into your own building, so data stays on site with local latency.</p></div>
   <div class="opt lose"><p class="choice">Deploy the application in an AWS Wavelength Zone.</p><p class="why">Wavelength puts compute inside a telecom carrier’s 5G network, not inside a private factory.</p></div>
-  <div class="opt lose"><p class="choice">Keep a Snowball Edge device in the factory permanently.</p><p class="why">Snowball Edge is mainly a transfer appliance that you return, not a long-term platform with the full set of AWS services.</p></div>
+  <div class="opt lose"><p class="choice">Keep a Snowball Edge device in the factory permanently.</p><p class="why">Snowball Edge runs only a small subset of AWS services, and it’s no longer available to new customers. AWS now points edge computing to Outposts.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html" target="_blank" rel="noopener">What is AWS Outposts?</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-hybrid-edge-2" data-task="3.4">
@@ -70,6 +71,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Deploy the game servers in that carrier’s AWS Wavelength Zones.</p><p class="why">Wavelength Zones put AWS compute and storage inside carrier networks, so traffic from 5G devices reaches the servers without leaving the carrier network.</p></div>
   <div class="opt lose"><p class="choice">AWS Outposts racks at the company’s headquarters.</p><p class="why">Outposts sits in your own building, not in the carrier’s network near the players.</p></div>
   <div class="opt lose"><p class="choice">AWS Local Zones in the nearest city.</p><p class="why">Local Zones bring compute close to a metro area, but traffic still leaves the 5G network, so Wavelength gets lower latency for 5G users.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/wavelength/latest/developerguide/what-is-wavelength.html" target="_blank" rel="noopener">What is AWS Wavelength?</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points</h2>

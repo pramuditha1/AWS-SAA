@@ -357,7 +357,7 @@ SERVICES = [
     ("Amazon SNS", "Application Integration", "must", "learn/messaging.html", "Pub/sub fan-out to many subscribers.", "topic"),
     ("Amazon Kinesis", "Analytics", "must", "learn/messaging.html", "Real-time streaming with multiple consumers.", "data streams"),
     ("Amazon Data Firehose", "Analytics", "must", "learn/messaging.html", "Load streams into S3, Redshift, OpenSearch.", "kinesis firehose"),
-    ("AWS Lambda", "Serverless", "must", "learn/lambda.html", "Event-driven compute, 15 minute max.", "function"),
+    ("AWS Lambda", "Serverless", "must", "learn/lambda.html", "Event-driven compute; 30-minute max (15 in older questions).", "function"),
     ("Amazon API Gateway", "Front-End Web and Mobile", "must", "learn/dynamodb.html", "REST/HTTP/WebSocket APIs in front of Lambda.", "rest http"),
     ("AWS Step Functions", "Application Integration", "must", "learn/lambda.html", "Orchestrate serverless workflows.", "state machine"),
     ("Amazon EventBridge", "Application Integration", "must", "learn/monitoring.html", "Event bus, SaaS events, scheduled rules.", "event bus"),
@@ -421,7 +421,7 @@ SERVICES = [
     ("AWS Compute Optimizer", "Management and Governance", "should", "learn/cost.html", "Right-size EC2, EBS, Lambda, Auto Scaling.", "rightsizing"),
     ("Amazon MQ", "Application Integration", "should", "learn/messaging.html", "Managed ActiveMQ/RabbitMQ for legacy brokers.", "activemq"),
     ("Amazon ECR", "Containers", "should", "learn/containers.html", "Container image registry.", "docker"),
-    ("AWS Application Migration Service", "Migration and Transfer", "should", "learn/migration.html", "Lift and shift servers (MGN).", "mgn"),
+    ("AWS Application Migration Service", "Migration and Transfer", "should", "learn/migration.html", "Lift and shift servers (MGN, renamed AWS Transform MGN in 2026).", "mgn"),
     ("AWS Client VPN", "Networking and Content Delivery", "should", "learn/networking-advanced.html", "Managed VPN for users into a VPC.", "client vpn"),
     ("AWS Cost and Usage Report", "AWS Cost Management", "must", "learn/cost.html", "Most detailed billing export to S3.", "cur"),
     # Name-only

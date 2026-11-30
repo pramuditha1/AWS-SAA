@@ -221,6 +221,7 @@ flowchart LR
   <div class="opt win"><p class="choice">A Multi-AZ deployment, adding a read replica later if reporting needs more capacity.</p><p class="why">Multi-AZ keeps a synchronous standby in another AZ and fails over automatically behind the same endpoint.</p></div>
   <div class="opt lose"><p class="choice">A read replica in another AZ, with the application pointed at it if the primary fails.</p><p class="why">Read replicas are asynchronous and must be promoted by hand, which means a new writer endpoint and possible data loss.</p></div>
   <div class="opt lose"><p class="choice">Automated backups with point-in-time recovery.</p><p class="why">Point-in-time recovery restores to a new instance with a new endpoint, which takes time. It’s recovery, not high availability.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html" target="_blank" rel="noopener">Multi-AZ DB instance deployments for Amazon RDS</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-databases-2" data-task="3.3">
@@ -230,6 +231,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Put Amazon RDS Proxy in front of the cluster, and have the function connect through it by using IAM authentication with credentials stored in AWS Secrets Manager.</p><p class="why">RDS Proxy pools and reuses a small number of database connections across many Lambda invocations, and it reads the database credentials from Secrets Manager.</p></div>
   <div class="opt lose"><p class="choice">Move the writer to a much larger instance class so that the connection limit is higher.</p><p class="why">It raises the limit at a much higher cost, and a bigger burst still exhausts it. Pooling fixes the cause.</p></div>
   <div class="opt lose"><p class="choice">Put Amazon ElastiCache for Memcached in front of the database and write orders to the cache.</p><p class="why">Memcached keeps data only in memory, so orders could be lost, and it doesn’t pool database connections.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy.html" target="_blank" rel="noopener">Amazon RDS Proxy for Aurora</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-databases-3" data-task="2.2">
@@ -239,6 +241,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Copy manual snapshots to eu-west-1 every hour.</p><p class="why">Hourly copies can lose up to an hour of data, and restoring a snapshot takes longer than minutes.</p></div>
   <div class="opt win"><p class="choice">Add eu-west-1 as a secondary Region with Aurora Global Database.</p><p class="why">Global Database replicates at the storage layer with typical lag under one second, and the secondary Region can be promoted in minutes.</p></div>
   <div class="opt lose"><p class="choice">Create a cross-Region read replica that uses MySQL binary log replication.</p><p class="why">It can work, but binlog replication usually lags more, and promotion and repointing are manual steps.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html" target="_blank" rel="noopener">Using Amazon Aurora Global Database</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-databases-4" data-task="4.3">
@@ -249,7 +252,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Use AWS SCT (or DMS Schema Conversion) and AWS DMS to migrate the schema and the data.</p><p class="why">SCT converts the schema and code objects, and DMS copies the data, including ongoing changes while the source stays online.</p></div>
   <div class="opt win"><p class="choice">Turn on Babelfish for Aurora PostgreSQL so the applications can keep sending T-SQL.</p><p class="why">Babelfish adds a SQL Server-compatible endpoint (the TDS protocol on port 1433) that understands T-SQL, so the applications change very little.</p></div>
   <div class="opt lose"><p class="choice">Use AWS Glue to convert the applications’ T-SQL queries to PostgreSQL SQL.</p><p class="why">Glue is an ETL service for data pipelines. It doesn’t rewrite application queries.</p></div>
-  <div class="q-note"><p>The two answers split the job: SCT and DMS move the database, and Babelfish lets the unchanged application keep speaking T-SQL. See <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/babelfish.html" target="_blank" rel="noopener">Babelfish for Aurora PostgreSQL</a>.</p></div>
+  <div class="q-note"><p>The two answers split the job: SCT and DMS move the database, and Babelfish lets the unchanged application keep speaking T-SQL. See <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/babelfish.html" target="_blank" rel="noopener">Babelfish for Aurora PostgreSQL</a>. Source: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/babelfish-migration.html" target="_blank" rel="noopener">Migrating a SQL Server database to Babelfish for Aurora PostgreSQL</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-databases-5" data-task="4.3">

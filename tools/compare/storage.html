@@ -99,7 +99,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Amazon EFS with Regional storage.</p><p class="why">EFS is a managed NFS file system with POSIX permissions and locking, stored across multiple AZs.</p></div>
   <div class="opt lose"><p class="choice">Amazon FSx for Windows File Server.</p><p class="why">It serves SMB with Active Directory. The fleet is Linux and asked for POSIX over NFS.</p></div>
   <div class="opt lose"><p class="choice">An S3 bucket mounted with a FUSE client.</p><p class="why">Object storage doesn’t give full POSIX behavior such as file locking and in-place edits.</p></div>
-  <div class="q-note"><p>Protocol first (NFS and POSIX), then failure domain (two AZs). Multi-Attach looks like a shared disk and is the classic trap.</p></div>
+  <div class="q-note"><p>Protocol first (NFS and POSIX), then failure domain (two AZs). Multi-Attach looks like a shared disk and is the classic trap. Source: <a href="https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html" target="_blank" rel="noopener">What is Amazon Elastic File System?</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-storage-2" data-task="3.1">
@@ -109,7 +109,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Amazon FSx for Windows File Server in a Multi-AZ deployment, joined to Active Directory.</p><p class="why">It’s a managed Windows file server with SMB, NTFS permissions, AD integration, and shadow copies users can restore from.</p></div>
   <div class="opt lose"><p class="choice">Amazon S3 File Gateway.</p><p class="why">File Gateway can present SMB, but it’s a hybrid cache in front of S3, not a managed Multi-AZ Windows file server.</p></div>
   <div class="opt lose"><p class="choice">Amazon FSx for Lustre.</p><p class="why">Lustre is a parallel file system for Linux HPC, not SMB shares for desktops.</p></div>
-  <div class="q-note"><p>SMB plus Active Directory plus Windows points to FSx for Windows File Server, unless the stem adds NetApp features (then FSx for NetApp ONTAP).</p></div>
+  <div class="q-note"><p>SMB plus Active Directory plus Windows points to FSx for Windows File Server, unless the stem adds NetApp features (then FSx for NetApp ONTAP). Source: <a href="https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html" target="_blank" rel="noopener">What is FSx for Windows File Server?</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-storage-3" data-task="4.1">
@@ -119,7 +119,7 @@ flowchart LR
   <div class="opt win"><p class="choice">AWS DataSync, with a scheduled task for the nightly incremental copies.</p><p class="why">DataSync copies NFS or SMB shares to S3 over the network with integrity checks, and scheduled tasks copy only what changed.</p></div>
   <div class="opt lose"><p class="choice">AWS Storage Gateway on its own.</p><p class="why">A gateway presents file shares backed by S3 for ongoing hybrid use. It isn’t the tool for bulk-copying an existing NAS.</p></div>
   <div class="opt lose"><p class="choice">AWS Database Migration Service.</p><p class="why">DMS migrates databases, not files on a NAS.</p></div>
-  <div class="q-note"><p>Bandwidth × time decides Snow versus DataSync: 500 Mbps moves roughly 5 TB a day.</p></div>
+  <div class="q-note"><p>Bandwidth × time decides Snow versus DataSync: 500 Mbps moves roughly 5 TB a day. Source: <a href="https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html" target="_blank" rel="noopener">What is AWS DataSync?</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points</h2>

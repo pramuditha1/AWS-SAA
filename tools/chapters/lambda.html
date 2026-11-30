@@ -19,7 +19,7 @@
     </div>
     <div class="w-card">
       <h3>Which pieces matter</h3>
-      <p>15-minute max runtime · execution IAM role · sync vs async invoke · VPC attach · reserved vs provisioned concurrency · destinations/DLQ · Standard vs Express Step Functions. Those cover almost every SAA Lambda question.</p>
+      <p>Max runtime (30 minutes since November 2026; the exam may still say 15) · execution IAM role · sync vs async invoke · VPC attach · reserved vs provisioned concurrency · destinations/DLQ · Standard vs Express Step Functions. Those cover almost every SAA Lambda question.</p>
     </div>
   </div>
 </div>
@@ -31,7 +31,7 @@
   <p>You upload a <strong>handler</strong>. An event arrives. Lambda starts (or reuses) an <strong>execution environment</strong> — a small MicroVM with your runtime, the memory you chose, and a writable <code>/tmp</code>. Your code runs, returns a result, and you are billed for duration × memory. The first start after idle is a <strong>cold start</strong>; later invokes on the same environment are warm.</p>
 </div>
 
-<p><strong>Hard ceiling:</strong> maximum runtime is <strong>15 minutes</strong> (900 seconds). Raising memory does not raise the time limit. A 40-minute job is Fargate, Batch, Glue, or Step Functions stitching shorter tasks — not one Lambda with a fantasy timeout.</p>
+<p><strong>Hard ceiling:</strong> maximum runtime is <strong>30 minutes</strong> (1,800 seconds) since November 19, 2026. For eight years it was <strong>15 minutes</strong> (900 seconds), and SAA-C03 questions written before the change still use 15, so read the numbers in the stem. Raising memory does not raise the time limit. A 40-minute job is Fargate, Batch, Glue, or Step Functions stitching shorter tasks — not one Lambda with a fantasy timeout.</p>
 <p><strong>Memory is also CPU.</strong> More memory means more CPU and network. CPU-bound functions often finish faster (and sometimes cheaper) at higher memory. Waiting on a slow SQL query is not fixed by memory alone.</p>
 <p><strong>Memory and cost, the exam maths.</strong> Lambda bills <em>GB-seconds</em>: memory × duration (per millisecond), plus a small per-request fee. Double the memory and the price per second doubles, so the change only saves money if the run time drops to <strong>less than half</strong>. Halve the memory and it only saves money if the run time stays <strong>under double</strong>. Example: 512 MB for 120 s is 60 GB-s. 1,024 MB for 50 s is 50 GB-s (cheaper). 1,024 MB for 70 s is 70 GB-s (dearer). AWS Lambda Power Tuning runs these tests for you. See <a href="https://aws.amazon.com/lambda/pricing/" target="_blank" rel="noopener">Lambda pricing</a>.</p>
 <p><strong>Execution role</strong> — an IAM role Lambda assumes. It needs permission to write logs and to call whatever the code calls (S3, DynamoDB, Secrets Manager). Callers (S3, EventBridge, another account) need permission to <strong>invoke</strong> the function (resource-based policy). Environment variables are not a secret store — use Secrets Manager or SSM and cache in global scope.</p>
@@ -89,7 +89,7 @@ flowchart LR
 </table></div>
 
 <h2>Step Functions — Standard vs Express</h2>
-<p>A state machine says: run this task, wait, choose, map over a list, catch errors, maybe wait for a human <code>taskToken</code>. The compute is still Lambda (or Fargate, Glue, HTTP). Step Functions owns the durable pointer and retries so you do not sleep inside a 15-minute function.</p>
+<p>A state machine says: run this task, wait, choose, map over a list, catch errors, maybe wait for a human <code>taskToken</code>. The compute is still Lambda (or Fargate, Glue, HTTP). Step Functions owns the durable pointer and retries so you do not sleep inside a time-limited function.</p>
 
 <div class="table-wrap"><table>
   <thead><tr><th></th><th>Standard</th><th>Express</th></tr></thead>
@@ -145,7 +145,7 @@ flowchart LR
   <thead><tr><th>Stem language</th><th>Pick</th><th>Not</th></tr></thead>
   <tbody>
     <tr><td>Event-driven, short, least ops</td><td>Lambda</td><td>Always-on EC2 for a 200 ms handler</td></tr>
-    <tr><td>Work &gt; 15 minutes</td><td>Fargate / Batch / Glue / Step Functions map</td><td>One Lambda timeout “40 minutes”</td></tr>
+    <tr><td>Work longer than Lambda’s limit (30 min now; 15 in older questions)</td><td>Fargate / Batch / Glue / Step Functions map</td><td>One Lambda timeout “40 minutes”</td></tr>
     <tr><td>Sync HTTPS &gt; ~29 s</td><td>202 + async (SQS / Step Functions)</td><td>Hold API Gateway until done</td></tr>
     <tr><td>Only AWS APIs</td><td>No VPC</td><td>VPC + NAT “for security”</td></tr>
     <tr><td>Reach RDS in private subnet</td><td>VPC attach + SG + Proxy as needed</td><td>Public RDS to avoid VPC</td></tr>
@@ -162,10 +162,11 @@ flowchart LR
 <div class="case quiz" id="q-lambda-1" data-task="2.1">
   <h3>Question 1 · a quick thumbnail and a long render</h3>
   <p class="stem">Users upload an image over HTTPS. A thumbnail must be ready in 1–2 seconds, and a high-resolution render that takes 12–20 minutes must never fail silently. Job metadata is stored in Aurora, and traffic is bursty. Which design meets these requirements with the LEAST operational overhead?</p>
-  <div class="opt lose"><p class="choice">One Lambda function behind API Gateway with a 20-minute timeout that does both jobs synchronously and keeps the image in <code>/tmp</code>.</p><p class="why">Lambda runs for at most 15 minutes, API Gateway gives up after about 29 seconds, and <code>/tmp</code> disappears with the execution environment.</p></div>
+  <div class="opt lose"><p class="choice">One Lambda function behind API Gateway with a 20-minute timeout that does both jobs synchronously and keeps the image in <code>/tmp</code>.</p><p class="why">API Gateway gives up after about 29 seconds, and <code>/tmp</code> disappears with the execution environment. Lambda’s own limit was 15 minutes until November 2026 and is now 30.</p></div>
   <div class="opt lose"><p class="choice">One large EC2 instance, without Auto Scaling, that does both jobs.</p><p class="why">A single instance is a single point of failure, can’t absorb bursts, and needs patching.</p></div>
   <div class="opt win"><p class="choice">Store the upload in S3 and return HTTP 202. An S3 event triggers a Lambda function for the thumbnail, and AWS Step Functions runs the render on AWS Fargate or AWS Batch, sending failures to an SQS queue with an alarm. Functions that write to Aurora connect through RDS Proxy.</p><p class="why">Each job runs on a service that fits its duration, Step Functions catches render failures so nothing fails silently, and RDS Proxy shields Aurora from connection bursts.</p></div>
-  <div class="opt lose"><p class="choice">An API Gateway WebSocket API that holds the connection while a Step Functions Express workflow runs a 20-minute Lambda function.</p><p class="why">Express workflows run for at most 5 minutes, and a single Lambda invocation can’t exceed 15 minutes.</p></div>
+  <div class="opt lose"><p class="choice">An API Gateway WebSocket API that holds the connection while a Step Functions Express workflow runs a 20-minute Lambda function.</p><p class="why">Express workflows run for at most 5 minutes, so the workflow ends long before a 20-minute render finishes.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html" target="_blank" rel="noopener">Lambda quotas</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-lambda-2" data-task="3.2">
@@ -182,9 +183,10 @@ flowchart LR
   <h3>Question 3 · a five-day wait and a fast stream of checks</h3>
   <p class="stem">An insurance workflow validates a claim, waits up to five days for an adjuster’s approval, and then charges the customer exactly once. Separately, about 20,000 fraud checks run every minute; each finishes in two seconds and is safe to retry. The company wants one orchestration service and no self-managed workers. Which solution meets these requirements?</p>
   <div class="opt lose"><p class="choice">One AWS Step Functions Express workflow that waits five days for approval and then charges.</p><p class="why">Express workflows run for at most five minutes and can run a step more than once, which risks a double charge.</p></div>
-  <div class="opt lose"><p class="choice">One Lambda function that polls DynamoDB for the approval in a 15-minute loop.</p><p class="why">A function can’t wait five days, and repeated polling invocations are wasteful and fragile.</p></div>
+  <div class="opt lose"><p class="choice">One Lambda function that polls DynamoDB for the approval in a 15-minute loop.</p><p class="why">A single invocation can’t run for five days, and repeated polling invocations are wasteful and fragile.</p></div>
   <div class="opt win"><p class="choice">A Step Functions Standard workflow for the claim that waits for the adjuster with a task token before charging, and Express workflows for the fraud checks.</p><p class="why">Standard workflows run for up to a year with exactly-once execution, which suits long waits and payments. Express workflows are built for high-volume, short, retry-safe work and cost less at that rate.</p></div>
   <div class="opt lose"><p class="choice">Amazon MQ queues for the adjuster’s approvals, because Step Functions can’t wait for people.</p><p class="why">Step Functions can pause for a person with the task-token (<code>waitForTaskToken</code>) pattern, so no broker is needed.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html" target="_blank" rel="noopener">Choosing workflow type in Step Functions</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-lambda-4" data-task="4.2">
@@ -195,11 +197,11 @@ flowchart LR
   <div class="opt lose"><p class="choice">2,048 MB, finishing in 35 seconds.</p><p class="why">2 GB × 35 s = 70 GB-seconds. Faster, but the run time didn’t halve, so it costs more.</p></div>
   <div class="opt lose"><p class="choice">512 MB, finishing in 130 seconds.</p><p class="why">0.5 GB × 130 s = 65 GB-seconds. The run time more than doubled, so it costs more.</p></div>
   <div class="opt lose"><p class="choice">3,072 MB, finishing in 22 seconds.</p><p class="why">3 GB × 22 s = 66 GB-seconds. Tripling memory needs the run time to drop below a third (20 s) to save money.</p></div>
-  <div class="q-note"><p>Lambda compute cost is memory × duration (GB-seconds). The quick test: new memory ÷ old memory must be bigger than new time ÷ old time for a bigger setting to be cheaper. See <a href="https://aws.amazon.com/lambda/pricing/" target="_blank" rel="noopener">Lambda pricing</a>.</p></div>
+  <div class="q-note"><p>Lambda compute cost is memory × duration (GB-seconds). The quick test: old time ÷ new time must be bigger than new memory ÷ old memory for the new setting to be cheaper. See <a href="https://aws.amazon.com/lambda/pricing/" target="_blank" rel="noopener">Lambda pricing</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
-<p><strong>Four clocks:</strong> Lambda 15 minutes · API Gateway ~29 seconds · Express 5 minutes · Standard up to 1 year. Many stems are a duration test.</p>
+<p><strong>Four clocks:</strong> Lambda 30 minutes (15 in older questions) · API Gateway ~29 seconds · Express 5 minutes · Standard up to 1 year. Many stems are a duration test.</p>
 <p><strong>VPC is not a security default</strong> — it is how you reach private resources.</p>
 <p><strong>Reserved vs provisioned</strong> — safer/isolate/disable vs warmer/faster. You can use both on different functions.</p>
 <p><strong>Destinations/DLQs are for async (and mapping failures).</strong> A failed sync API already returns the error to the client.</p>
@@ -207,7 +209,7 @@ flowchart LR
 <p><strong>Scheduler → heavy work:</strong> EventBridge Scheduler can start Step Functions/Glue/Batch. Do not schedule a 40-minute job as one Lambda.</p>
 <p><strong>Step Functions ≠ EventBridge ≠ SQS.</strong> Bus starts work; queue buffers work; Step Functions coordinates steps.</p>
 
-<div class="exam-skip"><strong class="label">Light touch on the exam</strong> Every runtime version, Lambda Layers packaging minutiae, Step Functions ASL syntax trivia. Know Standard vs Express and the 15-minute wall.</div>
+<div class="exam-skip"><strong class="label">Light touch on the exam</strong> Every runtime version, Lambda Layers packaging minutiae, Step Functions ASL syntax trivia. Know Standard vs Express and the Lambda time wall.</div>
 
 <h2>Official AWS docs</h2>
 <ul class="docs-list">

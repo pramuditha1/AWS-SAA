@@ -123,6 +123,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Convert the logs to partitioned Parquet with AWS Glue, register them in the Glue Data Catalog, and query them with Amazon Athena.</p><p class="why">Athena is serverless and charges per byte scanned. Partitioned, columnar Parquet lets each query read only the columns and partitions it needs.</p></div>
   <div class="opt lose"><p class="choice">Load the logs into Amazon OpenSearch Service and run the SQL there.</p><p class="why">OpenSearch is built for search and log dashboards, and it needs a cluster running all month.</p></div>
   <div class="opt lose"><p class="choice">Query the JSON files in place with Amazon Athena without changing them.</p><p class="why">It needs the least setup, but Athena then scans all 20 TB of verbose JSON on every query, which is the cost the company wants to cut.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/athena/latest/ug/columnar-storage.html" target="_blank" rel="noopener">Use columnar storage formats</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-analytics-2" data-task="3.5"><div class="q-head"><h3>Question 2 · existing Spark jobs</h3><a class="q-task" href="../practice/index.html?task=3.5" title="Task 3.5: Determine high-performing data ingestion and transformation solutions. Open every question for this task.">Task 3.5 · Performance</a></div>
@@ -131,6 +132,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Amazon EMR with Spark, using Spot Instances for task nodes.</p><p class="why">EMR runs Spark clusters that bootstrap actions can customize, and task nodes suit Spot because they don’t store HDFS data.</p></div>
   <div class="opt lose"><p class="choice">AWS Glue ETL jobs.</p><p class="why">Glue runs serverless Spark, but the jobs would need adapting, and Glue doesn’t run custom bootstrap steps on instances you choose.</p></div>
   <div class="opt lose"><p class="choice">Amazon Redshift with stored procedures.</p><p class="why">Redshift is a SQL data warehouse. It doesn’t run Spark jobs.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-instances-guidelines.html" target="_blank" rel="noopener">Configuring Amazon EMR cluster instance types and best practices for Spot instances</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-analytics-3" data-task="3.3"><div class="q-head"><h3>Question 3 · search versus a warehouse</h3><a class="q-task" href="../practice/index.html?task=3.3" title="Task 3.3: Determine high-performing database solutions. Open every question for this task.">Task 3.3 · Performance</a></div>
@@ -139,6 +141,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Amazon OpenSearch Service for product search, and Amazon Redshift for finance reporting.</p><p class="why">OpenSearch is built for full-text search with fuzzy matching and relevance, and Redshift is the managed warehouse for SQL reporting.</p></div>
   <div class="opt lose"><p class="choice">CloudWatch Logs Insights for product search, and Amazon Athena for finance reporting.</p><p class="why">Logs Insights queries log groups for operations work. It isn’t a search engine for a storefront.</p></div>
   <div class="opt lose"><p class="choice">AWS Lake Formation for both.</p><p class="why">Lake Formation manages permissions on a data lake. It doesn’t run searches or queries itself.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/searching.html" target="_blank" rel="noopener">Searching data in Amazon OpenSearch Service</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

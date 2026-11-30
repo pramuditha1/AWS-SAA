@@ -95,15 +95,17 @@ flowchart TD
   <div class="opt win"><p class="choice">Amazon Textract.</p><p class="why">Textract reads printed and handwritten text from scanned documents and returns forms, tables, and invoice fields as structured data.</p></div>
   <div class="opt lose"><p class="choice">Amazon Comprehend.</p><p class="why">Comprehend finds meaning in text, such as sentiment and entities. It doesn’t turn scanned images into text and fields.</p></div>
   <div class="opt lose"><p class="choice">Amazon Polly.</p><p class="why">Polly turns text into speech.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/textract/latest/dg/what-is.html" target="_blank" rel="noopener">What is Amazon Textract?</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-ml-2" data-task="2.2">
   <h3>Question 2 · calls to text, Spanish, and speech</h3>
-  <p class="stem">Recorded support calls must be turned into text, translated into Spanish for analysts, and turned into a spoken summary for accessibility. Which combination of services does this with the least custom ML work?</p>
+  <p class="stem">Recorded support calls must be turned into text, translated into Spanish for analysts, and turned into spoken audio for accessibility. Which combination of services does this with the least custom ML work?</p>
   <div class="opt win"><p class="choice">Amazon Transcribe, then Amazon Translate, then Amazon Polly.</p><p class="why">Transcribe turns speech into text, Translate changes the language, and Polly turns text into speech, all as managed APIs.</p></div>
   <div class="opt lose"><p class="choice">Amazon Polly, then Amazon Translate, then Amazon Transcribe.</p><p class="why">The first and last steps are swapped: Polly speaks text aloud, and Transcribe writes down speech.</p></div>
-  <div class="opt lose"><p class="choice">Amazon Lex, then Amazon Comprehend.</p><p class="why">Lex builds chatbots for live conversations and doesn’t transcribe recordings, and neither service translates or speaks.</p></div>
+  <div class="opt lose"><p class="choice">Amazon Lex, then Amazon Comprehend.</p><p class="why">Lex builds chatbots for live conversations and doesn’t transcribe recordings, and neither service translates text.</p></div>
   <div class="opt lose"><p class="choice">Custom models trained in Amazon SageMaker AI for each step.</p><p class="why">It works, but it needs data, training, and hosting for problems AWS already solves with managed APIs.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/transcribe/latest/dg/what-is.html" target="_blank" rel="noopener">What is Amazon Transcribe?</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-ml-3" data-task="3.2">
@@ -112,7 +114,8 @@ flowchart TD
   <div class="opt lose"><p class="choice">Amazon Comprehend custom classification.</p><p class="why">Comprehend trains its own text models from your labeled data. It can’t train or host an arbitrary PyTorch model.</p></div>
   <div class="opt win"><p class="choice">Amazon SageMaker AI training jobs and real-time endpoints.</p><p class="why">SageMaker AI runs your own training code on managed GPU instances and hosts the trained model behind a managed, scalable HTTPS endpoint.</p></div>
   <div class="opt lose"><p class="choice">Amazon Lex.</p><p class="why">Lex builds conversational bots. It doesn’t train or host custom models.</p></div>
-  <div class="opt lose"><p class="choice">AWS Lambda with the model packaged as a container image.</p><p class="why">Lambda has no GPUs, so it can’t train the model, and large models strain its memory and package limits.</p></div>
+  <div class="opt lose"><p class="choice">AWS Lambda with the model packaged as a container image.</p><p class="why">Lambda isn’t built for model training. Its GPU functions on Lambda Managed Instances target event-driven work such as inference, and AWS points to SageMaker AI for training.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints.html" target="_blank" rel="noopener">Real-time inference</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-ml-4" data-task="2.2">
@@ -122,6 +125,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">Amazon Polly with SSML phoneme tags around every drug name in every leaflet.</p><p class="why">It works, but someone must mark up every occurrence in hundreds of leaflets and keep doing it as they change.</p></div>
   <div class="opt lose"><p class="choice">Amazon Transcribe with a custom vocabulary.</p><p class="why">Transcribe turns speech into text, the opposite direction. Custom vocabularies improve recognition, not pronunciation.</p></div>
   <div class="opt lose"><p class="choice">Amazon Textract to read the leaflets aloud.</p><p class="why">Textract extracts text from documents. It doesn’t produce speech.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/polly/latest/dg/managing-lexicons.html" target="_blank" rel="noopener">Managing lexicons</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points</h2>

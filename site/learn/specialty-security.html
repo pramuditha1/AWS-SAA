@@ -91,6 +91,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Share the private subnets with the application accounts by using AWS Resource Access Manager (AWS RAM).</p><p class="why">VPC sharing through RAM lets participant accounts launch resources into the owner’s subnets, while the owner keeps managing the VPC, route tables, and gateways.</p></div>
   <div class="opt lose"><p class="choice">Create an AWS PrivateLink endpoint service in the central VPC for each application.</p><p class="why">PrivateLink exposes one service to other VPCs. It doesn’t let other accounts launch instances into your subnets.</p></div>
   <div class="opt lose"><p class="choice">Create IAM users in the central account for the application teams so they can launch instances there.</p><p class="why">The instances would belong to the central account, which breaks account separation, and IAM users add long-term credentials.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-sharing.html" target="_blank" rel="noopener">Share your VPC subnets with other accounts</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-specialty-security-2" data-task="1.3"><div class="q-head"><h3>Question 2 · AWS’s reports versus your own checks</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
@@ -99,7 +100,7 @@ flowchart LR
   <div class="opt win"><p class="choice">AWS Artifact for the SOC 2 report, and AWS Config with the PCI DSS operational best practices conformance pack for the ongoing checks.</p><p class="why">Artifact is where you download AWS’s own compliance reports. A Config conformance pack evaluates your resources continuously against a set of PCI DSS-aligned rules.</p></div>
   <div class="opt lose"><p class="choice">AWS Config for the SOC 2 report, and AWS Artifact for the ongoing checks.</p><p class="why">This swaps the jobs. Artifact holds AWS’s paperwork about AWS; Config evaluates your own resources.</p></div>
   <div class="opt lose"><p class="choice">Amazon Detective for both requests.</p><p class="why">Detective helps investigate security findings. It doesn’t provide compliance reports or rule checks.</p></div>
-  <div class="q-note"><p>Older questions name AWS Audit Manager for the second request. It isn’t on the in-scope list, and AWS closed it to new customers in 2026.</p></div>
+  <div class="q-note"><p>Older questions name AWS Audit Manager for the second request. It isn’t on the in-scope list, and AWS closed it to new customers in 2026. Source: <a href="https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html" target="_blank" rel="noopener">What is AWS Artifact?</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points</h2>

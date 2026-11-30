@@ -144,6 +144,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Store the masters in S3 Glacier Flexible Retrieval and the thumbnails in S3 Standard.</p><p class="why">Every read of a master would need a restore that takes minutes to hours, which doesn’t fit weekly editing.</p></div>
   <div class="opt win"><p class="choice">Store the masters in S3 Standard and the thumbnails in S3 One Zone-IA.</p><p class="why">Standard keeps the masters in at least three AZs with no retrieval fee for frequent reads. One Zone-IA is fine for rarely read data you can regenerate.</p></div>
   <div class="opt lose"><p class="choice">Store the masters and the thumbnails in S3 Standard-IA.</p><p class="why">Standard-IA charges per GB retrieved. Reading 4 GB masters several times a week costs more in retrieval fees than it saves in storage.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html" target="_blank" rel="noopener">Understanding and managing Amazon S3 storage classes</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-s3-2" data-task="1.2">
@@ -153,6 +154,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Embed the access key of an IAM user that has <code>s3:PutObject</code> permission in the web application’s JavaScript.</p><p class="why">Anyone can read the key from the page source and keep using it indefinitely.</p></div>
   <div class="opt win"><p class="choice">Have the backend, which runs with an IAM role, generate a presigned PUT URL that expires after 15 minutes, and have the browser upload to that URL.</p><p class="why">The URL is signed with the backend’s permissions and stops working when it expires, so the bucket stays private and no credentials reach the browser.</p></div>
   <div class="opt lose"><p class="choice">Turn on S3 Transfer Acceleration and give the browser the accelerated endpoint.</p><p class="why">Transfer Acceleration speeds up long-distance uploads, but it doesn’t grant permission to upload.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html" target="_blank" rel="noopener">Uploading objects with presigned URLs</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-s3-3" data-task="1.3">
@@ -172,6 +174,7 @@ flowchart LR
   <div class="opt win"><p class="choice">S3 Intelligent-Tiering.</p><p class="why">It moves each object between access tiers based on that object’s own access, with no retrieval fees. A small monitoring fee applies per object, and objects under 128 KB aren’t moved.</p></div>
   <div class="opt lose"><p class="choice">S3 One Zone-IA for all objects.</p><p class="why">It keeps data in one AZ and still charges retrieval fees on every read.</p></div>
   <div class="opt lose"><p class="choice">A lifecycle rule that moves every object to S3 Glacier Flexible Retrieval after 30 days.</p><p class="why">Objects that are read daily would need a restore that takes minutes to hours, plus retrieval fees.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html" target="_blank" rel="noopener">How S3 Intelligent-Tiering works</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-s3-5" data-task="4.1">
@@ -180,7 +183,8 @@ flowchart LR
   <div class="opt lose"><p class="choice">S3 Standard-IA.</p><p class="why">It gives millisecond access across AZs, but it costs more to store than Glacier Instant Retrieval, which is built for data read about once a quarter or less.</p></div>
   <div class="opt lose"><p class="choice">S3 One Zone-IA.</p><p class="why">It keeps data in a single AZ, which fails the AZ requirement.</p></div>
   <div class="opt win"><p class="choice">S3 Glacier Instant Retrieval.</p><p class="why">It has the lowest storage price of any class with millisecond access, keeps data in at least three AZs, and charges a per-GB fee only on the rare reads.</p></div>
-  <div class="opt lose"><p class="choice">S3 Glacier Deep Archive.</p><p class="why">It’s the cheapest storage, but a restore takes 12 hours or more.</p></div>
+  <div class="opt lose"><p class="choice">S3 Glacier Deep Archive.</p><p class="why">It’s the cheapest storage, but a restore usually takes up to 12 hours (up to 48 hours with Bulk retrieval).</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html" target="_blank" rel="noopener">Understanding and managing Amazon S3 storage classes</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

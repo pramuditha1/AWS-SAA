@@ -128,7 +128,7 @@ flowchart LR
   <div class="opt win"><p class="choice">An interface VPC endpoint for S3 in the connected VPC, with on-premises servers using its endpoint DNS name.</p><p class="why">An interface endpoint has private IP addresses in the VPC, which on-premises servers can reach over Direct Connect.</p></div>
   <div class="opt lose"><p class="choice">A NAT gateway in the connected VPC.</p><p class="why">A NAT gateway sends traffic out to the public internet, which the requirement forbids.</p></div>
   <div class="opt lose"><p class="choice">S3 Transfer Acceleration.</p><p class="why">Transfer Acceleration uses public edge locations over the internet.</p></div>
-  <div class="q-note"><p>Inside a VPC, the gateway endpoint is the free answer for S3. From on premises, it has to be the interface endpoint.</p></div>
+  <div class="q-note"><p>Inside a VPC, the gateway endpoint is the free answer for S3. From on premises, it has to be the interface endpoint. Source: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/privatelink-interface-endpoints.html" target="_blank" rel="noopener">AWS PrivateLink for Amazon S3</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-networking-2" data-task="3.4"><div class="q-head"><h3>Question 2 · 40 VPCs and a datacenter</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
@@ -137,6 +137,7 @@ flowchart LR
   <div class="opt win"><p class="choice">A transit gateway with every VPC attached, plus a Site-to-Site VPN attachment to the datacenter now, and Direct Connect added to the same transit gateway later.</p><p class="why">The transit gateway routes between all attachments, the VPN gives encryption within days, and Direct Connect plugs into the same hub later.</p></div>
   <div class="opt lose"><p class="choice">One shared VPC through AWS RAM.</p><p class="why">VPC sharing shares subnets. It doesn’t connect 40 separate VPCs and a datacenter.</p></div>
   <div class="opt lose"><p class="choice">AWS Direct Connect this week, with no VPN.</p><p class="why">Direct Connect takes weeks to provision and isn’t encrypted by default.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html" target="_blank" rel="noopener">How AWS Transit Gateway works</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-networking-3" data-task="3.4"><div class="q-head"><h3>Question 3 · HTTP caching and a TCP game together</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
@@ -145,6 +146,7 @@ flowchart LR
   <div class="opt win"><p class="choice">CloudFront with AWS WAF and origin access control for the API and S3, plus Global Accelerator in front of Regional NLBs for the game.</p><p class="why">CloudFront is the HTTP CDN with WAF and private S3 origins, and Global Accelerator provides static anycast IP addresses for TCP with health-based failover.</p></div>
   <div class="opt lose"><p class="choice">Route 53 latency-based routing alone for the HTTPS API.</p><p class="why">It sends users to a nearby Region but doesn’t cache responses or apply WAF at edge locations.</p></div>
   <div class="opt lose"><p class="choice">API Gateway behind CloudFront for the game protocol.</p><p class="why">API Gateway handles HTTP and WebSocket traffic, not an arbitrary TCP protocol.</p></div>
+  <div class="q-note"><p>Source: <a href="https://aws.amazon.com/global-accelerator/faqs/" target="_blank" rel="noopener">AWS Global Accelerator FAQs</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points</h2>

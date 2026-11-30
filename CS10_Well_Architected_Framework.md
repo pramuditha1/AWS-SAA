@@ -284,7 +284,7 @@
 ### Key Numbers
 | Service | Limit/Number |
 |---------|-------------|
-| Lambda timeout | 15 minutes max |
+| Lambda timeout | 30 minutes max since Nov 2026 (15 in older questions) |
 | Lambda memory | 128 MB - 10 GB |
 | Lambda deployment package | 50 MB (zip), 250 MB (unzipped) |
 | SQS message size | 1 MiB (was 256 KB, still the number in most exam questions). Extended Client Library for larger |

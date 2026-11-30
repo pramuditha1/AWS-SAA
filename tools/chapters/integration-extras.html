@@ -57,6 +57,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Amazon Managed Streaming for Apache Kafka (Amazon MSK).</p><p class="why">MSK runs Apache Kafka as a managed service, so existing clients, consumer groups, and partitioning keep working.</p></div>
   <div class="opt lose"><p class="choice">Amazon SQS FIFO queues, with one queue per Kafka topic.</p><p class="why">SQS doesn’t speak the Kafka protocol, and a queue doesn’t keep a replayable log for consumer groups.</p></div>
   <div class="opt lose"><p class="choice">Amazon MQ for ActiveMQ.</p><p class="why">Amazon MQ runs ActiveMQ and RabbitMQ (JMS, AMQP, MQTT), not Kafka.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html" target="_blank" rel="noopener">Welcome to the Amazon MSK Developer Guide</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-integration-extras-2" data-task="2.1">
@@ -66,6 +67,7 @@ flowchart TD
   <div class="opt win"><p class="choice">AWS AppSync with DynamoDB as a data source.</p><p class="why">AppSync is a managed GraphQL service with built-in real-time subscriptions, and its client libraries (through Amplify) support offline sync.</p></div>
   <div class="opt lose"><p class="choice">Amazon MSK as the API that the mobile app calls.</p><p class="why">MSK is a Kafka cluster for back-end streaming, not a client-facing API.</p></div>
   <div class="opt lose"><p class="choice">Amazon AppFlow to sync DynamoDB data to the mobile app.</p><p class="why">AppFlow moves data between SaaS applications and AWS services. It doesn’t serve mobile clients.</p></div>
+  <div class="q-note"><p>Source: <a href="https://aws.amazon.com/appsync/faqs/" target="_blank" rel="noopener">AWS AppSync FAQs</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-integration-extras-3" data-task="3.5">
@@ -75,6 +77,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Amazon AppFlow with a scheduled flow from Salesforce to S3.</p><p class="why">AppFlow has built-in SaaS connectors, runs flows on a schedule, and can transfer only new or changed records.</p></div>
   <div class="opt lose"><p class="choice">A Lambda function that calls the Salesforce API every night and writes files to S3.</p><p class="why">It works, but you write and maintain the connector, paging, and authentication code yourself.</p></div>
   <div class="opt lose"><p class="choice">Amazon Kinesis Data Streams with a Salesforce producer.</p><p class="why">You’d still have to build the producer, and a stream is for continuous data, not a nightly batch copy.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/appflow/latest/userguide/salesforce.html" target="_blank" rel="noopener">Salesforce connector for Amazon AppFlow</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="exam-tip"><strong class="label">Remember</strong> Kafka API → MSK. AWS-native stream → Kinesis. GraphQL → AppSync. SaaS sync → AppFlow.</div>

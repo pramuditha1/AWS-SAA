@@ -193,6 +193,7 @@ flowchart LR
   <div class="opt win"><p class="choice">An Application Load Balancer with path rules that send <code>/api/*</code> to the instances’ target group and <code>/hooks</code> to a Lambda target group, AWS WAF on the ALB, and the Auto Scaling group across two or more AZs with ELB health checks.</p><p class="why">An ALB routes by path, can invoke Lambda directly as a target, and supports WAF. Instances in several AZs with ELB health checks cover failures.</p></div>
   <div class="opt lose"><p class="choice">A Gateway Load Balancer in front of the instances, with a Lambda function inspecting the <code>/hooks</code> traffic.</p><p class="why">A Gateway Load Balancer sends traffic through security appliances. It doesn’t route by HTTP path.</p></div>
   <div class="opt lose"><p class="choice">An Amazon API Gateway HTTP API in front of both targets, with AWS WAF attached to the HTTP API.</p><p class="why">AWS WAF protects API Gateway REST APIs, not HTTP APIs, and API Gateway would also need a VPC link to reach the private instances.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html" target="_blank" rel="noopener">What is an Application Load Balancer?</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-elb-asg-2" data-task="3.4"><div class="q-head"><h3>Question 2 · UDP and fixed IP addresses</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
@@ -201,6 +202,7 @@ flowchart LR
   <div class="opt win"><p class="choice">A Network Load Balancer with UDP listeners and an Elastic IP address in each AZ.</p><p class="why">An NLB handles UDP at Layer 4, scales to millions of connections, and uses fixed Elastic IP addresses the partner can allowlist.</p></div>
   <div class="opt lose"><p class="choice">A Gateway Load Balancer with the game servers registered as appliances.</p><p class="why">A Gateway Load Balancer steers traffic through firewall and inspection appliances. It isn’t a front door for an application.</p></div>
   <div class="opt lose"><p class="choice">AWS Global Accelerator with an Application Load Balancer as its endpoint.</p><p class="why">Global Accelerator does provide static IP addresses and supports UDP, but the ALB behind it can’t handle UDP traffic.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html" target="_blank" rel="noopener">What is a Network Load Balancer?</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-elb-asg-3" data-task="2.2"><div class="q-head"><h3>Question 3 · unhealthy app, healthy instance</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
@@ -209,6 +211,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Replace the ALB with a Network Load Balancer that uses TCP health checks.</p><p class="why">A TCP check only confirms that the port is open, so it would miss the HTTP 500 errors completely.</p></div>
   <div class="opt win"><p class="choice">Turn on Elastic Load Balancing health checks for the Auto Scaling group.</p><p class="why">By default an Auto Scaling group only uses EC2 status checks. With ELB health checks on, an instance that fails the load balancer’s check is replaced.</p></div>
   <div class="opt lose"><p class="choice">Set the target group’s deregistration delay to 0 seconds.</p><p class="why">Deregistration delay controls how long in-flight requests may finish when a target leaves. It doesn’t detect or replace failing instances.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html" target="_blank" rel="noopener">About the health checks for your Auto Scaling group</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-elb-asg-4" data-task="1.3"><div class="q-head"><h3>Question 4 · HTTPS without certificate chores</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
@@ -217,6 +220,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Request a public certificate from ACM with DNS validation and attach it to an HTTPS listener on the ALB.</p><p class="why">ACM issues the certificate for free, the ALB terminates TLS, and ACM renews DNS-validated certificates automatically.</p></div>
   <div class="opt lose"><p class="choice">Install a certificate on every instance and use a Network Load Balancer with a TCP listener.</p><p class="why">Every instance would need the certificate installed and renewed, which is the chore the team wants to avoid.</p></div>
   <div class="opt lose"><p class="choice">Store the certificate in AWS Secrets Manager and load it at instance startup.</p><p class="why">Instances still terminate TLS and someone still renews the certificate.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html" target="_blank" rel="noopener">Managed certificate renewal in AWS Certificate Manager</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

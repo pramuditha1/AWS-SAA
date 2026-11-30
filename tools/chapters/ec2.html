@@ -167,6 +167,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">An Auto Scaling group of Spot Instances only, in one AZ.</p><p class="why">One AZ fails the AZ requirement, and with no On-Demand base a Spot interruption could take the whole API down.</p></div>
   <div class="opt win"><p class="choice">An ALB and an Auto Scaling group across two or more AZs using Graviton instances: an On-Demand base for daytime load covered by a Compute Savings Plan, and Spot Instances for the evening peak.</p><p class="why">Multi-AZ with health checks handles AZ and instance failures. The Savings Plan discounts the steady base, and Spot covers the short peak cheaply.</p></div>
   <div class="opt lose"><p class="choice">An ALB and an Auto Scaling group across two AZs using On-Demand instances, with the minimum capacity set to the evening peak.</p><p class="why">It’s highly available, but paying for peak capacity all day isn’t cost-effective.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html" target="_blank" rel="noopener">Auto Scaling groups with multiple instance types and purchase options</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-ec2-2" data-task="4.2">
@@ -176,6 +177,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Launch the instance from an encrypted copy of the AMI with a root volume large enough for the memory contents, enable hibernation at launch, and hibernate it overnight.</p><p class="why">Hibernation writes RAM to the encrypted root volume and restores it on start. You pay for the EBS storage, not for instance hours, while it sleeps.</p></div>
   <div class="opt lose"><p class="choice">Create an EBS snapshot every evening and launch a new instance from it at 08:00.</p><p class="why">Snapshots capture the disk, not the memory, so the models must load again.</p></div>
   <div class="opt lose"><p class="choice">Run the engine on AWS Lambda with the models in the deployment package.</p><p class="why">A Lambda invocation runs for at most 15 minutes, so a 25-minute load can’t finish.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hibernating-prerequisites.html" target="_blank" rel="noopener">Prerequisites for EC2 instance hibernation</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-ec2-3" data-task="3.2">
@@ -185,7 +187,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Use a spread placement group across three AZs.</p><p class="why">A spread group allows at most seven running instances per AZ, so three AZs hold only 21 nodes.</p></div>
   <div class="opt win"><p class="choice">Use a partition placement group, and give each node’s partition number to HDFS as its rack.</p><p class="why">Partitions don’t share racks, and HDFS rack awareness then keeps block copies in different partitions.</p></div>
   <div class="opt lose"><p class="choice">Launch each node on its own Dedicated Host.</p><p class="why">Dedicated Hosts are for licensing and compliance. They cost far more and still don’t tell HDFS which nodes share a rack.</p></div>
-  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html" target="_blank" rel="noopener">Placement groups</a>.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html" target="_blank" rel="noopener">Placement groups</a>. Source: <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html" target="_blank" rel="noopener">Placement strategies for your placement groups</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

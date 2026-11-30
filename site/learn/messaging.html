@@ -227,6 +227,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">An SNS Standard topic that fans out to three SQS Standard queues, with the 5 MB documents in the message body.</p><p class="why">Fan-out is right, but Standard topics and queues don’t guarantee order or prevent duplicates, and 5 MB is over the message size limit.</p></div>
   <div class="opt win"><p class="choice">An SNS FIFO topic that fans out to an SQS FIFO queue for each team, with the account ID as the message group ID and large documents stored in S3 by the extended client library.</p><p class="why">FIFO topics and queues keep each account’s messages in order and remove duplicates, fan-out gives every team its own copy, and the extended client puts the 5 MB documents in S3 with a pointer in the message.</p></div>
   <div class="opt lose"><p class="choice">One Kinesis data stream with a single shard and a Lambda consumer for each team.</p><p class="why">One shard limits writes to 1 MB per second, and Kinesis delivers at least once, so consumers would have to remove duplicates themselves.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/sns/latest/dg/large-message-payloads.html" target="_blank" rel="noopener">Publishing large messages with Amazon SNS</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-messaging-2" data-task="3.5"><div class="q-head"><h3>Question 2 · replayable telemetry plus a data lake</h3><a class="q-task" href="../practice/index.html?task=3.5" title="Task 3.5: Determine high-performing data ingestion and transformation solutions. Open every question for this task.">Task 3.5 · Performance</a></div>
@@ -235,6 +236,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Amazon Data Firehose only, with the fraud detector reading new files from S3 every five minutes.</p><p class="why">Firehose delivers buffered batches, so the fraud detector gets data minutes late and has no stream to replay.</p></div>
   <div class="opt win"><p class="choice">Kinesis Data Streams with 48-hour retention and enhanced fan-out for the fraud detector, plus Amazon Data Firehose reading from the stream to deliver to S3 and OpenSearch.</p><p class="why">The stream keeps data for replay, enhanced fan-out gives the fraud detector its own read throughput, and Firehose loads S3 and OpenSearch without batching code.</p></div>
   <div class="opt lose"><p class="choice">Amazon EventBridge with an archive as the only ingestion path, and Amazon MQ to feed OpenSearch.</p><p class="why">EventBridge isn’t built for MB-per-second telemetry, and Amazon MQ doesn’t load data into OpenSearch.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html" target="_blank" rel="noopener">Develop enhanced fan-out consumers with dedicated throughput</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-messaging-3" data-task="2.1"><div class="q-head"><h3>Question 3 · a JMS app and a SaaS partner</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
@@ -243,6 +245,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Amazon MQ for ActiveMQ in an active/standby Multi-AZ deployment, and an EventBridge partner event source with a rule that matches <code>StockOut</code> events and targets the Lambda function.</p><p class="why">Amazon MQ runs ActiveMQ as a managed service, so JMS clients work almost unchanged. EventBridge receives the partner’s events, and the rule invokes Lambda only for matching events.</p></div>
   <div class="opt lose"><p class="choice">A custom agent that copies JMS messages into Kinesis Data Streams, and SNS email notifications for the partner’s events.</p><p class="why">Custom glue code is extra work to build and run, and an email doesn’t invoke Lambda for matching events.</p></div>
   <div class="opt lose"><p class="choice">RabbitMQ on a single EC2 instance, with the partner’s events delivered over AMQP.</p><p class="why">The application uses ActiveMQ and JMS, one instance isn’t Multi-AZ, and the partner integrates through EventBridge.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html" target="_blank" rel="noopener">What is Amazon MQ?</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-messaging-4" data-task="2.2"><div class="q-head"><h3>Question 4 · notifications lost at peak</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
@@ -251,7 +254,7 @@ flowchart LR
   <div class="opt win"><p class="choice">The Lambda deliveries have exceeded the account’s concurrency quota. Request an increase through Service Quotas or AWS Support.</p><p class="why">At 5,000 requests per second, Lambda needs far more than the default 1,000 concurrent executions per Region. Throttled asynchronous events are retried for up to 6 hours, then dropped.</p></div>
   <div class="opt lose"><p class="choice">SNS has reached a scalability limit. Ask AWS Support to raise the SNS limit.</p><p class="why">SNS absorbs very high publish rates, and if SNS were throttling, the publisher would get errors from Publish. Here messages publish fine but never arrive, so the bottleneck is the subscriber.</p></div>
   <div class="opt lose"><p class="choice">Provision more servers to run AWS Lambda.</p><p class="why">Lambda is serverless too. Its capacity is set by the concurrency quota, not by servers.</p></div>
-  <div class="q-note"><p>Concurrency is requests per second × average duration in seconds. At 5,000 requests per second × 0.5 s that’s 2,500, well over the 1,000 default. To lose nothing during spikes, also add an on-failure destination or DLQ, or put an SQS queue between SNS and Lambda.</p></div>
+  <div class="q-note"><p>Concurrency is requests per second × average duration in seconds. At 5,000 requests per second × 0.5 s that’s 2,500, well over the 1,000 default. To lose nothing during spikes, also add an on-failure destination or DLQ, or put an SQS queue between SNS and Lambda. Source: <a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html" target="_blank" rel="noopener">Understanding Lambda Event Function scaling</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-messaging-5" data-task="2.1"><div class="q-head"><h3>Question 5 · ordered messages at 1,000 per second</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
@@ -260,7 +263,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">An SQS FIFO queue without batching.</p><p class="why">Without high-throughput mode, a FIFO queue allows 300 API calls per second per action, so one message per call tops out at 300 messages per second.</p></div>
   <div class="opt lose"><p class="choice">An SQS FIFO queue that sends batches of 2 messages per call.</p><p class="why">300 calls × 2 messages is 600 messages per second, still below the 1,000 peak.</p></div>
   <div class="opt win"><p class="choice">An SQS FIFO queue that sends batches of 4 messages per call.</p><p class="why">300 calls × 4 messages is 1,200 messages per second, which covers the 1,000 peak while keeping order.</p></div>
-  <div class="q-note"><p>The FIFO limit counts API calls, so you raise throughput by putting more messages in each call (up to 10). High-throughput mode raises the limits much further, but most exam questions use 300 and 3,000.</p></div>
+  <div class="q-note"><p>The FIFO limit counts API calls, so you raise throughput by putting more messages in each call (up to 10). High-throughput mode raises the limits much further, but most exam questions use 300 and 3,000. Source: <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html" target="_blank" rel="noopener">Amazon SQS message quotas</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-messaging-6" data-task="2.1"><div class="q-head"><h3>Question 6 · messages that always fail</h3><a class="q-task" href="../practice/index.html?task=2.1" title="Task 2.1: Design scalable and loosely coupled architectures. Open every question for this task.">Task 2.1 · Resilient</a></div>
@@ -269,6 +272,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Have the workers send the message to a second queue after their fifth failure.</p><p class="why">It works, but it’s extra code in every worker, which the requirement rules out.</p></div>
   <div class="opt lose"><p class="choice">Increase the visibility timeout to 12 hours.</p><p class="why">Failing messages would only return more slowly. They’d never be set aside.</p></div>
   <div class="opt lose"><p class="choice">Configure the second queue to pull failed messages from the main queue.</p><p class="why">Queues don’t pull from each other. The main queue’s redrive policy moves messages to the dead-letter queue.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html" target="_blank" rel="noopener">Using dead-letter queues in Amazon SQS</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

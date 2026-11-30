@@ -177,6 +177,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">A NAT gateway in each AZ, plus an interface VPC endpoint for S3 in each AZ.</p><p class="why">Highly available, but interface endpoints charge per hour and per GB, while a gateway endpoint for S3 is free.</p></div>
   <div class="opt win"><p class="choice">A NAT gateway in each AZ, with each private subnet routing to the NAT gateway in its own AZ, plus a gateway VPC endpoint for S3.</p><p class="why">Per-AZ NAT gateways keep patching alive when one AZ fails, and the free gateway endpoint keeps S3 traffic off the internet.</p></div>
   <div class="opt lose"><p class="choice">No NAT gateway, and gateway VPC endpoints for S3 and for internet access.</p><p class="why">Gateway endpoints exist only for S3 and DynamoDB. There’s no gateway endpoint for the internet.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html" target="_blank" rel="noopener">NAT gateway basics</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-vpc-2" data-task="1.2"><div class="q-head"><h3>Question 2 · blocking one address for a subnet</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
@@ -185,7 +186,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">Associate the subnet with the default network ACL again.</p><p class="why">The default network ACL allows all traffic. Connections work again, but the hostile address isn’t blocked.</p></div>
   <div class="opt win"><p class="choice">In the custom network ACL, add a low-numbered inbound DENY rule for the hostile /32, and allow outbound traffic to ephemeral ports 1024–65535.</p><p class="why">Network ACLs are stateless and evaluated in rule-number order. The low-numbered deny blocks the address for the whole subnet, and the ephemeral-port rule lets responses reach clients.</p></div>
   <div class="opt lose"><p class="choice">Turn on VPC Flow Logs and Amazon GuardDuty so the hostile address is blocked automatically.</p><p class="why">Flow Logs and GuardDuty detect and report. Neither one blocks traffic.</p></div>
-  <div class="q-note"><p>Behind a load balancer this changes: instances see the load balancer’s addresses, not the client’s, so you would block the client with AWS WAF on the ALB or with the network ACL of the load balancer’s subnets.</p></div>
+  <div class="q-note"><p>Behind an Application Load Balancer this changes: instances see the load balancer’s addresses, not the client’s, so you would block the client with AWS WAF on the ALB or with the network ACL of the load balancer’s subnets. Source: <a href="https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html" target="_blank" rel="noopener">Custom network ACLs for your VPC</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-vpc-3" data-task="3.4"><div class="q-head"><h3>Question 3 · many VPCs talking to each other</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
@@ -194,7 +195,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">In AppA and AppB, add routes for each other’s CIDR blocks that point at their peering connections with Shared.</p><p class="why">A peering connection only delivers traffic to the peer VPC itself. Shared won’t forward traffic between AppA and AppB.</p></div>
   <div class="opt win"><p class="choice">Attach all the VPCs to a transit gateway and route between them with transit gateway route tables.</p><p class="why">A transit gateway is a Regional hub with transitive routing, so each new VPC needs one attachment instead of a peering connection to every other VPC.</p></div>
   <div class="opt lose"><p class="choice">Add a NAT gateway in the Shared VPC and route AppA and AppB traffic for each other through it.</p><p class="why">Peering doesn’t support edge-to-edge routing: traffic that arrives over a peering connection can’t be forwarded through a NAT gateway to another peer.</p></div>
-  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html" target="_blank" rel="noopener">VPC peering basics</a>.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html" target="_blank" rel="noopener">VPC peering basics</a>. Source: <a href="https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html" target="_blank" rel="noopener">How AWS Transit Gateway works</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-vpc-4" data-task="4.4"><div class="q-head"><h3>Question 4 · NAT costs in a development VPC</h3><a class="q-task" href="../practice/index.html?task=4.4" title="Task 4.4: Design cost-optimized network architectures. Open every question for this task.">Task 4.4 · Cost</a></div>
@@ -203,6 +204,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">Point the private subnets’ default routes at the internet gateway instead.</p><p class="why">Instances without public IP addresses still can’t reach the internet that way, and the subnets would become public subnets.</p></div>
   <div class="opt lose"><p class="choice">Keep the three NAT gateways and add a gateway VPC endpoint for internet traffic.</p><p class="why">Gateway endpoints exist only for S3 and DynamoDB. There’s no gateway endpoint for the internet.</p></div>
   <div class="opt lose"><p class="choice">Add a second NAT gateway in each AZ for redundancy.</p><p class="why">That doubles the cost instead of reducing it.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-pricing.html" target="_blank" rel="noopener">Pricing for NAT gateways</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-vpc-5" data-task="1.2"><div class="q-head"><h3>Question 5 · locking down a three-tier app</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
@@ -211,6 +213,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Allow the ALB’s security group as the source in the application security group, and allow the application security group as the source on port 3306 in the database security group.</p><p class="why">Security group references follow the instances wherever they launch, so new instances are allowed automatically and nothing else is.</p></div>
   <div class="opt lose"><p class="choice">Use network ACLs that allow each instance’s current IP address.</p><p class="why">IP addresses change as the group scales, so the rules would constantly go stale.</p></div>
   <div class="opt lose"><p class="choice">Put all three tiers in public subnets and rely on AWS WAF.</p><p class="why">WAF filters HTTP at the ALB. It doesn’t restrict which hosts can reach the database.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html" target="_blank" rel="noopener">Security group rules</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-vpc-6" data-task="3.4"><div class="q-head"><h3>Question 6 · peered but still silent</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
@@ -219,6 +222,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">An internet gateway in each VPC.</p><p class="why">Peering traffic stays on the AWS network and doesn’t use internet gateways.</p></div>
   <div class="opt lose"><p class="choice">A NAT gateway in one of the VPCs.</p><p class="why">NAT is for outbound internet access, not for traffic between peered VPCs.</p></div>
   <div class="opt lose"><p class="choice">A transit gateway between the two VPCs.</p><p class="why">A transit gateway is another way to connect VPCs, but the existing peering works once the routes are added.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html" target="_blank" rel="noopener">How VPC peering connections work</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

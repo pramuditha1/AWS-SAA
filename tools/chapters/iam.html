@@ -166,15 +166,17 @@ flowchart TD
   <div class="opt lose"><p class="choice">Attach an instance profile role that has the <code>AmazonS3FullAccess</code> managed policy.</p><p class="why">The role removes stored keys, but full access lets the application delete objects.</p></div>
   <div class="opt win"><p class="choice">Attach an instance profile role with a customer managed policy that allows <code>s3:GetObject</code> on <code>…/incoming/*</code> and <code>s3:PutObject</code> on <code>…/processed/*</code>.</p><p class="why">The role provides rotating temporary credentials, and the policy allows only the two actions on the two prefixes.</p></div>
   <div class="opt lose"><p class="choice">Attach an instance profile role with <code>AmazonS3ReadOnlyAccess</code>, and add a bucket policy that lets the role call <code>s3:PutObject</code> on <code>processed/*</code>.</p><p class="why">It works, but it isn’t least privilege: <code>AmazonS3ReadOnlyAccess</code> can read every bucket in the account, not just the <code>incoming/</code> prefix.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html" target="_blank" rel="noopener">Use an IAM role to grant permissions to applications running on Amazon EC2 instances</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-iam-2" data-task="1.1">
   <h3>Question 2 · cross-account access without new users</h3>
   <p class="stem">Data engineers in an Analytics account must query a data-lake S3 bucket in a separate Lake account with Amazon Athena. The Lake team won’t create IAM users for the engineers, who already have IAM identities in the Analytics account. Every access must be traceable to an engineer in AWS CloudTrail. Which solution meets these requirements?</p>
   <div class="opt lose"><p class="choice">Create one IAM user in the Lake account and share its access key with the engineers.</p><p class="why">It creates the IAM user the Lake team refused, and a shared key hides which engineer did what.</p></div>
-  <div class="opt win"><p class="choice">Create a role in the Lake account that trusts the Analytics account and allows <code>s3:GetObject</code> and <code>s3:ListBucket</code> on the bucket. Allow the engineers to call <code>sts:AssumeRole</code> on that role.</p><p class="why">AssumeRole gives short-lived credentials, and CloudTrail records each role session with the engineer’s identity, so every S3 call is traceable.</p></div>
+  <div class="opt win"><p class="choice">Create a role in the Lake account that trusts the Analytics account and allows <code>s3:GetObject</code> and <code>s3:ListBucket</code> on the bucket. Allow the engineers to call <code>sts:AssumeRole</code> on that role.</p><p class="why">AssumeRole gives short-lived credentials. CloudTrail logs each AssumeRole call with the engineer’s identity, and a trust policy that requires a source identity (<code>sts:SourceIdentity</code>) puts the engineer’s name on every S3 call made with the role. Log S3 data events so object reads appear in the trail.</p></div>
   <div class="opt lose"><p class="choice">Run a nightly <code>aws s3 sync</code> job that copies the bucket into the Analytics account with a stored access key.</p><p class="why">It duplicates the data, adds a long-term key, and the copy is stale between runs.</p></div>
-  <div class="opt lose"><p class="choice">Turn off S3 Block Public Access on the bucket and allow reads only from the Analytics account’s NAT gateway IP address.</p><p class="why">Requests from that IP address would be anonymous, so nothing ties an action to an engineer, and the bucket is now partly public.</p></div>
+  <div class="opt lose"><p class="choice">Turn off S3 Block Public Access on the bucket and allow reads only from the Analytics account’s NAT gateway IP address.</p><p class="why">Requests from that IP address would be anonymous, so nothing ties an action to an engineer, and anyone else behind that IP address could read the data too.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html" target="_blank" rel="noopener">IAM tutorial: Delegate access across AWS accounts using IAM roles</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-iam-3" data-task="1.1">
@@ -184,6 +186,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Create an organization trail from the management account, and attach an SCP at the organization root that denies stopping or deleting trails.</p><p class="why">Member accounts can’t change an organization trail, and an SCP limits every account under the root, including new ones. A member-account administrator can’t remove it.</p></div>
   <div class="opt lose"><p class="choice">Attach a permissions boundary to the developer who stopped the trail.</p><p class="why">It fixes one person only. Other administrators and future accounts aren’t covered.</p></div>
   <div class="opt lose"><p class="choice">Turn on AWS Config with a rule that detects when CloudTrail logging stops and sends an Amazon SNS alert.</p><p class="why">Config detects the change after it happens; it doesn’t prevent it. The requirement is that nobody can stop logging.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html" target="_blank" rel="noopener">Creating a trail for an organization</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-iam-4" data-task="1.1">
@@ -203,6 +206,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">Remove the <code>Resource</code> element, because the policy is already attached to the bucket.</p><p class="why">Every bucket policy statement still needs a Resource; removing it causes another error.</p></div>
   <div class="opt lose"><p class="choice">Attach the same statement to an IAM role in the partner’s account instead.</p><p class="why">An identity policy in the partner’s account alone can’t open your bucket. Cross-account access also needs your bucket policy to allow it.</p></div>
   <div class="opt lose"><p class="choice">Change the action to <code>s3:*</code>.</p><p class="why">The action isn’t the problem, and it would grant far more than read access.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html" target="_blank" rel="noopener">AWS JSON policy elements: Principal</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

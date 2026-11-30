@@ -138,10 +138,11 @@ flowchart TD
 
 <div class="case quiz" id="q-networking-advanced-1" data-task="1.2"><div class="q-head"><h3>Question 1 · encrypted link this week, bandwidth later</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
   <p class="stem">A company must connect its datacenter to a VPC within a few days, and the traffic must be encrypted. Next year it will need dedicated, consistent bandwidth. Which approach meets these requirements?</p>
-  <div class="opt win"><p class="choice">Set up AWS Site-to-Site VPN now. Order AWS Direct Connect for next year’s bandwidth, and keep the VPN as a backup path.</p><p class="why">A Site-to-Site VPN uses IPsec over the internet and can be ready in hours. Direct Connect takes weeks to provision, which suits the later need.</p></div>
+  <div class="opt win"><p class="choice">Set up AWS Site-to-Site VPN now. Order AWS Direct Connect for next year’s bandwidth, and keep the VPN as a backup path.</p><p class="why">A Site-to-Site VPN uses IPsec over the internet and can be ready in hours. Direct Connect takes weeks to provision, which suits the later need. It isn’t encrypted by default, so keep a VPN over it (or use MACsec) next year.</p></div>
   <div class="opt lose"><p class="choice">Order AWS Direct Connect now and wait for it to be provisioned.</p><p class="why">Direct Connect usually takes weeks, which misses the deadline, and it isn’t encrypted by default.</p></div>
   <div class="opt lose"><p class="choice">Connect over the public internet and allow the datacenter’s IP range in the security groups.</p><p class="why">Security groups filter traffic but don’t encrypt it.</p></div>
   <div class="opt lose"><p class="choice">Create a VPC peering connection between the VPC and the datacenter network.</p><p class="why">VPC peering connects two VPCs. It can’t connect a VPC to an on-premises network.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/encryption-in-transit.html" target="_blank" rel="noopener">Encryption in AWS Direct Connect</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-networking-advanced-2" data-task="3.4"><div class="q-head"><h3>Question 2 · one Direct Connect link, many VPCs</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
@@ -150,7 +151,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Create a transit virtual interface to a Direct Connect gateway, and associate the gateway with a transit gateway in each Region, with the VPCs attached to those transit gateways.</p><p class="why">One transit virtual interface reaches transit gateways in several Regions through the Direct Connect gateway, and each new VPC only needs a transit gateway attachment.</p></div>
   <div class="opt lose"><p class="choice">Create a public virtual interface and reach the VPCs through their public endpoints.</p><p class="why">A public virtual interface reaches AWS public service endpoints such as S3, not private IP addresses inside VPCs.</p></div>
   <div class="opt lose"><p class="choice">Connect one VPC with a private virtual interface and peer it with every other VPC.</p><p class="why">Peering isn’t transitive, so datacenter traffic can’t pass through one VPC to reach the others.</p></div>
-  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-gateways-intro.html" target="_blank" rel="noopener">Direct Connect gateways</a>.</p></div>
+  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-gateways-intro.html" target="_blank" rel="noopener">Direct Connect gateways</a>. Source: <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-transit-gateways.html" target="_blank" rel="noopener">Direct Connect gateways and Transit Gateway associations</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-networking-advanced-3" data-task="3.4"><div class="q-head"><h3>Question 3 · private access to a SaaS API</h3><a class="q-task" href="../practice/index.html?task=3.4" title="Task 3.4: Determine high-performing and/or scalable network architectures. Open every question for this task.">Task 3.4 · Performance</a></div>
@@ -159,6 +160,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">Attach every customer VPC to a shared transit gateway.</p><p class="why">A transit gateway routes by IP address, so overlapping CIDR blocks still conflict, and customers would gain network paths toward each other.</p></div>
   <div class="opt win"><p class="choice">Create a VPC endpoint service (AWS PrivateLink) for the NLB, and have each customer create an interface VPC endpoint for it.</p><p class="why">PrivateLink puts an endpoint with a local IP address in each customer VPC, exposes only that one service, and works even when CIDR blocks overlap.</p></div>
   <div class="opt lose"><p class="choice">Put the API behind a public ALB and allow only the customers’ NAT gateway IP addresses.</p><p class="why">The traffic still crosses the internet, which breaks the requirement.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/aws-privatelink.html" target="_blank" rel="noopener">AWS PrivateLink (Building a Scalable and Secure Multi-VPC AWS Network Infrastructure whitepaper)</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-networking-advanced-4" data-task="2.2"><div class="q-head"><h3>Question 4 · surviving a Direct Connect location failure</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
@@ -167,6 +169,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">Add a second connection at the same Direct Connect location.</p><p class="why">It survives a device failure, but not the loss of the location.</p></div>
   <div class="opt win"><p class="choice">Add connections at a second Direct Connect location, terminating on separate devices.</p><p class="why">Separate connections at two or more locations is AWS’s maximum-resiliency model: no single device or location failure cuts the link.</p></div>
   <div class="opt lose"><p class="choice">Move to a Direct Connect partner with a better SLA.</p><p class="why">One connection through one partner is still a single point of failure.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/resilency_toolkit.html" target="_blank" rel="noopener">AWS Direct Connect Resiliency Toolkit</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-networking-advanced-5" data-task="4.4"><div class="q-head"><h3>Question 5 · VPN running out of bandwidth</h3><a class="q-task" href="../practice/index.html?task=4.4" title="Task 4.4: Design cost-optimized network architectures. Open every question for this task.">Task 4.4 · Cost</a></div>
@@ -175,6 +178,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">Turn on ECMP on the virtual private gateway.</p><p class="why">Virtual private gateways don’t support ECMP.</p></div>
   <div class="opt lose"><p class="choice">Add more tunnels to the existing VPN connection.</p><p class="why">Every VPN connection has exactly two tunnels. You can’t add more.</p></div>
   <div class="opt lose"><p class="choice">Replace the customer gateway device with a larger model.</p><p class="why">The limit is per tunnel on the AWS side, so a bigger device alone doesn’t raise it.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html" target="_blank" rel="noopener">AWS Site-to-Site VPN quotas</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

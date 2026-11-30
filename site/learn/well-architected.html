@@ -177,6 +177,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Move to the largest memory-optimized instance type so more images are cached in RAM.</p><p class="why">One bigger instance costs more, still lives in one AZ, and doesn’t help users who are far away.</p></div>
   <div class="opt win"><p class="choice">Store the images in S3, serve them through CloudFront with origin access control (OAC), and run any remaining compute across at least two AZs.</p><p class="why">S3 is durable and needs no servers for static files. CloudFront caches near users, which cuts latency and origin load, and two AZs remove the single point of failure.</p></div>
   <div class="opt lose"><p class="choice">Put AWS Global Accelerator in front of the ALB and keep the images on instance store.</p><p class="why">Global Accelerator speeds up the network path but caches nothing, doesn’t lower EC2 cost, and leaves images on volumes that vanish when an instance stops.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html" target="_blank" rel="noopener">Restrict access to an Amazon S3 origin</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-well-architected-2" data-task="4.2"><div class="q-head"><h3>Question 2 · a greener API</h3><a class="q-task" href="../practice/index.html?task=4.2" title="Task 4.2: Design cost-optimized compute solutions. Open every question for this task.">Task 4.2 · Cost</a></div>
@@ -185,6 +186,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Amazon API Gateway in front of AWS Lambda functions with right-sized memory.</p><p class="why">Lambda runs only when requests arrive, scales to zero at night, and AWS patches the runtime. High utilization is the core sustainability practice.</p></div>
   <div class="opt lose"><p class="choice">Keep the EC2 fleet and buy Reserved Instances for it.</p><p class="why">Reserved Instances lower the price, not the energy used: the oversized fleet still idles all night, and patching continues.</p></div>
   <div class="opt lose"><p class="choice">Keep the EC2 Auto Scaling group and add scheduled actions that scale it in at night.</p><p class="why">Better utilization, but the company still patches the web servers, which it wants to stop.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sus-design-principles.html" target="_blank" rel="noopener">Design principles for sustainability in the cloud</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-well-architected-3" data-task="2.2"><div class="q-head"><h3>Question 3 · reliable without gold-plating</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
@@ -193,6 +195,7 @@ flowchart LR
   <div class="opt win"><p class="choice">An ALB and an Auto Scaling group across at least two AZs, with RDS Multi-AZ in the same Region.</p><p class="why">Multi-AZ covers the stated failure (one AZ) inside one Region, without paying for a second Region.</p></div>
   <div class="opt lose"><p class="choice">One large EC2 instance with daily EBS snapshots.</p><p class="why">A single instance goes down with its AZ, and restoring a daily snapshot misses an RPO of minutes.</p></div>
   <div class="opt lose"><p class="choice">Two EC2 instances in the same AZ behind an ALB, with a Single-AZ RDS instance.</p><p class="why">Two instances survive an instance failure, not an AZ failure, and the database is in one AZ too.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html" target="_blank" rel="noopener">Multi-AZ DB instance deployments for Amazon RDS</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

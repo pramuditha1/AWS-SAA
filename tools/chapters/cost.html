@@ -116,6 +116,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Compute Savings Plans.</p><p class="why">Compute Savings Plans apply automatically across instance families, sizes, Regions, Fargate, and Lambda in exchange for a 1-year or 3-year spend commitment.</p></div>
   <div class="opt lose"><p class="choice">EC2 Instance Savings Plans.</p><p class="why">They discount a little more, but they’re locked to one instance family in one Region and don’t cover Fargate or Lambda.</p></div>
   <div class="opt lose"><p class="choice">Spot Instances for all of the compute.</p><p class="why">Spot capacity can be reclaimed at any time, and it doesn’t apply to Lambda. Steady production work needs capacity that stays.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html" target="_blank" rel="noopener">Savings Plans types</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-cost-2" data-task="4.2">
@@ -125,6 +126,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">Dedicated Hosts sized for the workers.</p><p class="why">Dedicated Hosts cost more. They’re for licensing and compliance needs.</p></div>
   <div class="opt lose"><p class="choice">On-Demand Instances sized for the peak, without Auto Scaling.</p><p class="why">Paying for peak capacity all the time is the opposite of cost-optimized.</p></div>
   <div class="opt lose"><p class="choice">3-year Standard Reserved Instances for the peak number of workers.</p><p class="why">The load is variable and interruptible, so reserving peak capacity for three years wastes money whenever the queue is short.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html" target="_blank" rel="noopener">Best practices for Amazon EC2 Spot</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-cost-3" data-task="4.1">
@@ -134,6 +136,7 @@ flowchart TD
   <div class="opt win"><p class="choice">An S3 Lifecycle rule that moves objects to S3 Glacier Deep Archive after 90 days and expires them after seven years.</p><p class="why">Deep Archive is the cheapest S3 storage class, and its standard (about 12 hours) and bulk (about 48 hours) retrievals fit the allowed wait.</p></div>
   <div class="opt lose"><p class="choice">An S3 Lifecycle rule that moves objects to S3 Glacier Instant Retrieval after 90 days.</p><p class="why">It works, with millisecond reads, but it costs several times more per GB than Deep Archive, and fast retrieval isn’t needed.</p></div>
   <div class="opt lose"><p class="choice">An S3 Lifecycle rule that deletes objects after 91 days.</p><p class="why">Deleting the data breaks the seven-year retention requirement.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/restoring-objects-retrieval-options.html" target="_blank" rel="noopener">Understanding archive retrieval options</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-cost-4" data-task="4.2">
@@ -143,6 +146,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Activate <code>Project</code> as a cost allocation tag in the management account, group costs by it in Cost Explorer, and create AWS Budgets with forecast alerts filtered by each project’s tag.</p><p class="why">Activated cost allocation tags show up in Cost Explorer and Budgets across all accounts under consolidated billing, and Budgets can alert on forecast spend.</p></div>
   <div class="opt lose"><p class="choice">Use the AWS Trusted Advisor cost optimization checks.</p><p class="why">Trusted Advisor suggests savings such as idle resources. It doesn’t report or alert per project.</p></div>
   <div class="opt lose"><p class="choice">Create Amazon CloudWatch billing alarms in each account.</p><p class="why">Billing alarms watch estimated charges, not tag-based project costs, and you’d manage them in every account.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html" target="_blank" rel="noopener">Organizing and tracking costs using AWS cost allocation tags</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

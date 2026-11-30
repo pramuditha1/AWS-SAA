@@ -226,7 +226,7 @@ flowchart LR
   ec2 --> outbound[Resolver_outbound]
   outbound --> win[Windows_DNS]
 </div>
-<p>Start from <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html" target="_blank" rel="noopener">What is Route 53 Resolver?</a></p>
+<p>Start from <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html" target="_blank" rel="noopener">What is Route 53 VPC Resolver?</a> AWS renamed Route 53 Resolver to <strong>Route 53 VPC Resolver</strong> when it added Route 53 Global Resolver; exam questions use the older name.</p>
 
 <h2 id="practice">Practice questions</h2>
 <p class="quiz-intro">Exam-style questions for this page. Pick an answer to see why every option is right or wrong; the options shuffle each time. Each question shows the exam-guide task it tests. Drill all of them on the <a href="../practice/index.html">practice page</a>.</p>
@@ -238,7 +238,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Create a CloudFront distribution with the S3 origin and an ACM certificate from us-east-1 for both names. Create alias A and AAAA records for both names that point to the distribution.</p><p class="why">Alias records work at the apex, are free to query for AWS targets, and follow CloudFront’s changing IP addresses. CloudFront only uses ACM certificates from us-east-1.</p></div>
   <div class="opt lose"><p class="choice">Create a CloudFront distribution, look up its edge IP addresses, and create A records for both names that list those addresses.</p><p class="why">CloudFront’s IP addresses change and differ by location. Hard-coded A records break, and users skip their nearest edge.</p></div>
   <div class="opt lose"><p class="choice">Create alias records for both names that point to the S3 static website endpoint, without CloudFront.</p><p class="why">An alias to an S3 website endpoint is allowed at the apex, but S3 website endpoints don’t support HTTPS and nothing is cached at the edge.</p></div>
-  <div class="q-note"><p>Alias exists so that apex names can point at AWS resources. See <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html" target="_blank" rel="noopener">Choosing between alias and non-alias records</a>.</p></div>
+  <div class="q-note"><p>Alias exists so that apex names can point at AWS resources. See <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html" target="_blank" rel="noopener">Choosing between alias and non-alias records</a>. Source: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-to-cloudfront-distribution.html" target="_blank" rel="noopener">Routing traffic to an Amazon CloudFront distribution by using your domain name</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-route53-2" data-task="2.2">
@@ -248,6 +248,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Geolocation routing that sends users in Asia to Tokyo and users in Europe to Ireland.</p><p class="why">Geolocation routes by where the user is, not by measured latency, and users outside the mapped locations get no answer unless there’s a default record. It’s for residency or localization rules.</p></div>
   <div class="opt win"><p class="choice">Latency-based routing, with one alias record per Region that points to that Region’s ALB and has Evaluate target health turned on.</p><p class="why">Latency records answer with the Region that has the lowest measured latency for the user. Evaluate target health stops returning a Region whose ALB has no healthy targets.</p></div>
   <div class="opt lose"><p class="choice">Multivalue answer routing, with one health-checked record for each Region.</p><p class="why">Multivalue answer returns up to eight healthy records at random, so users aren’t steered to the faster Region.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html" target="_blank" rel="noopener">Latency-based routing</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-route53-3" data-task="3.4">
@@ -257,7 +258,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Maintain the hosts file on every on-premises server and every EC2 instance.</p><p class="why">Hand-edited hosts files don’t scale, drift out of date, and break when the ALB’s IP addresses change.</p></div>
   <div class="opt win"><p class="choice">A private hosted zone associated with the VPC, a Route 53 Resolver inbound endpoint for queries from on premises, and an outbound endpoint with a forwarding rule for <code>corp.example</code>.</p><p class="why">The private hosted zone answers inside the VPC. The inbound endpoint gives on-premises DNS an address in the VPC to forward to. The outbound endpoint and rule send <code>corp.example</code> queries to the datacenter.</p></div>
   <div class="opt lose"><p class="choice">A private hosted zone associated with the VPC, with on-premises DNS servers forwarding queries to the VPC’s .2 resolver address over Direct Connect.</p><p class="why">The VPC’s built-in resolver only answers queries from inside the VPC, so on-premises servers need an inbound endpoint. Nothing here lets EC2 resolve <code>corp.example</code> either.</p></div>
-  <div class="q-note"><p>See <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html" target="_blank" rel="noopener">What is Route 53 Resolver?</a></p></div>
+  <div class="q-note"><p>Route 53 Resolver is now called Route 53 VPC Resolver. See <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html" target="_blank" rel="noopener">What is Route 53 VPC Resolver?</a> Source: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-overview-DSN-queries-to-vpc.html" target="_blank" rel="noopener">Resolving DNS queries between VPCs and your network</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-route53-4" data-task="3.4">
@@ -267,7 +268,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">An A record for <code>example.com</code> with the ALB’s current IP addresses, a CNAME for <code>db.example.com</code> to the RDS endpoint, an MX record, and a TXT record.</p><p class="why">An ALB’s IP addresses change over time, so a hard-coded A record eventually sends users nowhere.</p></div>
   <div class="opt win"><p class="choice">An alias A record for <code>example.com</code> to the ALB, a CNAME for <code>db.example.com</code> to the RDS endpoint, an MX record for the mail servers, and a TXT record for the ownership check.</p><p class="why">Alias covers the apex and follows the ALB’s addresses. A CNAME on a subdomain suits the RDS endpoint name. Mail needs MX, and ownership proofs are TXT records.</p></div>
   <div class="opt lose"><p class="choice">Alias records for every name, including the mail and ownership-check records.</p><p class="why">Alias records only point at AWS resources or other records in the same zone. Mail servers and verification strings are values you type into MX and TXT records.</p></div>
-  <div class="q-note"><p>Match each name to its target: an AWS resource at the apex is an alias, a hostname on a subdomain is a CNAME, mail is MX, and proof of ownership is TXT. Source: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html" target="_blank" rel="noopener">Supported DNS record types</a>.</p></div>
+  <div class="q-note"><p>Match each name to its target: an AWS resource at the apex is an alias, a hostname on a subdomain is a CNAME, mail is MX, and proof of ownership is TXT. Source: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html" target="_blank" rel="noopener">Supported DNS record types</a>. Source: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html" target="_blank" rel="noopener">Choosing between alias and non-alias records</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-route53-5" data-task="2.2">
@@ -277,6 +278,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Route 53 failover records, with green as the secondary.</p><p class="why">Failover sends all traffic to one record at a time, so it can’t send a small share to green.</p></div>
   <div class="opt lose"><p class="choice">Update the blue stack in place with CloudFormation and roll back the stack if the update fails.</p><p class="why">That changes production in place, which isn’t immutable, and every user gets the new version at once.</p></div>
   <div class="opt lose"><p class="choice">Route 53 latency-based routing between blue and green.</p><p class="why">Latency routing chooses by network latency to a Region, not by a percentage you control.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html" target="_blank" rel="noopener">Weighted routing</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>
@@ -300,7 +302,7 @@ flowchart LR
   <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html" target="_blank" rel="noopener">Alias vs non-alias records</a></li>
   <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html" target="_blank" rel="noopener">Choosing a routing policy</a></li>
   <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html" target="_blank" rel="noopener">DNS failover</a></li>
-  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html" target="_blank" rel="noopener">Route 53 Resolver</a></li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html" target="_blank" rel="noopener">Route 53 VPC Resolver (formerly Route 53 Resolver)</a></li>
 </ul>
 <h2>Related pages</h2>
 <div class="related">

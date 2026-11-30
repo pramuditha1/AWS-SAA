@@ -180,6 +180,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Create a customer managed KMS key and use envelope encryption: call <code>GenerateDataKey</code>, encrypt locally with the data key, and store the encrypted data key with the object (or use SSE-KMS with that key).</p><p class="why">The KMS key only wraps small data keys, CloudTrail logs every <code>GenerateDataKey</code> and <code>Decrypt</code> call, and disabling the key blocks every future decryption.</p></div>
   <div class="opt lose"><p class="choice">Use SSE-S3 and disable the S3 managed key when access must be revoked.</p><p class="why">S3 manages SSE-S3 keys for you. You can’t audit their use per request or disable them.</p></div>
   <div class="opt lose"><p class="choice">Use SSE-KMS with the AWS managed key <code>aws/s3</code> and disable it when access must be revoked.</p><p class="why">AWS managed keys are logged in CloudTrail, but you can’t disable them or edit their key policy, so you can’t revoke access with them.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html" target="_blank" rel="noopener">Generate data keys</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-security-2" data-task="1.2"><div class="q-head"><h3>Question 2 · SQL injection and a DDoS flood</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
@@ -197,6 +198,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Store the password in AWS Secrets Manager with managed rotation every 30 days, and have the application read the secret at runtime.</p><p class="why">Secrets Manager encrypts secrets with KMS and rotates Aurora credentials on a schedule without custom code.</p></div>
   <div class="opt lose"><p class="choice">Turn on Amazon GuardDuty so that compromised credentials are rotated automatically.</p><p class="why">GuardDuty detects threats and reports findings. It doesn’t store or rotate passwords.</p></div>
   <div class="opt lose"><p class="choice">Store the password in an encrypted S3 object and have an Amazon EventBridge schedule run a Lambda function that changes it every 30 days.</p><p class="why">It works, but you write and run the rotation code yourself. Secrets Manager does this as a managed feature.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_managed.html" target="_blank" rel="noopener">Managed rotation for AWS Secrets Manager secrets</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-security-4" data-task="1.3"><div class="q-head"><h3>Question 4 · yearly key rotation</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
@@ -214,6 +216,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">Add <code>kms:Decrypt</code> to the role’s IAM policy in Account B only.</p><p class="why">Without a key policy that allows Account B, KMS refuses the request whatever Account B’s IAM policy says.</p></div>
   <div class="opt lose"><p class="choice">Add <code>kms:Decrypt</code> to the S3 bucket policy.</p><p class="why">A bucket policy controls S3 actions. Permission to use the key comes from the key policy and IAM.</p></div>
   <div class="opt lose"><p class="choice">Re-encrypt the objects with the AWS managed key <code>aws/s3</code> so that Account B can use it.</p><p class="why">You can’t edit the key policy of an AWS managed key, so it can’t be shared with another account.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html" target="_blank" rel="noopener">Allowing users in other accounts to use a KMS key</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-security-6" data-task="1.3"><div class="q-head"><h3>Question 6 · finding personal data in S3</h3><a class="q-task" href="../practice/index.html?task=1.3" title="Task 1.3: Determine appropriate data security controls. Open every question for this task.">Task 1.3 · Secure</a></div>
@@ -222,6 +225,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Amazon Macie.</p><p class="why">Macie uses managed data identifiers and machine learning to discover sensitive data such as PII in S3, and it can run automated discovery continuously.</p></div>
   <div class="opt lose"><p class="choice">Amazon Inspector.</p><p class="why">Inspector scans EC2 instances, container images, and Lambda functions for vulnerabilities, not S3 data.</p></div>
   <div class="opt lose"><p class="choice">S3 Storage Lens.</p><p class="why">Storage Lens reports usage and activity metrics. It doesn’t look inside objects.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html" target="_blank" rel="noopener">What is Amazon Macie?</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-security-7" data-task="1.2"><div class="q-head"><h3>Question 7 · crypto mining versus missing patches</h3><a class="q-task" href="../practice/index.html?task=1.2" title="Task 1.2: Design secure workloads and applications. Open every question for this task.">Task 1.2 · Secure</a></div>
@@ -230,6 +234,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">Amazon Inspector for the threat alerts, and Amazon GuardDuty for the vulnerability list.</p><p class="why">This swaps the jobs.</p></div>
   <div class="opt lose"><p class="choice">Amazon Macie for both.</p><p class="why">Macie finds sensitive data in S3. It doesn’t detect threats or scan for CVEs.</p></div>
   <div class="opt lose"><p class="choice">AWS Security Hub alone for both.</p><p class="why">Security Hub gathers and prioritizes findings from services such as GuardDuty and Inspector, but it needs those services to produce them.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html" target="_blank" rel="noopener">What is Amazon GuardDuty?</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

@@ -220,7 +220,7 @@ window.SAA_CATALOG = [
     "category": "Serverless",
     "priority": "must",
     "href": "learn/lambda.html",
-    "blurb": "Event-driven compute, 15 minute max.",
+    "blurb": "Event-driven compute; 30-minute max (15 in older questions).",
     "aliases": "function"
   },
   {
@@ -724,7 +724,7 @@ window.SAA_CATALOG = [
     "category": "Migration and Transfer",
     "priority": "should",
     "href": "learn/migration.html",
-    "blurb": "Lift and shift servers (MGN).",
+    "blurb": "Lift and shift servers (MGN, renamed AWS Transform MGN in 2026).",
     "aliases": "mgn"
   },
   {

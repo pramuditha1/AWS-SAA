@@ -102,6 +102,7 @@ flowchart TD
   <div class="opt win"><p class="choice">Turn on AWS Config with the managed <code>restricted-ssh</code> rule, and send compliance changes to Amazon SNS through Amazon EventBridge.</p><p class="why">Config records each security group’s current configuration, the managed rule marks open SSH as noncompliant, and EventBridge can alert on every compliance change.</p></div>
   <div class="opt lose"><p class="choice">Turn on Amazon GuardDuty.</p><p class="why">GuardDuty looks for threats in logs. It doesn’t check security group rules against a policy.</p></div>
   <div class="opt lose"><p class="choice">Write an SCP that denies opening port 22.</p><p class="why">An SCP can’t see the port or CIDR inside a rule, and it wouldn’t list the groups that already exist.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/config/latest/developerguide/restricted-ssh.html" target="_blank" rel="noopener">restricted-ssh</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-governance-3" data-task="1.2">
@@ -111,6 +112,7 @@ flowchart TD
   <div class="opt win"><p class="choice">AWS Systems Manager Session Manager, with an instance profile that allows Systems Manager, and session logs sent to CloudWatch Logs or S3.</p><p class="why">Session Manager needs no inbound ports or SSH keys, IAM controls who can connect, CloudTrail records each session start, and session logs keep the commands. Private instances reach Systems Manager through interface VPC endpoints or a NAT gateway.</p></div>
   <div class="opt lose"><p class="choice">EC2 Instance Connect, with a public IP address on each instance.</p><p class="why">Standard Instance Connect still needs SSH open to each instance’s public address.</p></div>
   <div class="opt lose"><p class="choice">One shared SSH key stored in an S3 bucket, with port 22 open to the VPC CIDR range.</p><p class="why">A shared key hides who did what, and operators would still need a network path into the VPC, such as a bastion or VPN.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html" target="_blank" rel="noopener">AWS Systems Manager Session Manager</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-governance-4" data-task="1.1">
@@ -120,6 +122,7 @@ flowchart TD
   <div class="opt lose"><p class="choice">Turn on AWS Trusted Advisor checks in every account.</p><p class="why">Trusted Advisor gives best-practice recommendations. You can’t deploy your own rules or remediations with it.</p></div>
   <div class="opt lose"><p class="choice">Create an organization trail in AWS CloudTrail.</p><p class="why">CloudTrail records API calls. It doesn’t evaluate resources against rules.</p></div>
   <div class="opt lose"><p class="choice">Deploy a Lambda function to each account that checks resources every hour.</p><p class="why">It works, but it’s custom code to build and maintain in 60 accounts.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/config/latest/developerguide/conformance-pack-organization-apis.html" target="_blank" rel="noopener">Managing Conformance Packs for AWS Config Across all Accounts in Your Organization</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

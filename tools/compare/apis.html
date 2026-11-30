@@ -113,6 +113,7 @@ sequenceDiagram
   <div class="opt win"><p class="choice">An API Gateway WebSocket API with Lambda, storing connection IDs in DynamoDB and pushing messages through the <code>@connections</code> API.</p><p class="why">Chat needs the server to push, and the WebSocket API holds the connections so Lambda stays stateless.</p></div>
   <div class="opt lose"><p class="choice">Amazon SNS text messages to each participant.</p><p class="why">SMS isn’t an in-app chat channel.</p></div>
   <div class="opt lose"><p class="choice">Browsers reading Kinesis Data Streams directly.</p><p class="why">Browsers don’t consume Kinesis shards, and the stream would need a reader in between.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-how-to-call-websocket-api-connections.html" target="_blank" rel="noopener">Use @connections commands in your backend service</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-apis-2" data-task="2.1">
@@ -122,6 +123,7 @@ sequenceDiagram
   <div class="opt lose"><p class="choice">An AWS AppSync subscription that the partner connects to.</p><p class="why">The partner would have to hold a connection open, which it didn’t offer.</p></div>
   <div class="opt win"><p class="choice">An EventBridge rule that targets an API destination with an API key connection, a 10 per second invocation rate limit, a retry policy, and a dead-letter queue.</p><p class="why">API destinations call external HTTPS endpoints with built-in authentication, rate limiting, and retries.</p></div>
   <div class="opt lose"><p class="choice">A scheduled Lambda function that batches orders every hour and emails a CSV file.</p><p class="why">It breaks the per-event delivery the partner expects.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html" target="_blank" rel="noopener">API destinations as targets in Amazon EventBridge</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-apis-3" data-task="2.1">
@@ -131,6 +133,7 @@ sequenceDiagram
   <div class="opt win"><p class="choice">Store sessions in Amazon ElastiCache (Redis OSS or Valkey) or DynamoDB, so the web tier becomes stateless.</p><p class="why">With sessions in a shared store, any instance can serve any user, so instances can come and go freely.</p></div>
   <div class="opt lose"><p class="choice">Use larger instances so that fewer are needed.</p><p class="why">Fewer instances still lose their sessions when they’re removed.</p></div>
   <div class="opt lose"><p class="choice">Save sessions on each instance’s EBS volume.</p><p class="why">An EBS volume belongs to one instance, so it has the same problem.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_stateless.html" target="_blank" rel="noopener">REL05-BP06 Make systems stateless where possible</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points</h2>

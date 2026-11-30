@@ -162,6 +162,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Add the customers to IAM Identity Center and assign one shared permission set.</p><p class="why">Identity Center is for employees signing in to AWS accounts and business apps, not for an app’s customers.</p></div>
   <div class="opt win"><p class="choice">Use an Amazon Cognito user pool with Google as an identity provider, plus an identity pool that exchanges the sign-in token for temporary credentials. The IAM role allows <code>s3:PutObject</code> only on <code>…/${cognito-identity.amazonaws.com:sub}/*</code>.</p><p class="why">The user pool handles sign-up and Google sign-in, the identity pool hands out short-lived credentials, and the policy variable limits each user to their own prefix.</p></div>
   <div class="opt lose"><p class="choice">Use an Amazon Cognito user pool with Google as an identity provider, and have the app send the user pool’s ID token with each S3 upload.</p><p class="why">S3 doesn’t accept Cognito tokens. A user pool signs people in to your app; an identity pool is needed to turn that token into AWS credentials.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html" target="_blank" rel="noopener">IAM roles</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-identity-federation-2" data-task="1.1">
@@ -171,6 +172,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Enable IAM Identity Center, connect Okta as an external identity provider, create PowerUser and ReadOnly permission sets, and assign Okta groups to the accounts.</p><p class="why">Identity Center is the workforce single sign-on service for many accounts. Permission sets become roles in each account, and MFA stays in Okta.</p></div>
   <div class="opt lose"><p class="choice">Create a SAML identity provider and IAM roles in each of the 30 accounts, and add each role to Okta as an app.</p><p class="why">This works, but you’d build and maintain identity providers and roles in 30 accounts by hand. Identity Center does the same job centrally.</p></div>
   <div class="opt lose"><p class="choice">Deploy AD Connector in each account and store an access key for each developer in AWS Secrets Manager.</p><p class="why">AD Connector proxies to an on-premises Active Directory, not to Okta, and stored access keys are the long-term credentials the company wants to avoid.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/gs-okta.html" target="_blank" rel="noopener">Configure SAML and SCIM with Okta and IAM Identity Center</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-identity-federation-3" data-task="1.1">
@@ -180,7 +182,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Deploy AWS Managed Microsoft AD, migrate all users to it, and join the instances to the new domain.</p><p class="why">That creates the second writable directory the company doesn’t want, plus a migration nobody asked for.</p></div>
   <div class="opt win"><p class="choice">Deploy AD Connector and use it to join the instances to the on-premises domain.</p><p class="why">AD Connector is a proxy: domain-join and sign-in requests travel over the VPN to the existing AD, and no directory data is stored in AWS.</p></div>
   <div class="opt lose"><p class="choice">Use IAM Identity Center with the on-premises AD as its identity source, and join the instances through Identity Center.</p><p class="why">Identity Center gives people single sign-on to AWS accounts and apps. It doesn’t domain-join Windows servers or apply Group Policy.</p></div>
-  <div class="q-note"><p>If the stem added FSx for Windows File Server, AD Connector would be wrong for it: FSx joins AWS Managed Microsoft AD or the self-managed AD directly.</p></div>
+  <div class="q-note"><p>If the stem added FSx for Windows File Server, AD Connector would be wrong for it: FSx joins AWS Managed Microsoft AD or the self-managed AD directly. Source: <a href="https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html" target="_blank" rel="noopener">AD Connector</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

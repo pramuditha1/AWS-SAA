@@ -161,6 +161,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Stop the instance, detach the volume, turn on encryption for the volume, and reattach it.</p><p class="why">EBS has no setting that encrypts an existing volume in place.</p></div>
   <div class="opt win"><p class="choice">Create a snapshot, copy it with encryption under the customer managed key, create a new volume from the copy in eu-west-1a, and swap it in during the outage.</p><p class="why">This is the documented path. Copying a snapshot with encryption produces an encrypted snapshot, and every volume created from it is encrypted.</p></div>
   <div class="opt lose"><p class="choice">Move the database data directory to an encrypted Amazon EFS file system.</p><p class="why">That redesigns the storage instead of encrypting the volume, and a shared network file system is a poor fit for one database’s data files.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/ebs/latest/userguide/encryption-examples.html" target="_blank" rel="noopener">Amazon EBS encryption examples</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-storage-3" data-task="3.5">
@@ -170,6 +171,7 @@ flowchart LR
   <div class="opt lose"><p class="choice">Run AWS DataSync once to copy the data to S3, then have engineers mount the bucket with a FUSE client.</p><p class="why">A single copy misses later changes, and a FUSE mount over S3 isn’t a supported replacement for an NFS file server.</p></div>
   <div class="opt win"><p class="choice">Use AWS DataSync to copy the existing files to S3, and deploy Amazon S3 File Gateway so engineers mount an NFS share whose files are stored as S3 objects.</p><p class="why">DataSync moves the data over the network with integrity checks. File Gateway keeps an NFS share for engineers, backed by S3, so the old server can retire before the lease ends.</p></div>
   <div class="opt lose"><p class="choice">Deploy Volume Gateway in cached mode and connect the Linux workstations over iSCSI.</p><p class="why">Volume Gateway presents block volumes, not an NFS share, and the data isn’t stored as S3 objects that ML tools can read.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html" target="_blank" rel="noopener">What is Amazon S3 File Gateway</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-storage-4" data-task="3.1">
@@ -189,6 +191,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Amazon FSx for Lustre linked to the S3 bucket.</p><p class="why">Lustre is a parallel file system built for HPC. Linked to S3, it loads objects as files when they’re first read and can export results back to the bucket.</p></div>
   <div class="opt lose"><p class="choice">One io2 EBS volume with Multi-Attach shared by all the instances.</p><p class="why">Multi-Attach supports at most 16 instances in one AZ and needs a cluster-aware file system.</p></div>
   <div class="opt lose"><p class="choice">Amazon FSx for Windows File Server.</p><p class="why">It serves Windows SMB shares, not a parallel file system for HPC on Linux.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/fsx/latest/LustreGuide/create-dra-linked-data-repo.html" target="_blank" rel="noopener">Linking your file system to an Amazon S3 bucket</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

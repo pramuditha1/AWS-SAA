@@ -84,7 +84,7 @@ flowchart LR
 </div>
 
 <h2>Capacity: on-demand vs provisioned</h2>
-<p><strong>On-demand</strong> bills per request. Traffic can spike without you pre-setting RCU/WCU. Use it when load is unknown, spiky, or “new product — we will not tune capacity.”</p>
+<p><strong>On-demand</strong> bills per request. Traffic can spike without you pre-setting RCU/WCU. Use it when load is unknown, spiky, or “new product — we will not tune capacity.” One catch from the docs: on-demand instantly serves up to <strong>double the previous peak</strong>; for a known huge launch, pre-warm the table (warm throughput) so the first spike isn’t throttled.</p>
 <p><strong>Provisioned</strong> asks you for read capacity units (RCU) and write capacity units (WCU), often with auto scaling. One RCU ≈ one strongly consistent 4 KB read per second (or two eventually consistent). One WCU ≈ one 1 KB write per second. Use provisioned when traffic is steady and you can predict (or discount) capacity.</p>
 <p>On-demand is a <strong>billing mode</strong>, not a slower engine. Do not pick provisioned “for performance” when the stem is about unpredictable load.</p>
 
@@ -120,7 +120,7 @@ flowchart TD
 
 <h2>API Gateway in one page (when DynamoDB is the backend)</h2>
 <p>API Gateway is the managed HTTPS front door. A client hits a stage URL → auth → integration (often Lambda → DynamoDB, or a direct AWS service proxy).</p>
-<p><strong>Timeout wall:</strong> the default <strong>integration timeout is 29 seconds</strong> (HTTP APIs stop at 30 seconds). Even if Lambda can run 15 minutes, a synchronous API Gateway call fails long before that. Since June 2024 you can ask for a longer timeout on Regional and private REST APIs, but that trades away throttle capacity and still holds a client waiting. The exam answer for minutes-long work is unchanged: return <strong>202</strong> and finish via SQS or Step Functions.</p>
+<p><strong>Timeout wall:</strong> the default <strong>integration timeout is 29 seconds</strong> (HTTP APIs stop at 30 seconds). Even if Lambda can run 30 minutes, a synchronous API Gateway call fails long before that. Since June 2024 you can ask for a longer timeout on Regional and private REST APIs, but that trades away throttle capacity and still holds a client waiting. The exam answer for minutes-long work is unchanged: return <strong>202</strong> and finish via SQS or Step Functions.</p>
 <div class="table-wrap"><table>
   <thead><tr><th></th><th>REST API</th><th>HTTP API</th></tr></thead>
   <tbody>
@@ -195,8 +195,9 @@ flowchart LR
   <p class="stem">A mobile game stores player inventories in DynamoDB. Traffic is quiet at night and can jump 100 times at a launch. Leaderboards query players by score, and opening an inventory must always show the latest data. A few catalog items are read constantly and need microsecond reads. The design must need little operational effort. Which design meets these requirements?</p>
   <div class="opt lose"><p class="choice">Provisioned capacity sized for the launch peak, a local secondary index on score added after launch, and self-managed Memcached on EC2.</p><p class="why">An LSI can only be created with the table, peak-sized capacity wastes money at night, and self-managed Memcached adds operational work.</p></div>
   <div class="opt lose"><p class="choice">On-demand capacity, a global secondary index on score, and strongly consistent reads from that GSI for both inventories and leaderboards.</p><p class="why">Global secondary indexes only support eventually consistent reads, so inventories couldn’t be guaranteed fresh.</p></div>
-  <div class="opt win"><p class="choice">On-demand capacity with <code>playerId</code> as the partition key, strongly consistent reads on the base table for inventories, a global secondary index on score for leaderboards, and DAX for the catalog items.</p><p class="why">On-demand absorbs the spikes, base-table reads can be strongly consistent, a GSI serves the new access pattern, and DAX gives microsecond reads of hot keys.</p></div>
+  <div class="opt win"><p class="choice">On-demand capacity with <code>playerId</code> as the partition key, strongly consistent reads on the base table for inventories, a global secondary index on score for leaderboards, and DAX for the catalog items.</p><p class="why">On-demand absorbs the spikes, base-table reads can be strongly consistent, a GSI serves the new access pattern, and DAX gives microsecond reads of hot keys. On-demand instantly handles only double the previous peak, so pre-warm the table before a big launch.</p></div>
   <div class="opt lose"><p class="choice">Amazon RDS Multi-AZ, with inventories cached in CloudFront for 24 hours.</p><p class="why">A relational database must be sized for 100-times spikes, and day-old cached inventories break the freshness rule.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/on-demand-capacity-mode.html" target="_blank" rel="noopener">DynamoDB on-demand capacity mode</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-dynamodb-2" data-task="2.2"><div class="q-head"><h3>Question 2 · writes in two Regions</h3><a class="q-task" href="../practice/index.html?task=2.2" title="Task 2.2: Design highly available and/or fault-tolerant architectures. Open every question for this task.">Task 2.2 · Resilient</a></div>
@@ -213,7 +214,8 @@ flowchart LR
   <div class="opt lose"><p class="choice">An API Gateway HTTP API with a JWT authorizer, a 10-minute integration timeout, and usage plans on the HTTP API.</p><p class="why">HTTP APIs have no usage plans or API keys, and their integration timeout can’t exceed 30 seconds.</p></div>
   <div class="opt lose"><p class="choice">An Application Load Balancer in front of Lambda, with an IAM user access key for each partner.</p><p class="why">An ALB has no per-partner quotas, and long-term IAM keys for every partner are hard to manage and rotate safely.</p></div>
   <div class="opt win"><p class="choice">An API Gateway REST API with a Cognito authorizer, API keys, and usage plans. A Lambda function starts the job asynchronously and returns HTTP 202, and partners poll for status or receive a callback.</p><p class="why">REST APIs support usage plans for per-partner quotas, and returning 202 while the job runs elsewhere (Step Functions or SQS) avoids holding a request open for minutes.</p></div>
-  <div class="opt lose"><p class="choice">An API Gateway WebSocket API that keeps the connection open while one Lambda function processes the video synchronously.</p><p class="why">A WebSocket integration still times out after 29 seconds, and WebSocket APIs don’t provide per-partner daily quotas.</p></div>
+  <div class="opt lose"><p class="choice">An API Gateway WebSocket API that keeps the connection open while one Lambda function processes the video synchronously.</p><p class="why">A WebSocket integration still times out after 29 seconds, so one synchronous call can’t run a job of several minutes.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html" target="_blank" rel="noopener">Choose between REST APIs and HTTP APIs</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-dynamodb-4" data-task="4.3"><div class="q-head"><h3>Question 4 · a steady table on on-demand</h3><a class="q-task" href="../practice/index.html?task=4.3" title="Task 4.3: Design cost-optimized database solutions. Open every question for this task.">Task 4.3 · Cost</a></div>
@@ -222,6 +224,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Switch to provisioned capacity with auto scaling, and buy reserved capacity for the steady baseline.</p><p class="why">Provisioned capacity costs less per unit for predictable traffic, auto scaling follows the daily rise, and reserved capacity discounts the baseline further.</p></div>
   <div class="opt lose"><p class="choice">Switch to provisioned capacity fixed at the day’s lowest level, without auto scaling.</p><p class="why">Requests above that fixed capacity would be throttled during business hours.</p></div>
   <div class="opt lose"><p class="choice">Move the table to Amazon RDS.</p><p class="why">Changing database type is a large migration and doesn’t lower cost by itself.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/provisioned-capacity-mode.html" target="_blank" rel="noopener">DynamoDB provisioned capacity mode</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

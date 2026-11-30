@@ -16,7 +16,7 @@
 
 | Limit | Value |
 |-------|-------|
-| **Timeout** | 15 minutes (max) |
+| **Timeout** | 30 minutes max since Nov 19, 2026 (was 15 minutes; older exam questions use 15) |
 | **Memory** | 128 MB - 10,240 MB (10 GB) |
 | **vCPUs** | Scales with memory (1 vCPU at 1769 MB) |
 | **Deployment package** | 50 MB (zip), 250 MB (unzipped) |
@@ -155,7 +155,7 @@ Concurrency = requests per second × average duration (seconds)
 2. **Reuse connections** (initialize SDK clients outside handler)
 3. **Use environment variables** for configuration
 4. **Use Layers** for shared dependencies
-5. **Set appropriate timeout** (don't use max 15 min if 10 sec is enough)
+5. **Set appropriate timeout** (don't use the maximum if 10 sec is enough)
 6. **Set appropriate memory** (more memory = more CPU = faster, may cost less)
 7. **Use /tmp** for temporary file processing (512 MB - 10 GB)
 8. **Use Provisioned Concurrency** for latency-sensitive workloads

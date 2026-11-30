@@ -19,7 +19,7 @@
     </div>
     <div class="w-card">
       <h3>Which pieces matter</h3>
-      <p>OS / SSH / GPU needs · Lambda 15-minute wall · ECS vs EKS · Fargate launch type · Batch for queued jobs · Beanstalk for “upload code” · On-Demand / Savings Plan / RI / Spot. Those ideas cover almost every compute stem.</p>
+      <p>OS / SSH / GPU needs · Lambda time wall (30 min, 15 in older questions) · ECS vs EKS · Fargate launch type · Batch for queued jobs · Beanstalk for “upload code” · On-Demand / Savings Plan / RI / Spot. Those ideas cover almost every compute stem.</p>
     </div>
   </div>
 </div>
@@ -28,7 +28,7 @@
 
 <div class="core-box">
   <h3>Kill illegal answers first</h3>
-  <p>Longer than <strong>15 minutes</strong> → not Lambda (unless the stem invites Step Functions + more Lambdas). Need Kubernetes API / Helm / existing operators → <strong>EKS</strong>, not ECS. Containers + least ops + no k8s → <strong>ECS on Fargate</strong>. Need SSH, a custom kernel, a vendor installer, or a GPU shape Lambda does not offer → <strong>EC2</strong> (or Batch on EC2/Spot).</p>
+  <p>Longer than Lambda’s limit — <strong>30 minutes</strong> since November 2026, <strong>15 minutes</strong> in older questions → not Lambda (unless the stem invites Step Functions + more Lambdas). Need Kubernetes API / Helm / existing operators → <strong>EKS</strong>, not ECS. Containers + least ops + no k8s → <strong>ECS on Fargate</strong>. Need SSH, a custom kernel, a vendor installer, or a GPU shape Lambda does not offer → <strong>EC2</strong> (or Batch on EC2/Spot).</p>
 </div>
 
 <p><strong>Idle cost next.</strong> Always-on EC2 or an ECS service with <code>desiredCount &gt; 0</code> costs money at night. Lambda scales to zero. Fargate also can scale in — but a service kept at three tasks is not “free at idle.” Spot is the cheapest EC2 capacity and can be interrupted; mix an On-Demand/Reserved baseline with Spot for fault-tolerant fleets. Do not put a single-node database on Spot.</p>
@@ -85,10 +85,11 @@ flowchart LR
 <div class="case quiz" id="q-compare-compute-1" data-task="4.2">
   <h3>Question 1 · thumbnails that sit idle</h3>
   <p class="stem">Images uploaded to Amazon S3 must be turned into thumbnails within seconds. Each job takes 20–40 seconds, and traffic is spiky. Which solution has the LEAST operational overhead and the lowest cost when idle?</p>
-  <div class="opt win"><p class="choice">An S3 event notification that invokes an AWS Lambda function.</p><p class="why">The work fits well within Lambda’s 15-minute limit, scales with uploads, and costs nothing while idle.</p></div>
+  <div class="opt win"><p class="choice">An S3 event notification that invokes an AWS Lambda function.</p><p class="why">The work fits well within Lambda’s 30-minute limit (15 minutes before November 2026), scales with uploads, and costs nothing while idle.</p></div>
   <div class="opt lose"><p class="choice">An always-on fleet of EC2 instances.</p><p class="why">You pay while idle and patch the servers.</p></div>
   <div class="opt lose"><p class="choice">Amazon ECS on EC2 with a minimum of three tasks.</p><p class="why">It keeps capacity running while idle, which only makes sense if the work exceeded Lambda’s limits.</p></div>
   <div class="opt lose"><p class="choice">AWS Batch on large Spot compute environments.</p><p class="why">Batch suits queued jobs lasting minutes to hours. It adds moving parts for a 30-second job.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html" target="_blank" rel="noopener">Process Amazon S3 event notifications with Lambda</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-compute-2" data-task="2.1">
@@ -98,7 +99,7 @@ flowchart LR
   <div class="opt win"><p class="choice">Amazon ECS on AWS Fargate with Service Auto Scaling on CPU.</p><p class="why">ECS runs Docker images directly, Fargate removes the hosts, and Service Auto Scaling follows CPU.</p></div>
   <div class="opt lose"><p class="choice">AWS Lambda with the images repackaged as Lambda container images.</p><p class="why">Possible within Lambda’s limits, but an always-on API built as a container server fits ECS better, and Lambda needs handler code.</p></div>
   <div class="opt lose"><p class="choice">AWS Elastic Beanstalk with a ZIP of the source code.</p><p class="why">The team already has Docker images, and rebuilding from source discards them.</p></div>
-  <div class="q-note"><p>Pick EKS when the stem says Kubernetes, Helm, or existing Kubernetes workloads. Otherwise ECS on Fargate is the least-effort container path.</p></div>
+  <div class="q-note"><p>Pick EKS when the stem says Kubernetes, Helm, or existing Kubernetes workloads. Otherwise ECS on Fargate is the least-effort container path. Source: <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html" target="_blank" rel="noopener">Architect for AWS Fargate for Amazon ECS</a>.</p></div>
 </div><!-- /quiz -->
 
 <div class="case quiz" id="q-compare-compute-3" data-task="4.2">
@@ -108,10 +109,11 @@ flowchart LR
   <div class="opt win"><p class="choice">A Compute Savings Plan (or Reserved Instances) for the 40-instance baseline, plus an Auto Scaling group of Spot Instances, with an On-Demand fallback, for the spikes.</p><p class="why">Commitments discount the steady part, and checkpointed jobs are a textbook fit for Spot.</p></div>
   <div class="opt lose"><p class="choice">All 200 instances on Spot.</p><p class="why">In a capacity crunch the baseline could disappear, which the stem forbids.</p></div>
   <div class="opt lose"><p class="choice">Dedicated Hosts for the spikes.</p><p class="why">Dedicated Hosts are for licensing and compliance, not cheap overflow capacity.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html" target="_blank" rel="noopener">Auto Scaling groups with multiple instance types and purchase options</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points</h2>
-<p><strong>Lambda 15 minutes is a wall.</strong> Also watch sync payload size through API Gateway, /tmp size, and cold starts — Provisioned Concurrency is the “cannot tolerate cold start” add-on, not “always buy it.”</p>
+<p><strong>Lambda’s timeout is a wall</strong> (30 minutes now, 15 in older questions). Also watch sync payload size through API Gateway, /tmp size, and cold starts — Provisioned Concurrency is the “cannot tolerate cold start” add-on, not “always buy it.”</p>
 <p><strong>Fargate is not a third orchestrator.</strong> It is a launch type for ECS or EKS. “Fargate vs ECS” as mutually exclusive options is a poorly worded distractor; the correct combo is often ECS + Fargate.</p>
 <p><strong>Beanstalk vs ECS vs EKS vs App Runner.</strong> Beanstalk: I have source, make it a web app. ECS: I have Docker. EKS: I have Kubernetes. App Runner: most PaaS-like HTTP container/source service (lower weight on SAA).</p>
 <p><strong>Batch vs Step Functions vs SQS+ASG.</strong> Batch = job queues and Spot compute environments. Step Functions = business workflow across APIs. SQS+ASG = classic custom workers when they want the pieces visible.</p>
