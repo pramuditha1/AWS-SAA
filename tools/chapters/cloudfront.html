@@ -161,6 +161,82 @@
 <p><strong>Catch:</strong> failover only happens for <code>GET</code>, <code>HEAD</code>, and <code>OPTIONS</code>. A <code>POST</code> or <code>PUT</code> isn’t retried on the secondary, so origin groups make reads highly available, not writes.</p>
 
 <h2>Edge code: CloudFront Functions vs Lambda@Edge</h2>
+<p>Both let you run <strong>your own code inside CloudFront</strong> to inspect or change requests and responses as they pass through, with no servers to manage. You attach the code to a <strong>cache behavior</strong>, so it runs only for the paths that behavior covers. They differ in where they run, how heavy they can be, and what they’re allowed to do.</p>
+
+<div class="w-grid edge-what">
+  <div class="w-card">
+    <h3>What is CloudFront Functions?</h3>
+    <p>AWS: “lightweight functions in JavaScript for high-scale, latency-sensitive CDN customizations.” It’s a feature of CloudFront itself, not a separate service.</p>
+    <ul>
+      <li><strong>Runs at every edge location</strong>, the same place viewers connect, and starts in under a millisecond.</li>
+      <li><strong>Events:</strong> viewer request and viewer response only (plus a connection event for mutual TLS). It never sees the origin side.</li>
+      <li><strong>You write, test, and publish it inside CloudFront</strong> (console or API), then associate it with a cache behavior. No Lambda, no IAM role.</li>
+      <li><strong>Can’t</strong> read the request body, use the file system, or call other services; at most one call to an origin on the same distribution. Lookup data such as redirect maps lives in <strong>CloudFront KeyValueStore</strong>.</li>
+      <li><strong>Typical jobs:</strong> URL rewrites and redirects, adding or removing headers, normalising the cache key, simple token or cookie checks, A/B cookies.</li>
+    </ul>
+  </div>
+  <div class="w-card">
+    <h3>What is Lambda@Edge?</h3>
+    <p>AWS: “an extension of AWS Lambda … to execute functions that customize the content that Amazon CloudFront delivers.” It’s a normal Lambda function that CloudFront copies around the world.</p>
+    <ul>
+      <li><strong>Runs in AWS locations close to the viewer</strong> (at the regional edge caches), not in every edge location.</li>
+      <li><strong>Events:</strong> all four — viewer request, origin request, origin response, viewer response.</li>
+      <li><strong>You write it in Lambda in <code>us-east-1</code></strong> (Node.js or Python), publish a <strong>numbered version</strong> (not <code>$LATEST</code> or an alias), and associate that version. Its role must trust <code>edgelambda.amazonaws.com</code> as well as <code>lambda.amazonaws.com</code>.</li>
+      <li><strong>Can</strong> call other AWS services and the internet, read the request body, use more memory and time, and change which origin a request goes to.</li>
+      <li><strong>Typical jobs:</strong> authentication that looks up DynamoDB, choosing an origin by country or device, image resizing, rewriting responses from the origin.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="w-grid edge-what">
+  <div class="w-card">
+    <h3>Example · CloudFront Function (viewer request)</h3>
+<pre><code>// Serve /blog/ as /blog/index.html
+function handler(event) {
+  var request = event.request;
+  var uri = request.uri;
+  if (uri.endsWith('/')) {
+    request.uri += 'index.html';
+  } else if (!uri.includes('.')) {
+    request.uri += '/index.html';
+  }
+  return request;
+}</code></pre>
+    <p>Runs before the cache lookup, on every request. No network calls needed, so this is a CloudFront Functions job.</p>
+  </div>
+  <div class="w-card">
+    <h3>Example · Lambda@Edge (origin request)</h3>
+<pre><code>// On a cache miss, send EU viewers to an EU bucket
+export const handler = async (event) =&gt; {
+  const req = event.Records[0].cf.request;
+  const h = req.headers['cloudfront-viewer-country'];
+  if (h &amp;&amp; ['DE', 'FR'].includes(h[0].value)) {
+    const eu = 'eu-media.s3.eu-central-1.amazonaws.com';
+    req.origin.s3.domainName = eu;
+    req.origin.s3.region = 'eu-central-1';
+    req.headers['host'] = [{ key: 'host', value: eu }];
+  }
+  return req;
+};</code></pre>
+    <p>Changing the origin is only possible on the origin request event, which CloudFront Functions can’t use. The <code>CloudFront-Viewer-Country</code> header must be forwarded by an origin request policy.</p>
+  </div>
+</div>
+
+<div class="concept">
+  <span class="concept-label">Core concept</span>
+  <h3>Pick in one question</h3>
+  <p><strong>Can the job be done using only the URL, headers, and cookies, in under a millisecond, without calling anything?</strong> Use <strong>CloudFront Functions</strong>: cheaper, faster, and it scales to millions of requests per second. If the job needs the <strong>origin events</strong>, the <strong>request body</strong>, a <strong>call to another service</strong>, or Node.js/Python libraries, use <strong>Lambda@Edge</strong>.</p>
+  <h3>Rules that trip people up</h3>
+  <ul class="mixups">
+    <li><span class="wrong">Use CloudFront Functions and Lambda@Edge on the viewer request of the same behavior</span><span class="right">Each event takes one function, and the two can’t be mixed on viewer events. A CloudFront Function on viewer request + Lambda@Edge on origin request is fine</span></li>
+    <li><span class="wrong">Lambda@Edge can read the database in my private subnet</span><span class="right">Lambda@Edge can’t be attached to a VPC; reach data through public AWS endpoints such as DynamoDB</span></li>
+    <li><span class="wrong">Deploy Lambda@Edge in my app’s Region and point CloudFront at <code>$LATEST</code></span><span class="right">Create it in <code>us-east-1</code> and associate a numbered version</span></li>
+    <li><span class="wrong">Lambda@Edge supports everything normal Lambda does</span><span class="right">No environment variables, layers, arm64, container images, or provisioned concurrency</span></li>
+  </ul>
+  <p class="example-note">Sources: <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-functions.html" target="_blank" rel="noopener">Customize at the edge with CloudFront Functions</a>, <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html" target="_blank" rel="noopener">Customize at the edge with Lambda@Edge</a>, and <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-restrictions.html" target="_blank" rel="noopener">Restrictions on edge functions</a>.</p>
+</div>
+
+<h3>When each event runs</h3>
 <div class="doc-figure">
   <img class="aws-diagram" src="../assets/img/cloudfront-edge-function-events.png" width="545" height="194" alt="Four events around the CloudFront cache: viewer request from the end user, origin request to the origin server, origin response back from the origin, and viewer response back to the end user.">
   <p class="caption">Diagram: AWS documentation, <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-cloudfront-trigger-events.html" target="_blank" rel="noopener">CloudFront events that can trigger a Lambda@Edge function</a>.</p>
@@ -361,6 +437,16 @@ flowchart LR
   <div class="opt lose"><p class="choice">Encrypt the database that stores the card numbers with a KMS key.</p><p class="why">That protects stored data, but every service that handles the request still sees the plain card number.</p></div>
   <div class="opt lose"><p class="choice">Add an AWS WAF rule that blocks requests containing card numbers.</p><p class="why">That would block the payments themselves.</p></div>
   <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/field-level-encryption.html" target="_blank" rel="noopener">Use field-level encryption to help protect sensitive data</a>.</p></div>
+</div><!-- /quiz -->
+
+<div class="case quiz" id="q-cloudfront-11" data-task="3.2">
+  <h3>Question 11 · checking a token on every request</h3>
+  <p class="stem">A media site must check a signed token in a cookie on every request before CloudFront serves any content, at millions of requests per minute worldwide. The check needs only the cookie and a public key, with no calls to other services, and it must add as little latency and cost as possible. Which solution meets these requirements?</p>
+  <div class="opt win"><p class="choice">A CloudFront Function on the viewer request event, with the public key stored in CloudFront KeyValueStore.</p><p class="why">The check needs only the cookie and a key, so it fits CloudFront Functions: it runs at every edge location in under a millisecond and scales to millions of requests per second.</p></div>
+  <div class="opt lose"><p class="choice">A Lambda@Edge function on the viewer request event.</p><p class="why">It works, but Lambda@Edge runs at regional edge caches, costs more per request, and is built for heavier jobs than a cookie check.</p></div>
+  <div class="opt lose"><p class="choice">A Lambda@Edge function on the origin request event.</p><p class="why">Origin request runs only on a cache miss, so cached content would be served without any check.</p></div>
+  <div class="opt lose"><p class="choice">An Amazon Cognito user pool sign-in on every page request.</p><p class="why">Cognito issues tokens when users sign in. It doesn’t check a token on each request as CloudFront serves content.</p></div>
+  <div class="q-note"><p>Source: <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html" target="_blank" rel="noopener">Differences between CloudFront Functions and Lambda@Edge</a>.</p></div>
 </div><!-- /quiz -->
 
 <h2>Tricky points (still explained simply)</h2>

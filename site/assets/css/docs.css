@@ -494,6 +494,11 @@ a.q-task:hover { color: var(--text); text-decoration: none; border-color: var(--
   color: #d7e0ee;
   line-height: 1.55;
 }
+.edge-what .w-card { min-width: 0; }
+.edge-what .w-card ul { margin: 8px 0 0; padding-left: 1.1rem; font-size: 0.93rem; color: #d7e0ee; }
+.edge-what .w-card li { margin: 0.3rem 0; }
+.edge-what .w-card pre { margin: 8px 0; font-size: 12.5px; }
+.edge-what .w-card pre + p { margin-top: 6px; }
 .core-box {
   background: var(--bg-elev);
   border: 1px solid var(--border);
